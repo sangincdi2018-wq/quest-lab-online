@@ -1,7 +1,14 @@
 /* Quest Lab Online — Firebase 연결 설정
    Firebase 콘솔 → 프로젝트 설정 → 내 앱(웹)에서 보이는 firebaseConfig 값을 아래 null 자리에 붙여 넣어요.
    null 이면 앱은 지금처럼 '시험 모드'(이 기기에만 저장)로 돌아요. */
-window.QL_FIREBASE = null;
+window.QL_FIREBASE = {
+  apiKey: "AIzaSyBiHxboiqS0w7nDi-e-HdLhd5OBHjHoEh0",
+  authDomain: "quest-lab-online.firebaseapp.com",
+  projectId: "quest-lab-online",
+  storageBucket: "quest-lab-online.firebasestorage.app",
+  messagingSenderId: "975710764558",
+  appId: "1:975710764558:web:114312e8952f41bf46865f"
+};
 /* 예시
 window.QL_FIREBASE = {
   apiKey: "AIza...",
