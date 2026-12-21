@@ -435,7 +435,7 @@ function loginView(){
  return`<div class="card login">${crew('moki')}<h2 class="jua" style="margin:6px 0 0">Quest Lab 로그인</h2><p class="hint">선생님께 받은 학생 ID와 비밀번호 6자리를 넣어요.</p>
  <form id="lf"><label for="lsid">학생 ID</label><input id="lsid" autocomplete="username" autocapitalize="off" spellcheck="false" required>
  <label for="lpin">비밀번호</label><input id="lpin" type="password" inputmode="numeric" autocomplete="current-password" required>
- <p class="err" id="lerr"></p><button class="main" id="lgo">들어가기</button></form></div>`;
+ <p class="err" id="lerr"></p><button class="main" id="lgo">들어가기</button></form><p class="hint" style="text-align:center"><a href="?demo=1">로그인 없이 둘러보기 (결과는 이 기기에만 남아요)</a></p></div>`;
 }
 function render(){
  if(QL.on&&!S.me){$('#side').innerHTML='';$('#main').innerHTML=S.booting?'<p class="hint" style="text-align:center;margin-top:40px">불러오는 중…</p>':loginView();$('#back').hidden=true;$('#pts').textContent='';document.body.dataset.s='login';return}

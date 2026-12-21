@@ -4,7 +4,8 @@
   const Q = new URLSearchParams(location.search);
   const EMU = Q.get('emu') === '1' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const QL = window.QL = { on: false, emu: EMU };
-  if (!window.firebase || (!CFG && !EMU)) return;
+  /* ?demo=1 이면 Firebase 없이 시험 모드 (이 기기에만 저장) */
+  if (Q.get('demo') === '1' || !window.firebase || (!CFG && !EMU)) return;
 
   const cfg = CFG || { apiKey: 'demo-key', authDomain: 'localhost', projectId: 'demo-questlab', storageBucket: 'demo-questlab.appspot.com', appId: 'demo' };
   const app = firebase.initializeApp(cfg);
