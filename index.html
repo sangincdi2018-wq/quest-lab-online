@@ -205,15 +205,20 @@ const ACTS=[
 let S={name:'',lesson:0,points:0,done:{},screen:'home',act:null,i:0,res:[],pick:null,me:null,outbox:[]};
 const QL=window.QL||{on:false};
 const LSK=()=>'sic-learn-v2'+(S.me?':'+S.me.sid:'');
-const load=()=>{try{const v=JSON.parse(localStorage.getItem(LSK())||'null');Object.assign(S,{name:v?.name||'',points:v?.points||0,done:v?.done||{},outbox:v?.outbox||[]})}catch(e){}};
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(LSK())||'null');Object.assign(S,{name:v?.name||'',points:v?.points||0,done:v?.done||{},outbox:v?.outbox||[],fbSeen:v?.fbSeen||{}})}catch(e){}};
 if(!QL.on)load();
-const save=()=>{try{localStorage.setItem(LSK(),JSON.stringify({name:S.name,points:S.points,done:S.done,outbox:S.outbox}))}catch(e){}};
+const save=()=>{try{localStorage.setItem(LSK(),JSON.stringify({name:S.name,points:S.points,done:S.done,outbox:S.outbox,fbSeen:S.fbSeen||{}}))}catch(e){}};
 /* 선생님께 보내기 (Firebase): 글·퀴즈 결과는 보낼 때까지 이 기기에 줄 세워 둬요 */
 let flushing=false;
 async function flush(){if(!QL.on||!S.me||flushing||!S.outbox.length)return;flushing=true;try{while(S.outbox.length){await QL.submit(S.me,S.outbox[0]);S.outbox.shift();S.subErr='';save()}}catch(e){console.warn('submit',e);S.subErr=String(e&&(e.code||e.message)||e)}flushing=false;if(S.screen==='home')render()}
 setInterval(flush,30000);addEventListener('online',flush);
 function queueSub(d){if(!QL.on||!S.me)return;S.outbox.push(d);save();flush()}
 const actName=a=>(ACTS.find(x=>x.id===a)||{}).name||a;
+/* 선생님 한마디: 지금 레슨 것 + 다른 레슨이라도 아직 안 읽은 것 · 다시 해 와야 하는 것 */
+const tsOf=t=>t&&t.toMillis?t.toMillis():(+t||0);
+const fbNew=x=>!(S.fbSeen||{})[x.id+':'+(x.review.at||0)];
+const fbRedo=x=>x.review.ok===false&&!(S.mySubs||[]).some(y=>y.lesson===x.lesson&&y.act===x.act&&tsOf(y.at)>tsOf(x.at));
+function fbList(){const cur=L().n;return (S.mySubs||[]).filter(x=>x.status==='done'&&x.review&&(x.review.fb||x.review.ok===false||x.review.wcpm)).filter(x=>x.lesson===cur||fbNew(x)||fbRedo(x)).sort((a,b)=>(fbRedo(b)-fbRedo(a))||(fbNew(b)-fbNew(a))||((b.review.at||0)-(a.review.at||0))).slice(0,6)}
 let voice=null;
 const pickVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));voice=vs.find(v=>/US/.test(v.lang)&&/female|samantha|google|aria|jenny/i.test(v.name))||vs.find(v=>/US/.test(v.lang))||vs[0]||null}catch(e){}};
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
@@ -311,7 +316,7 @@ function home(){
  const msg=n===0?["Let's start this week's quest!",'이번 주 퀘스트를 시작해 볼까요?']:n===AV.length?['Quest complete! Awesome job!','이번 주 학습을 다 끝냈어요!']:[`You did ${n}! Keep going!`,`벌써 ${n}개 했어요. 조금만 더 힘내요!`];
  let h=`<div class="hello">${crew(n===AV.length?'juno':'moki')}<div class="bubble"><b>${S.name?'Hi, '+esc(S.name)+'!':"Hi! I'm Moki."}</b><span style="display:block;font-weight:700">${msg[0]}</span><span class="ko">${msg[1]}</span></div></div>`;
  if(!S.name)h+=`<div class="card"><b>이름을 적어 주세요</b><p class="hint" style="margin-top:2px">Moki가 이름을 불러 줄 거예요.</p><form class="namebox" id="nf"><input class="ans" id="nm" maxlength="12" placeholder="예: 민준" autocomplete="off"><button>확인</button></form></div>`;
- if(S.fb&&S.fb.length)h+=`<div class="card"><b class="jua" style="font-size:20px">선생님 한마디</b>${S.fb.map(x=>`<p style="margin:8px 0 0"><b>L${x.lesson} ${esc(x.actName||'')}</b> ${x.review.ok===false?'<span style="color:var(--no);font-weight:700">· 다시 해 와요</span>':'<span style="color:var(--ok);font-weight:700">· 확인했어요</span>'}${x.review.wcpm?` · ${x.review.wcpm} WCPM`:''}${x.review.fb?`<br>${esc(x.review.fb)}`:''}</p>`).join('')}</div>`;
+ const FB=fbList();if(FB.length)h+=`<div class="card"><b class="jua" style="font-size:20px">선생님 한마디</b>${FB.map(x=>`<p style="margin:8px 0 0">${fbNew(x)?'<span style="background:var(--sun);color:#222;border-radius:99px;padding:0 8px;font-size:13px;font-weight:700;margin-right:4px">새</span>':''}<b>L${x.lesson} ${esc(x.actName||'')}</b> ${x.review.ok===false?'<span style="color:var(--no);font-weight:700">· 다시 해 와요</span>':'<span style="color:var(--ok);font-weight:700">· 확인했어요</span>'}${x.review.wcpm?` · ${x.review.wcpm} WCPM`:''}${x.review.fb?`<br>${esc(x.review.fb)}`:''}${fbNew(x)?` <button class="ghost" data-fbok="${esc(x.id)}" style="display:inline-block;width:auto;min-height:32px;padding:2px 12px;margin:4px 0 0;font-size:14px">확인</button>`:''}</p>`).join('')}</div>`;
  h+=`<p class="sec">Key Words <span>핵심 단어 · 눌러서 들어 봐요</span></p><div class="words">${L().key.map(k=>{const w=L().words.find(x=>x[0]===k);return`<button class="wc" data-say="${esc(k.replace(/\s*\[.*\]/,''))}"><div class="pic">${PIC[k]||'🔤'}</div><b>${esc(k)}</b><small>${esc(w?w[1]:'')}</small></button>`}).join('')}</div>`;
  const num={};const card=a=>{const r=S.done[key(a.id)];num[a.sec]=(num[a.sec]||0)+1;const lock=a.prev&&!LESSONS[S.lesson-1];
   if(lock)return`<div class="act lock"><span class="badge">${num[a.sec]}</span><span><b>${a.en}</b><small>${a.name} · L${L().n}은 첫 레슨이라 다음 레슨부터 열려요</small></span></div>`;
@@ -459,7 +464,8 @@ function go(){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.id==='logout'){S.unFb&&S.unFb();S.fb=[];QL.auth.signOut();return}
+ if(b.dataset.fbok){const x=(S.mySubs||[]).find(y=>y.id===b.dataset.fbok);if(x){(S.fbSeen=S.fbSeen||{})[x.id+':'+(x.review.at||0)]=1;save();render()}return}
+ if(b.id==='logout'){S.unFb&&S.unFb();S.mySubs=[];QL.auth.signOut();return}
  if(b.id==='back'||b.id==='home'){hush();S.screen='home';render();return}
  if(b.id==='again'){start(S.act);return}
  if(b.dataset.l!==undefined){S.lesson=+b.dataset.l;render();return}
@@ -503,7 +509,7 @@ document.documentElement.style.setProperty('--brand',LEVELS[LV].c);document.docu
 $('#logo').innerHTML='<img src="img/logo.png" alt="">Quest Lab<small>Online Learning</small>';
 const boot=d=>{if(d&&d.screen)Object.assign(S,d);
  if(QL.on){S.booting=true;S.me=null;QL.auth.onAuthStateChanged(async u=>{S.booting=false;if(!u){S.me=null;S.screen='home';render();return}try{const m=await QL.member();if(!m){S.me=null;render();return}S.me=m;load();S.name=m.eng||m.name||'';S.screen='home';save();render();flush();
-   try{S.unFb&&S.unFb();S.unFb=QL.fs.collection('subs').where('uid','==',u.uid).onSnapshot(q=>{S.fb=q.docs.map(d=>d.data()).filter(x=>x.status==='done'&&x.review&&(x.review.fb||x.review.ok===false||x.review.wcpm)).sort((a,b)=>(b.review.at||0)-(a.review.at||0)).slice(0,4);if(S.screen==='home')render()},e=>console.warn(e))}catch(e){}}catch(e){console.warn(e);S.me=null;render()}})}
+   try{S.unFb&&S.unFb();S.unFb=QL.fs.collection('subs').where('uid','==',u.uid).onSnapshot(q=>{S.mySubs=q.docs.map(d=>({id:d.id,...d.data()}));if(S.screen==='home')render()},e=>console.warn(e))}catch(e){}}catch(e){console.warn(e);S.me=null;render()}})}
  render()};
 window.claude?.hot?.snapshot?.(snap);
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
