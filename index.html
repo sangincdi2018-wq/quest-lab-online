@@ -158,6 +158,7 @@ textarea{min-height:72px;resize:vertical}
 @keyframes fall{to{transform:translateY(520px) rotate(540deg);opacity:0}}
 .newstk{display:inline-flex;align-items:center;gap:10px;background:light-dark(#fff1c9,#3a3220);border-radius:99px;padding:8px 16px;font-weight:700;margin-top:10px}
 .newstk span{font-size:30px}
+.prule{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.prule div{border:2px dashed var(--line);border-radius:16px;padding:8px 10px;font-size:14px}.prule b{display:block;font:400 16px Jua,sans-serif}.prule span{color:var(--sub)}.prule .got{border:2px solid var(--sun);background:#ffc83d22}.prule .got span{color:#a87500;font-weight:700}
 .timer{margin-top:16px;border:2px dashed var(--line);border-radius:22px;padding:16px}
 .tclock{font:400 44px Jua,sans-serif;text-align:center;margin:8px 0 0;font-variant-numeric:tabular-nums}
 .tbtn{margin-top:8px}.tbtn.stop{background:#ff5a1f;box-shadow:0 5px 0 #c4400f}
@@ -194,8 +195,8 @@ const ACTS=[
  {id:'S',en:'Shadowing',sec:'post',name:'섀도잉',desc:'대화 듣고 따라 말하기 녹음',min:4},
  {id:'R',en:'Read Aloud',sec:'post',name:'소리 내어 읽기',desc:'녹음 · 읽기 속도 재기',min:4}];
 let S={name:'',lesson:0,points:0,done:{},screen:'home',act:null,i:0,res:[],pick:null};
-try{const v=JSON.parse(localStorage.getItem('sic-learn-v1')||'null');if(v)Object.assign(S,{name:v.name||'',points:v.points||0,done:v.done||{}})}catch(e){}
-const save=()=>{try{localStorage.setItem('sic-learn-v1',JSON.stringify({name:S.name,points:S.points,done:S.done}))}catch(e){}};
+try{const v=JSON.parse(localStorage.getItem('sic-learn-v2')||'null');if(v)Object.assign(S,{name:v.name||'',points:v.points||0,done:v.done||{}})}catch(e){}
+const save=()=>{try{localStorage.setItem('sic-learn-v2',JSON.stringify({name:S.name,points:S.points,done:S.done}))}catch(e){}};
 let voice=null;
 const pickVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));voice=vs.find(v=>/US/.test(v.lang)&&/female|samantha|google|aria|jenny/i.test(v.name))||vs.find(v=>/US/.test(v.lang))||vs[0]||null}catch(e){}};
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
@@ -283,6 +284,7 @@ function side(){
  return`<div class="card cover">${cover()}<div class="tx"><p>${LEVELS[LV].name} ${LVN} · 2권</p><h2>L${L().n} ${esc(L().title)}</h2>
  <div class="lessons">${LESSONS.map((l,i)=>`<button class="lt" data-l="${i}" aria-pressed="${i===S.lesson}">L${l.n}</button>`).join('')}</div></div></div>
  <div class="card"><div class="ring">${ring(n,AV.length)}<div><b>${n} / ${AV.length} Done</b><span class="dday">권장 기간 D-6</span><p class="hint" style="margin-top:4px">예습 15분 · 복습 25분</p></div></div>
+ <div class="prule">${['pre','post'].map(sec=>{const st=secStat(sec),b=S.done[key('bonus-'+sec)];return`<div class="${b?'got':''}"><b>${sec==='pre'?'Before Class':'After Class'}</b><span>${b?`+${b.p} P 받음`:`${st.done}/${st.all} · 완료 50 P`}</span></div>`}).join('')}</div><p class="hint" style="margin:6px 2px 0">정답률 80% 이상이면 각 +10 P · 처음 푼 결과만 인정</p>
  <ul class="list"><h4>Before Class · 예습</h4>${ACTS.filter(a=>a.sec==='pre').map(li).join('')}<h4>After Class · 복습</h4>${ACTS.filter(a=>a.sec==='post').map(li).join('')}</ul></div>
  <div class="card stkcard"><b class="jua" style="font-size:20px">My Stickers</b><p class="hint" style="margin-top:2px">내 스티커 · 활동을 끝내면 모아요</p><div class="stickers">${AV.map(a=>`<span class="stk${S.done[key(a.id)]?' on':''}" title="${a.en}">${STK[a.id]}</span>`).join('')}</div></div>`;
 }
@@ -305,7 +307,7 @@ function fb(){
  const it=S.items[S.i];if(S.pick===null)return'';
  const ok=S.res[S.i];
  if(it.t==='free')return`<div class="fb ok">선생님께 보낼 준비 완료!<span>예시: ${esc(it.ex)}</span></div>`;
- return`<div class="fb ${ok?'ok':'no'}">${mascot(ok?'yay':'oops')}<div>${ok?'Great job! +10 P':"Nice try! Let's check."}${ok?'':`<span>정답: ${esc(it.ans)}</span>`}${it.note&&/[①②+~]/.test(it.note)?`<span>${esc(it.note)}</span>`:''}</div></div>`;
+ return`<div class="fb ${ok?'ok':'no'}">${mascot(ok?'yay':'oops')}<div>${ok?'Great job!':"Nice try! Let's check."}${ok?'':`<span>정답: ${esc(it.ans)}</span>`}${it.note&&/[①②+~]/.test(it.note)?`<span>${esc(it.note)}</span>`:''}</div></div>`;
 }
 function next(){return S.pick===null?'':`<button class="main" id="nx">${S.i+1<S.items.length?'다음':'결과 보기'}</button>`}
 function item(){
@@ -344,8 +346,8 @@ function item(){
   h+=`<div class="match"><div>${it.pairs.map((p,k)=>`<button class="opt mt${cls('l',k)}" data-ml="${k}"${M.done.includes(k)?' disabled':''}>${esc(p[0])}</button>`).join('')}</div>
   <div>${M.right.map(k=>`<button class="opt mt${cls('r',k)}" data-mr="${k}"${M.done.includes(k)?' disabled':''}>${esc(it.pairs[k][1])}</button>`).join('')}</div></div>
   <p class="hint">왼쪽 영어를 누르고, 알맞은 뜻을 오른쪽에서 눌러요. 틀린 횟수 ${M.miss}번</p>`;
-  if(M.done.length===it.pairs.length&&S.pick===null){S.pick='done';S.res[S.i]=M.miss<=1;const g=Math.max(0,60-M.miss*10);S.points+=g;S.gain+=g;save()}
-  if(S.pick!==null)h+=`<div class="fb ok">다 맞췄어요! +${Math.max(0,60-M.miss*10)} P<span>틀린 횟수가 적을수록 포인트가 커요</span></div>`;
+  if(M.done.length===it.pairs.length&&S.pick===null){S.pick='done';S.res[S.i]=M.miss<=1;save()}
+  if(S.pick!==null)h+=`<div class="fb ok">All matched!<span>${M.miss?`틀린 횟수 ${M.miss}번`:'한 번도 안 틀렸어요!'}</span></div>`;
   return h+next();
  }
  if(it.t==='cw'){
@@ -354,7 +356,7 @@ function item(){
   <textarea id="cw" placeholder="${esc('... '+it.q+' ...')}"${S.pick!==null?' disabled':''}>${esc(v)}</textarea>
   <div class="card" style="margin-top:12px"><b style="font-size:14px">형식 자동 채점</b><ul class="chk" id="cwl">${cwList(C)}</ul></div>`;
   if(S.pick===null)h+=`<button class="main" id="chk">제출하기</button>`;
-  else h+=`<div class="card"><b style="font-size:14px">AI 1차 채점</b><ul class="chk"><li class="wait">문법 · 채점 중</li><li class="wait">자연스러움 · 채점 중</li><li class="wait">청크를 알맞게 썼는지 · 채점 중</li></ul><p class="hint">AI가 먼저 채점하고 선생님이 확인하면 점수가 확정돼요. (시안이라 AI 연결 전이에요)</p></div><div class="fb ${S.res[S.i]?'ok':'no'}">${S.res[S.i]?'형식 통과! +10 P':'형식을 다시 확인해 봐요'}<span>선생님 확인 대기 중</span></div>`;
+  else h+=`<div class="card"><b style="font-size:14px">AI 1차 채점</b><ul class="chk"><li class="wait">문법 · 채점 중</li><li class="wait">자연스러움 · 채점 중</li><li class="wait">청크를 알맞게 썼는지 · 채점 중</li></ul><p class="hint">AI가 먼저 채점하고 선생님이 확인하면 점수가 확정돼요. (시안이라 AI 연결 전이에요)</p></div><div class="fb ${S.res[S.i]?'ok':'no'}">${S.res[S.i]?'형식 통과!':'형식을 다시 확인해 봐요'}<span>선생님 확인 대기 중</span></div>`;
   return h+next();
  }
  if(it.t==='rec'){
@@ -373,7 +375,7 @@ function item(){
    h+=`<div class="card" style="margin-top:14px"><b>내 녹음</b><audio controls src="${S.rec.url}" style="width:100%;margin-top:8px"></audio>${S.rec.sec?`<p class="hint">녹음 길이 ${S.rec.sec.toFixed(0)}초 · 틀리게 읽은 단어는 선생님이 녹음을 듣고 빼서 최종 점수를 정해요</p>`:''}</div>`;
    if(S.pick===null)h+=`<button class="main" id="chk">선생님께 보내기</button>`;
   }
-  if(S.pick!==null)h+=`<div class="fb ok">선생님께 보낼 준비 완료! +10 P<span>선생님만 들어요. 아직 연결 전이라 실제로 전송되지는 않아요.</span></div>`;
+  if(S.pick!==null)h+=`<div class="fb ok">선생님께 보낼 준비 완료!<span>선생님만 들어요. 아직 연결 전이라 실제로 전송되지는 않아요.</span></div>`;
   return h+next();
  }
  if(it.t==='free'){
@@ -390,7 +392,11 @@ function result(){
  return`<div class="card cele">${conf}${mascot(st>1?'yay':'hi')}<p class="kind" style="margin-top:6px">${esc(ACTS.find(a=>a.id===S.act).en)} Complete!</p>
  <div class="stars">${[1,2,3].map(k=>`<span class="${k<=st?'':'off'}">★</span>`).join('')}</div>
  ${n?`<p class="big">${ok} / ${n}</p>`:''}<p class="jua" style="font-size:22px;margin:4px 0">${st===3?'Perfect!':st===2?'Great job!':'Nice try!'}</p><p class="ko" style="margin:0">${st===3?'완벽해요! 정말 잘했어요':st===2?'조금만 더 하면 완벽해요':'다시 풀면 더 잘할 수 있어요'}</p>
- <span class="newstk"><span>${STK[S.act]}</span>새 스티커를 받았어요 · +${S.gain} P</span></div>
+ ${(()=>{const a=ACTS.find(x=>x.id===S.act),st=secStat(a.sec),nm=a.sec==='pre'?'Before Class':'After Class';
+  if(!S.first)return`<span class="newstk"><span>${STK[S.act]}</span>연습 모드 · 포인트는 처음 푼 결과로 남아요</span>`;
+  if(S.gain)return`<span class="newstk"><span>🏆</span>${S.gain>=100?'Before & After Class':nm} complete! +${S.gain} P</span>`;
+  const b=S.done[key('bonus-'+a.sec)];
+  return`<span class="newstk"><span>${STK[S.act]}</span>${b?`${nm} 완료 · 이미 ${b.p} P 받았어요`:`새 스티커! ${nm} ${st.done}/${st.all} · 다 끝내면 50 P`}</span>`})()}</div>
  <button class="main" id="home">학습판으로</button><button class="ghost" id="again">다시 풀기</button>`;
 }
 const units=it=>it.mode==='letter'?it.ans.split(' ').map(w=>w.split('')):it.ans.split(' ').map(w=>[w]);
@@ -414,11 +420,14 @@ function render(){
  window.scrollTo(0,0);
 }
 function pop(n){const p=$('#pts');p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump');const r=p.getBoundingClientRect(),f=document.createElement('div');f.className='float';f.textContent='+'+n;f.style.left=r.left+'px';f.style.top=(r.bottom+4)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1100)}
+/* 포인트: 예습·복습을 다 끝내면 각 50, 그 구역 정답률 80% 이상이면 +10. 처음 푼 결과만 인정 */
+function secStat(sec){const A=avail().filter(a=>a.sec===sec),D=A.map(a=>S.done[key(a.id)]).filter(Boolean);const ok=D.reduce((s,r)=>s+r.ok,0),n=D.reduce((s,r)=>s+r.n,0);return{all:A.length,done:D.length,rate:n?ok/n:0}}
+function award(){let g=0;for(const sec of['pre','post']){const st=secStat(sec),k=key('bonus-'+sec);if(st.done===st.all&&!S.done[k]){const p=50+(st.rate>=.8?10:0);S.done[k]={p,rate:Math.round(st.rate*100)};S.points+=p;g+=p}}return g}
 function start(a){S.recing=false;S.tm=null;S.best=0;clearInterval(S.tick);S.rec=null;S.mt=null;S.act=a;S.items=buildItems(a);S.i=0;S.res=[];S.pick=null;S.gain=0;S.used=[];S.typed=null;S.tries=0;S.f1=S.f2='';S.screen='item';if(S.items[0].t==='read')S.res=[];render()}
-function answer(ok,pick){S.pick=pick;S.res[S.i]=ok;const g=ok&&S.items[S.i].t!=='free';if(g){S.points+=10;S.gain+=10}save();render();if(g)pop(10)}
+function answer(ok,pick){S.pick=pick;S.res[S.i]=ok;save();render()}
 function go(){
  S.rec=null;S.mt=null;S.i++;S.pick=null;S.used=[];S.typed=null;S.tries=0;
- if(S.i>=S.items.length){S.done[key(S.act)]={ok:S.res.filter(Boolean).length,n:S.res.length};if(S.res.length&&S.res.every(Boolean)){S.points+=20;S.gain+=20}save();S.screen='result'}
+ if(S.i>=S.items.length){S.first=!S.done[key(S.act)];if(S.first)S.done[key(S.act)]={ok:S.res.filter(Boolean).length,n:S.res.length};S.gain=award();save();S.screen='result';if(S.gain)setTimeout(()=>pop(S.gain),300)}
  render();
 }
 document.addEventListener('click',e=>{
@@ -449,7 +458,7 @@ document.addEventListener('click',e=>{
   if(it.t==='order'){const s=norm(S.used.map(k=>it.tiles[k]).join(' '));const ok=s===norm(it.ans);if(ok)say(it.ans);answer(ok,s);return}
   if(it.t==='type'){const v=readSlots(it);if(!(S.typed||[]).some(x=>x&&x.trim()))return;const ok=norm(v)===norm(it.ans);if(!ok&&S.tries===0){S.tries=1;render();return}if(ok)say(it.sub?it.sub.replace(/_{2,}/,it.ans):it.ans);answer(ok,v);return}
   if(it.t==='cw'){const v=(S.typed&&S.typed.cw)||'';if(!v.trim())return;const ok=cwChecks(it,v).every(c=>c[1]);answer(ok,v);return}
-  if(it.t==='rec'){S.points+=10;S.gain+=10;S.pick='sent';S.res[S.i]=true;save();render();return}
+  if(it.t==='rec'){S.pick='sent';S.res[S.i]=true;save();render();return}
   if(it.t==='free'){S.f1=$('#f1').value;S.f2=$('#f2').value;if(!S.f1.trim()&&!S.f2.trim())return;answer(true,'sent');return}
  }
  if(b.id==='nx'){go();return}
