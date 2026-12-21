@@ -67,7 +67,7 @@ let drafts = {};
 function renderReview() {
   const el = $('#rList'); if (el.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON') return;
   const c = $('#rCls').value, l = +$('#rLes').value || 0, st = $('#rSt').value, k = $('#rKind').value;
-  const L = S.subs.filter(s => (s.kind === 'audio' || s.kind === 'writing') && (!c || s.cls === c) && (!l || s.lesson === l) && (!st || (st === 'new' ? s.status !== 'done' : s.status === 'done')) && (!k || s.kind === k)).sort((a, b) => tsMs(a.at) - tsMs(b.at));
+  const L = S.subs.filter(s => (k === 'quiz' ? s.kind === 'quiz' : (s.kind === 'audio' || s.kind === 'writing')) && (!c || s.cls === c) && (!l || s.lesson === l) && (k === 'quiz' || !st || (st === 'new' ? s.status !== 'done' : s.status === 'done')) && (!k || s.kind === k)).sort((a, b) => tsMs(a.at) - tsMs(b.at));
   $('#rCount').textContent = `${L.length}건`;
   el.innerHTML = L.length ? L.map(card).join('') : '<p class="muted">조건에 맞는 제출물이 없어요.</p>';
   for (const a of el.querySelectorAll('audio[data-p]')) audioUrl(a.dataset.p).then(u => { a.src = u }, () => { a.replaceWith(Object.assign(document.createElement('p'), { className: 'no small', textContent: '녹음을 불러오지 못했어요' })) });
@@ -75,6 +75,7 @@ function renderReview() {
 function card(s) {
   const r = s.review || {}, d = drafts[s.id] || {};
   const ok = d.ok ?? r.ok;
+  if (s.kind === 'quiz') return `<div class="card"><h3 style="margin:0 0 4px;font-size:17px">${esc(s.name)} <span class="muted" style="font-weight:400">${esc(s.eng || '')}</span></h3><div class="muted small">${esc(s.cls)} · L${esc(s.lesson)} · ${esc(s.actName || ACT[s.act] || s.act)} · ${esc(when(s.at))}${s.first ? '' : ' · 다시 풀기'}</div><p style="margin:6px 0 0"><b>${esc(s.ok)} / ${esc(s.n)}</b> 정답</p></div>`;
   let h = `<div class="card sub" data-id="${esc(s.id)}"><h3>${esc(s.name)} <span class="muted" style="font-weight:400">${esc(s.eng || '')}</span></h3>
   <div class="muted small">${esc(s.cls)} · L${esc(s.lesson)} · ${esc(s.actName || ACT[s.act] || s.act)} · ${esc(when(s.at))} ${s.status === 'done' ? `<span class="chip ${r.ok ? 'c-ok' : 'c-no'}">${r.ok ? '승인' : '다시'}</span>` : '<span class="chip c-warn">검토 대기</span>'}</div>`;
   if (s.kind === 'audio') {

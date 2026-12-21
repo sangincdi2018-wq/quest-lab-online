@@ -7,7 +7,7 @@
   /* ?demo=1 이면 Firebase 없이 시험 모드 (이 기기에만 저장) */
   if (Q.get('demo') === '1' || !window.firebase || (!CFG && !EMU)) return;
 
-  const cfg = CFG || { apiKey: 'demo-key', authDomain: 'localhost', projectId: 'demo-questlab', storageBucket: 'demo-questlab.appspot.com', appId: 'demo' };
+  const cfg = (!EMU && CFG) || { apiKey: 'demo-key', authDomain: 'localhost', projectId: 'demo-questlab', storageBucket: 'demo-questlab.appspot.com', appId: 'demo' };
   const app = firebase.initializeApp(cfg);
   const auth = app.auth(), fs = app.firestore(), st = app.storage();
   if (EMU) {

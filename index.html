@@ -209,7 +209,7 @@ if(!QL.on)load();
 const save=()=>{try{localStorage.setItem(LSK(),JSON.stringify({name:S.name,points:S.points,done:S.done,outbox:S.outbox}))}catch(e){}};
 /* 선생님께 보내기 (Firebase): 글·퀴즈 결과는 보낼 때까지 이 기기에 줄 세워 둬요 */
 let flushing=false;
-async function flush(){if(!QL.on||!S.me||flushing||!S.outbox.length)return;flushing=true;try{while(S.outbox.length){await QL.submit(S.me,S.outbox[0]);S.outbox.shift();save()}}catch(e){console.warn('submit',e)}flushing=false}
+async function flush(){if(!QL.on||!S.me||flushing||!S.outbox.length)return;flushing=true;try{while(S.outbox.length){await QL.submit(S.me,S.outbox[0]);S.outbox.shift();S.subErr='';save()}}catch(e){console.warn('submit',e);S.subErr=String(e&&(e.code||e.message)||e)}flushing=false;if(S.screen==='home')render()}
 setInterval(flush,30000);addEventListener('online',flush);
 function queueSub(d){if(!QL.on||!S.me)return;S.outbox.push(d);save();flush()}
 const actName=a=>(ACTS.find(x=>x.id===a)||{}).name||a;
@@ -302,7 +302,7 @@ function side(){
  <div class="card"><div class="ring">${ring(n,AV.length)}<div><b>${n} / ${AV.length} Done</b><span class="dday">권장 기간 D-6</span><p class="hint" style="margin-top:4px">예습 15분 · 복습 25분</p></div></div>
  <div class="prule">${['pre','post'].map(sec=>{const st=secStat(sec),b=S.done[key('bonus-'+sec)];return`<div class="${b?'got':''}"><b>${sec==='pre'?'Before Class':'After Class'}</b><span>${b?`+${b.p} P 받음`:`${st.done}/${st.all} · 완료 50 P`}</span></div>`}).join('')}</div><p class="hint" style="margin:6px 2px 0">정답률 80% 이상이면 각 +10 P · 처음 푼 결과만 인정</p>
  <ul class="list"><h4>Before Class · 예습</h4>${ACTS.filter(a=>a.sec==='pre').map(li).join('')}<h4>After Class · 복습</h4>${ACTS.filter(a=>a.sec==='post').map(li).join('')}</ul></div>
- ${S.me?`<div class="who"><span>${esc(S.me.name||'')} · ${esc(S.me.cls||'')}${S.outbox.length?` · 보낼 결과 ${S.outbox.length}개 대기`:''}</span><button id="logout">로그아웃</button></div>`:''}
+ ${S.me?`<div class="who"><span>${esc(S.me.name||'')} · ${esc(S.me.cls||'')}${S.outbox.length?` · 보낼 결과 ${S.outbox.length}개 대기${S.subErr?` (${esc(S.subErr)})`:''}`:''}</span><button id="logout">로그아웃</button></div>`:''}
  <div class="card stkcard"><b class="jua" style="font-size:20px">My Stickers</b><p class="hint" style="margin-top:2px">내 스티커 · 활동을 끝내면 모아요</p><div class="stickers">${AV.map(a=>`<span class="stk${S.done[key(a.id)]?' on':''}" title="${a.en}">${STK[a.id]}</span>`).join('')}</div></div>`;
 }
 function home(){
