@@ -1,0 +1,20 @@
+rules_version = '2';
+// Quest Lab Online — 녹음 파일 보안 규칙
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isStaff() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && firestore.exists(/databases/(default)/documents/staff/$(request.auth.token.email.lower()));
+    }
+
+    // rec/{학생 uid}/{파일}: 학생은 자기 폴더에만 올리고(8MB 이하 오디오), 선생님은 모두 들어요.
+    match /rec/{uid}/{file} {
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.size < 8 * 1024 * 1024
+        && request.resource.contentType.matches('audio/.*');
+      allow read: if (request.auth != null && request.auth.uid == uid) || isStaff();
+      allow delete: if isStaff();
+    }
+  }
+}

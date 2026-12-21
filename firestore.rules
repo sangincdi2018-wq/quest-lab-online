@@ -1,0 +1,68 @@
+rules_version = '2';
+// Quest Lab Online — Firestore 보안 규칙
+// 학생: 자기 제출물만 만들고 읽어요. 선생님(staff 목록에 있는 구글 계정)만 전체를 보고 검토해요.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function email() { return request.auth.token.email.lower(); }
+    function isStaff() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(db)/documents/staff/$(email()));
+    }
+    function isAdmin() {
+      return isStaff() && get(/databases/$(db)/documents/staff/$(email())).data.admin == true;
+    }
+    function member() { return get(/databases/$(db)/documents/members/$(request.auth.uid)).data; }
+    function isStudent() {
+      return signedIn() && exists(/databases/$(db)/documents/members/$(request.auth.uid));
+    }
+
+    // 선생님 목록: 문서 id = 구글 이메일(소문자). 첫 관리자는 Firebase 콘솔에서 직접 넣어요.
+    match /staff/{mail} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+
+    // 학생 로그인 안내: 학생 ID → 로그인 버전(v). 이름 등 개인정보는 넣지 않아요.
+    match /logins/{sid} {
+      allow get: if true;
+      allow list: if isStaff();
+      allow write: if isStaff();
+    }
+
+    // 학생 명단(선생님 전용) · 비밀번호(PIN)도 여기만 둬요.
+    match /students/{sid} {
+      allow read, write: if isStaff();
+    }
+
+    // 로그인한 학생 계정(uid) → 학생 ID·이름·반. 학생은 자기 것만 읽어요.
+    match /members/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow read, write: if isStaff();
+    }
+
+    // 제출물
+    match /subs/{id} {
+      allow create: if isStudent()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.sid == member().sid
+        && request.resource.data.status in ['new', 'auto']
+        && request.resource.data.at == request.time
+        && !('review' in request.resource.data)
+        && request.resource.data.keys().hasOnly(['uid','sid','name','eng','cls','book','lesson','act','actName','kind','ok','n','texts','audio','wcpm','words','sec','status','first','at','ai'])
+        && (!('texts' in request.resource.data) || request.resource.data.texts.size() <= 12)
+        && (!('audio' in request.resource.data) || request.resource.data.audio.path.matches('rec/' + request.auth.uid + '/.*'));
+      allow read: if isStaff() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isStaff()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['review','status','ai','pb']);
+      allow delete: if isAdmin();
+    }
+
+    // 레슨별 포인트북 등급 (선생님이 정하고 운영시스템으로 보내요)
+    match /grades/{id} {
+      allow read, write: if isStaff();
+    }
+  }
+}

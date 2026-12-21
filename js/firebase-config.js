@@ -1,0 +1,20 @@
+/* Quest Lab Online — Firebase 연결 설정
+   Firebase 콘솔 → 프로젝트 설정 → 내 앱(웹)에서 보이는 firebaseConfig 값을 아래 null 자리에 붙여 넣어요.
+   null 이면 앱은 지금처럼 '시험 모드'(이 기기에만 저장)로 돌아요. */
+window.QL_FIREBASE = null;
+/* 예시
+window.QL_FIREBASE = {
+  apiKey: "AIza...",
+  authDomain: "quest-lab-online.firebaseapp.com",
+  projectId: "quest-lab-online",
+  storageBucket: "quest-lab-online.firebasestorage.app",
+  messagingSenderId: "...",
+  appId: "..."
+};
+*/
+
+/* AI 1차 채점 연결 자리 (서비스를 정한 뒤 채워요). null 이면 선생님이 직접 채점해요. */
+window.QL_AI = null;
+
+/* 교재 정보: 제출물에 함께 저장돼요 */
+window.QL_BOOK = 'SD1-2';

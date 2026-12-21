@@ -1,0 +1,56 @@
+# Quest Lab Online · Firebase 연결 방법
+
+학생 결과·녹음을 선생님께 보내려면 Firebase 프로젝트를 한 번 만들어 연결해요. 구글 계정 **sangincdi2018** 로 진행해요. 30분쯤 걸려요.
+
+> 보호자 동의를 받기 전에는 실제 학생 정보를 넣지 않아요. 연결 시험은 가상 학생(예: TEST01)으로 해요.
+
+## 1. 프로젝트 만들기
+1. https://console.firebase.google.com 에 sangincdi2018 계정으로 들어가요.
+2. **프로젝트 추가** → 이름 `quest-lab-online` → Google 애널리틱스는 **사용 안 함** → 만들기.
+
+## 2. 요금제 (녹음 저장에 필요)
+- 녹음 파일 저장소(Cloud Storage)는 새 프로젝트에서 **Blaze(종량제)** 요금제가 있어야 켜져요. 카드 등록이 필요해요.
+- 시범 규모(학생 수십 명, 녹음 수백 개)는 서울 리전 기준으로 한 달 몇백 원 수준이에요. 퀴즈·글·로그인(Firestore·Authentication)은 무료 범위 안이에요.
+- 왼쪽 아래 **업그레이드** → Blaze → 결제 계정 연결. 이어서 **예산 알림**을 1만 원 정도로 걸어 두면 예상보다 많이 쓰일 때 메일이 와요.
+
+## 3. 로그인 켜기
+1. 빌드 → **Authentication** → 시작하기.
+2. 로그인 방법에서 **이메일/비밀번호** 사용 설정 (학생용, 실제 메일은 가지 않아요).
+3. 같은 곳에서 **Google** 사용 설정 (선생님용, 지원 이메일은 sangincdi2018 계정).
+4. Authentication → 설정 → **승인된 도메인** → 도메인 추가: `sangincdi2018-wq.github.io`
+
+## 4. 데이터베이스 (Firestore)
+1. 빌드 → **Firestore Database** → 데이터베이스 만들기.
+2. 위치 **asia-northeast3 (서울)** → **프로덕션 모드**로 시작.
+3. **규칙** 탭 → 이 저장소의 `firestore.rules` 내용을 통째로 붙여 넣고 **게시**.
+4. **데이터** 탭 → 컬렉션 시작 → 컬렉션 ID `staff` → 문서 ID에 원장님 구글 주소(소문자, 예 `sangincdi2018@gmail.com`) → 필드 `admin`(boolean) = `true`, `name`(string) = 원장님 이름 → 저장.
+   다른 선생님은 나중에 검토 화면 '선생님 목록' 탭에서 추가해요.
+
+## 5. 녹음 저장소 (Storage)
+1. 빌드 → **Storage** → 시작하기 → 위치 **asia-northeast3 (서울)** → 프로덕션 모드.
+2. **규칙** 탭 → `storage.rules` 내용을 붙여 넣고 **게시**.
+
+## 6. 앱 연결
+1. 프로젝트 개요 옆 톱니바퀴 → **프로젝트 설정** → 내 앱 → 웹(`</>`) 아이콘 → 앱 닉네임 `quest-lab-web` → 등록 (호스팅은 체크하지 않아요).
+2. 화면에 나오는 `firebaseConfig = { ... }` 값을 복사해서 Claude에게 붙여 주면 `js/firebase-config.js`에 넣어 드려요. (이 값은 공개돼도 괜찮은 값이에요. 데이터는 위 보안 규칙이 지켜요.)
+
+## 7. 확인
+1. https://sangincdi2018-wq.github.io/quest-lab-online/teacher.html → 구글 로그인 → 학생 계정 탭에서 가상 학생 `TEST01, 테스트, Test, SD1 TEST` 추가 → 동의 체크 → 계정 만들기.
+2. 휴대폰으로 https://sangincdi2018-wq.github.io/quest-lab-online/ → TEST01 + 비밀번호로 로그인 → '소리 내어 읽기' 녹음 보내기.
+3. 검토 화면에서 녹음이 들리고 승인·WCPM이 저장되면 끝이에요.
+
+## 구조 (참고)
+| 곳 | 내용 | 누가 읽나 |
+| --- | --- | --- |
+| `staff/{구글주소}` | 선생님 목록 (`admin` 이면 목록 편집) | 선생님 |
+| `students/{원생ID}` | 학생 명단·비밀번호·보호자 동의 | 선생님만 |
+| `members/{uid}` | 로그인 계정 → 원생ID·이름·반 | 본인, 선생님 |
+| `logins/{원생ID}` | 로그인 버전 번호만 (개인정보 없음) | 누구나(하나씩) |
+| `subs/{id}` | 제출물(퀴즈 점수·글·녹음 경로·WCPM), 검토 결과 | 본인, 선생님 |
+| `grades/{반_L레슨}` | 선생님이 정한 포인트북 등급 | 선생님만 |
+| Storage `rec/{uid}/…` | 녹음 파일 | 본인, 선생님 |
+
+학생은 자기 제출물만 만들고 읽을 수 있고, 검토 결과를 고칠 수 없어요. 직원 데이터(운영 시스템)는 Firebase에 없어요.
+
+## 로컬 시험 (개발용)
+`firebase emulators:start --project demo-questlab` 후 `http://127.0.0.1:8000/index.html?emu=1`, `teacher.html?emu=1` 로 열면 에뮬레이터에 붙어요.

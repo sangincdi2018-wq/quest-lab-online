@@ -164,8 +164,15 @@ textarea{min-height:72px;resize:vertical}
 .tbtn{margin-top:8px}.tbtn.stop{background:#ff5a1f;box-shadow:0 5px 0 #c4400f}
 .wcpm{display:flex;gap:14px;align-items:center;justify-content:center;margin-top:14px;background:var(--brand-l);border-radius:18px;padding:12px}
 .wcpm .big{font-size:52px;margin:0;flex:none}.wcpm{flex-wrap:wrap;text-align:center}.wcpm b{font:400 22px Jua,sans-serif;display:block}
+.login{max-width:420px;margin:30px auto}.login label{display:block;font-weight:700;margin:12px 0 4px}.login input{width:100%;font-size:20px;padding:12px 14px;border:2px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink)}
+.login .err{color:var(--no);font-weight:700;min-height:1.4em;margin:10px 0 0}
+.who{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:14px;color:var(--sub);margin-top:8px}.who button{font:inherit;border:1px solid var(--line);background:none;color:var(--sub);border-radius:99px;padding:4px 12px;cursor:pointer}
+.sending{opacity:.6;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style></head><body>
+</style>
+<script src="js/firebase-config.js"></script>
+<script>if(window.QL_FIREBASE||/[?&]emu=1/.test(location.search))['app','auth','firestore','storage'].forEach(n=>document.write('<script src="'+(window.QL_SDK||'https://cdn.jsdelivr.net/npm/firebase@13.4.0/')+'firebase-'+n+'-compat.js"><\/script>'))</script>
+<script src="js/cloud.js"></script></head><body>
 <div class="app">
 <header class="topbar"><div class="in"><button class="back" id="back" aria-label="학습판으로" hidden>‹</button><span class="logo" id="logo"></span><span class="lv" id="lv">Seed 1</span><span class="pts" id="pts">0 P</span></div></header>
 <div class="shell"><aside id="side"></aside><main id="main"></main></div>
@@ -194,9 +201,18 @@ const ACTS=[
  {id:'M',en:'My Chunk Sentences',sec:'post',name:'청크로 내 문장 쓰기',desc:'형식 자동 채점 + AI 1차 채점',min:5},
  {id:'S',en:'Shadowing',sec:'post',name:'섀도잉',desc:'대화 듣고 따라 말하기 녹음',min:4},
  {id:'R',en:'Read Aloud',sec:'post',name:'소리 내어 읽기',desc:'녹음 · 읽기 속도 재기',min:4}];
-let S={name:'',lesson:0,points:0,done:{},screen:'home',act:null,i:0,res:[],pick:null};
-try{const v=JSON.parse(localStorage.getItem('sic-learn-v2')||'null');if(v)Object.assign(S,{name:v.name||'',points:v.points||0,done:v.done||{}})}catch(e){}
-const save=()=>{try{localStorage.setItem('sic-learn-v2',JSON.stringify({name:S.name,points:S.points,done:S.done}))}catch(e){}};
+let S={name:'',lesson:0,points:0,done:{},screen:'home',act:null,i:0,res:[],pick:null,me:null,outbox:[]};
+const QL=window.QL||{on:false};
+const LSK=()=>'sic-learn-v2'+(S.me?':'+S.me.sid:'');
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(LSK())||'null');Object.assign(S,{name:v?.name||'',points:v?.points||0,done:v?.done||{},outbox:v?.outbox||[]})}catch(e){}};
+if(!QL.on)load();
+const save=()=>{try{localStorage.setItem(LSK(),JSON.stringify({name:S.name,points:S.points,done:S.done,outbox:S.outbox}))}catch(e){}};
+/* 선생님께 보내기 (Firebase): 글·퀴즈 결과는 보낼 때까지 이 기기에 줄 세워 둬요 */
+let flushing=false;
+async function flush(){if(!QL.on||!S.me||flushing||!S.outbox.length)return;flushing=true;try{while(S.outbox.length){await QL.submit(S.me,S.outbox[0]);S.outbox.shift();save()}}catch(e){console.warn('submit',e)}flushing=false}
+setInterval(flush,30000);addEventListener('online',flush);
+function queueSub(d){if(!QL.on||!S.me)return;S.outbox.push(d);save();flush()}
+const actName=a=>(ACTS.find(x=>x.id===a)||{}).name||a;
 let voice=null;
 const pickVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));voice=vs.find(v=>/US/.test(v.lang)&&/female|samantha|google|aria|jenny/i.test(v.name))||vs.find(v=>/US/.test(v.lang))||vs[0]||null}catch(e){}};
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
@@ -286,6 +302,7 @@ function side(){
  <div class="card"><div class="ring">${ring(n,AV.length)}<div><b>${n} / ${AV.length} Done</b><span class="dday">권장 기간 D-6</span><p class="hint" style="margin-top:4px">예습 15분 · 복습 25분</p></div></div>
  <div class="prule">${['pre','post'].map(sec=>{const st=secStat(sec),b=S.done[key('bonus-'+sec)];return`<div class="${b?'got':''}"><b>${sec==='pre'?'Before Class':'After Class'}</b><span>${b?`+${b.p} P 받음`:`${st.done}/${st.all} · 완료 50 P`}</span></div>`}).join('')}</div><p class="hint" style="margin:6px 2px 0">정답률 80% 이상이면 각 +10 P · 처음 푼 결과만 인정</p>
  <ul class="list"><h4>Before Class · 예습</h4>${ACTS.filter(a=>a.sec==='pre').map(li).join('')}<h4>After Class · 복습</h4>${ACTS.filter(a=>a.sec==='post').map(li).join('')}</ul></div>
+ ${S.me?`<div class="who"><span>${esc(S.me.name||'')} · ${esc(S.me.cls||'')}${S.outbox.length?` · 보낼 결과 ${S.outbox.length}개 대기`:''}</span><button id="logout">로그아웃</button></div>`:''}
  <div class="card stkcard"><b class="jua" style="font-size:20px">My Stickers</b><p class="hint" style="margin-top:2px">내 스티커 · 활동을 끝내면 모아요</p><div class="stickers">${AV.map(a=>`<span class="stk${S.done[key(a.id)]?' on':''}" title="${a.en}">${STK[a.id]}</span>`).join('')}</div></div>`;
 }
 function home(){
@@ -293,20 +310,21 @@ function home(){
  const msg=n===0?["Let's start this week's quest!",'이번 주 퀘스트를 시작해 볼까요?']:n===AV.length?['Quest complete! Awesome job!','이번 주 학습을 다 끝냈어요!']:[`You did ${n}! Keep going!`,`벌써 ${n}개 했어요. 조금만 더 힘내요!`];
  let h=`<div class="hello">${crew(n===AV.length?'juno':'moki')}<div class="bubble"><b>${S.name?'Hi, '+esc(S.name)+'!':"Hi! I'm Moki."}</b><span style="display:block;font-weight:700">${msg[0]}</span><span class="ko">${msg[1]}</span></div></div>`;
  if(!S.name)h+=`<div class="card"><b>이름을 적어 주세요</b><p class="hint" style="margin-top:2px">Moki가 이름을 불러 줄 거예요.</p><form class="namebox" id="nf"><input class="ans" id="nm" maxlength="12" placeholder="예: 민준" autocomplete="off"><button>확인</button></form></div>`;
+ if(S.fb&&S.fb.length)h+=`<div class="card"><b class="jua" style="font-size:20px">선생님 한마디</b>${S.fb.map(x=>`<p style="margin:8px 0 0"><b>L${x.lesson} ${esc(x.actName||'')}</b> ${x.review.ok===false?'<span style="color:var(--no);font-weight:700">· 다시 해 와요</span>':'<span style="color:var(--ok);font-weight:700">· 확인했어요</span>'}${x.review.wcpm?` · ${x.review.wcpm} WCPM`:''}${x.review.fb?`<br>${esc(x.review.fb)}`:''}</p>`).join('')}</div>`;
  h+=`<p class="sec">Key Words <span>핵심 단어 · 눌러서 들어 봐요</span></p><div class="words">${L().key.map(k=>{const w=L().words.find(x=>x[0]===k);return`<button class="wc" data-say="${esc(k.replace(/\s*\[.*\]/,''))}"><div class="pic">${PIC[k]||'🔤'}</div><b>${esc(k)}</b><small>${esc(w?w[1]:'')}</small></button>`}).join('')}</div>`;
  const num={};const card=a=>{const r=S.done[key(a.id)];num[a.sec]=(num[a.sec]||0)+1;const lock=a.prev&&!LESSONS[S.lesson-1];
   if(lock)return`<div class="act lock"><span class="badge">${num[a.sec]}</span><span><b>${a.en}</b><small>${a.name} · L${L().n}은 첫 레슨이라 다음 레슨부터 열려요</small></span></div>`;
   return`<button class="act${r?' done':''}" data-act="${a.id}"><span class="badge">${r?STK[a.id]:num[a.sec]}</span><span><b>${a.en}</b><small>${a.name} · ${a.desc}</small></span><span class="st">${r?`${r.ok}/${r.n}`:'Start'}<i>${a.min}분</i></span></button>`};
  h+=`<p class="sec">Before Class <span>예습 · 15분</span></p><div class="acts">${ACTS.filter(a=>a.sec==='pre').map(card).join('')}</div>
  <p class="sec">After Class <span>복습 · 25분</span></p><div class="acts">${ACTS.filter(a=>a.sec==='post').map(card).join('')}</div>
- <p class="note">결과는 이 기기에만 남아요. 선생님께 보내기는 아직 연결 전이에요.</p>`;
+ <p class="note">${QL.on?'결과와 녹음은 선생님께 자동으로 보내져요. 선생님만 볼 수 있어요.':'결과는 이 기기에만 남아요. 선생님께 보내기는 아직 연결 전이에요.'}</p>`;
  return h;
 }
 function dots(){return`<div class="dots">${S.items.map((_,k)=>`<i class="${k<S.res.length?(S.res[k]?'ok':'no'):(k===S.i?'on':'')}"></i>`).join('')}</div>`}
 function fb(){
  const it=S.items[S.i];if(S.pick===null)return'';
  const ok=S.res[S.i];
- if(it.t==='free')return`<div class="fb ok">선생님께 보낼 준비 완료!<span>예시: ${esc(it.ex)}</span></div>`;
+ if(it.t==='free')return`<div class="fb ok">${QL.on?'선생님께 보냈어요!':'선생님께 보낼 준비 완료!'}<span>예시: ${esc(it.ex)}</span></div>`;
  return`<div class="fb ${ok?'ok':'no'}">${mascot(ok?'yay':'oops')}<div>${ok?'Great job!':"Nice try! Let's check."}${ok?'':`<span>정답: ${esc(it.ans)}</span>`}${it.note&&/[①②+~]/.test(it.note)?`<span>${esc(it.note)}</span>`:''}</div></div>`;
 }
 function next(){return S.pick===null?'':`<button class="main" id="nx">${S.i+1<S.items.length?'다음':'결과 보기'}</button>`}
@@ -373,9 +391,9 @@ function item(){
   }
   if(S.rec){
    h+=`<div class="card" style="margin-top:14px"><b>내 녹음</b><audio controls src="${S.rec.url}" style="width:100%;margin-top:8px"></audio>${S.rec.sec?`<p class="hint">녹음 길이 ${S.rec.sec.toFixed(0)}초 · 틀리게 읽은 단어는 선생님이 녹음을 듣고 빼서 최종 점수를 정해요</p>`:''}</div>`;
-   if(S.pick===null)h+=`<button class="main" id="chk">선생님께 보내기</button>`;
+   if(S.pick===null)h+=`<button class="main${S.sending?' sending':''}" id="chk">${S.sending?'보내는 중…':'선생님께 보내기'}</button>${S.sendErr?`<p class="hint" style="color:var(--no)">${esc(S.sendErr)}</p>`:''}`;
   }
-  if(S.pick!==null)h+=`<div class="fb ok">선생님께 보낼 준비 완료!<span>선생님만 들어요. 아직 연결 전이라 실제로 전송되지는 않아요.</span></div>`;
+  if(S.pick!==null)h+=`<div class="fb ok">${QL.on?'선생님께 보냈어요!<span>선생님만 들어요. 선생님이 듣고 확인해요.</span>':'선생님께 보낼 준비 완료!<span>선생님만 들어요. 아직 연결 전이라 실제로 전송되지는 않아요.</span>'}</div>`;
   return h+next();
  }
  if(it.t==='free'){
@@ -413,7 +431,14 @@ function qhead(){
  const a=ACTS.find(x=>x.id===S.act),t=S.items.length,d=S.res.filter(x=>x!==undefined).length;
  return`<p class="atitle">${a.en}</p><p class="asub">${a.name} · L${L().n} ${esc(L().title)} · 약 ${a.min}분</p>${S.items[S.i]&&S.items[S.i].t==='read'?'':`<div class="qhead"><div class="bar"><i style="width:${t?d/t*100:0}%"></i></div><b>${Math.min(S.i+1,t)} / ${t}</b></div>`}`;
 }
+function loginView(){
+ return`<div class="card login">${crew('moki')}<h2 class="jua" style="margin:6px 0 0">Quest Lab 로그인</h2><p class="hint">선생님께 받은 학생 ID와 비밀번호 6자리를 넣어요.</p>
+ <form id="lf"><label for="lsid">학생 ID</label><input id="lsid" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+ <label for="lpin">비밀번호</label><input id="lpin" type="password" inputmode="numeric" autocomplete="current-password" required>
+ <p class="err" id="lerr"></p><button class="main" id="lgo">들어가기</button></form></div>`;
+}
 function render(){
+ if(QL.on&&!S.me){$('#side').innerHTML='';$('#main').innerHTML=S.booting?'<p class="hint" style="text-align:center;margin-top:40px">불러오는 중…</p>':loginView();$('#back').hidden=true;$('#pts').textContent='';document.body.dataset.s='login';return}
  header();
  $('#side').innerHTML=side();
  $('#main').innerHTML=S.screen==='home'?home():S.screen==='result'?result():qhead()+`<div class="qcard">${crew(({V:'juno',R:'juno',S:'juno',D:'rosie',M:'qbot',W:'rosie',K:'ollie',C:'ollie',P:'moki',X:'ollie'})[S.act]||'moki','helper')}${item()}</div>`;
@@ -423,15 +448,17 @@ function pop(n){const p=$('#pts');p.classList.remove('bump');void p.offsetWidth;
 /* 포인트: 예습·복습을 다 끝내면 각 50, 그 구역 정답률 80% 이상이면 +10. 처음 푼 결과만 인정 */
 function secStat(sec){const A=avail().filter(a=>a.sec===sec),D=A.map(a=>S.done[key(a.id)]).filter(Boolean);const ok=D.reduce((s,r)=>s+r.ok,0),n=D.reduce((s,r)=>s+r.n,0);return{all:A.length,done:D.length,rate:n?ok/n:0}}
 function award(){let g=0;for(const sec of['pre','post']){const st=secStat(sec),k=key('bonus-'+sec);if(st.done===st.all&&!S.done[k]){const p=50+(st.rate>=.8?10:0);S.done[k]={p,rate:Math.round(st.rate*100)};S.points+=p;g+=p}}return g}
-function start(a){S.recing=false;S.tm=null;S.best=0;clearInterval(S.tick);S.rec=null;S.mt=null;S.act=a;S.items=buildItems(a);S.i=0;S.res=[];S.pick=null;S.gain=0;S.used=[];S.typed=null;S.tries=0;S.f1=S.f2='';S.screen='item';if(S.items[0].t==='read')S.res=[];render()}
+function start(a){S.recing=false;S.tm=null;S.best=0;clearInterval(S.tick);S.rec=null;S.mt=null;S.act=a;S.items=buildItems(a);S.i=0;S.res=[];S.pick=null;S.gain=0;S.used=[];S.typed=null;S.tries=0;S.f1=S.f2='';S.texts=[];S.sendErr='';S.sending=false;S.screen='item';if(S.items[0].t==='read')S.res=[];render()}
 function answer(ok,pick){S.pick=pick;S.res[S.i]=ok;save();render()}
 function go(){
  S.rec=null;S.mt=null;S.i++;S.pick=null;S.used=[];S.typed=null;S.tries=0;
- if(S.i>=S.items.length){S.first=!S.done[key(S.act)];if(S.first)S.done[key(S.act)]={ok:S.res.filter(Boolean).length,n:S.res.length};S.gain=award();save();S.screen='result';if(S.gain)setTimeout(()=>pop(S.gain),300)}
+ if(S.i>=S.items.length){S.first=!S.done[key(S.act)];if(S.first)S.done[key(S.act)]={ok:S.res.filter(Boolean).length,n:S.res.length};
+  if(!['V','R','S'].includes(S.act)){const w=(S.texts||[]).length>0;queueSub({lesson:L().n,act:S.act,actName:actName(S.act),kind:w?'writing':'quiz',ok:S.res.filter(Boolean).length,n:S.res.length,...(w?{texts:S.texts.slice(0,12)}:{}),status:w?'new':'auto',first:!!S.first,ai:{status:w&&window.QL_AI?'wait':'off'}})}S.gain=award();save();S.screen='result';if(S.gain)setTimeout(()=>pop(S.gain),300)}
  render();
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.id==='logout'){S.unFb&&S.unFb();S.fb=[];QL.auth.signOut();return}
  if(b.id==='back'||b.id==='home'){hush();S.screen='home';render();return}
  if(b.id==='again'){start(S.act);return}
  if(b.dataset.l!==undefined){S.lesson=+b.dataset.l;render();return}
@@ -446,7 +473,7 @@ document.addEventListener('click',e=>{
  if(b.id==='recgo'){
   const fail=()=>{S.nomic=true;S.recing=false;render()};
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){fail();return}
-  navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{const mr=new MediaRecorder(st),ch=[],t0=performance.now();S.mr=mr;mr.ondataavailable=e=>ch.push(e.data);mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(S.rec)URL.revokeObjectURL(S.rec.url);S.rec={url:URL.createObjectURL(new Blob(ch,{type:mr.mimeType||'audio/webm'})),sec:(performance.now()-t0)/1000};S.recing=false;render()};mr.start();S.recing=true;render()}).catch(fail);return}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{const mr=new MediaRecorder(st),ch=[],t0=performance.now();S.mr=mr;mr.ondataavailable=e=>ch.push(e.data);mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());if(S.rec)URL.revokeObjectURL(S.rec.url);const bl=new Blob(ch,{type:mr.mimeType||'audio/webm'});S.rec={url:URL.createObjectURL(bl),sec:(performance.now()-t0)/1000,blob:bl};S.recing=false;render()};mr.start();S.recing=true;render()}).catch(fail);return}
  if(b.id==='recstop'){try{S.mr&&S.mr.stop()}catch(e){S.recing=false;render()}return}
  if(b.id==='tstart'){S.best=S.tm&&S.tm.sec?Math.round(it.words/(S.tm.sec/60)):S.best;S.tm={start:performance.now(),sec:0};render();clearInterval(S.tick);S.tick=setInterval(()=>{const c=$('#tclock');if(!S.tm||!S.tm.start){clearInterval(S.tick);return}if(c)c.textContent=((performance.now()-S.tm.start)/1000).toFixed(1)+'초'},100);return}
  if(b.id==='tstop'){clearInterval(S.tick);S.tm={start:0,sec:Math.max(1,(performance.now()-S.tm.start)/1000)};render();return}
@@ -457,20 +484,26 @@ document.addEventListener('click',e=>{
  if(b.id==='chk'){
   if(it.t==='order'){const s=norm(S.used.map(k=>it.tiles[k]).join(' '));const ok=s===norm(it.ans);if(ok)say(it.ans);answer(ok,s);return}
   if(it.t==='type'){const v=readSlots(it);if(!(S.typed||[]).some(x=>x&&x.trim()))return;const ok=norm(v)===norm(it.ans);if(!ok&&S.tries===0){S.tries=1;render();return}if(ok)say(it.sub?it.sub.replace(/_{2,}/,it.ans):it.ans);answer(ok,v);return}
-  if(it.t==='cw'){const v=(S.typed&&S.typed.cw)||'';if(!v.trim())return;const ok=cwChecks(it,v).every(c=>c[1]);answer(ok,v);return}
-  if(it.t==='rec'){S.pick='sent';S.res[S.i]=true;save();render();return}
-  if(it.t==='free'){S.f1=$('#f1').value;S.f2=$('#f2').value;if(!S.f1.trim()&&!S.f2.trim())return;answer(true,'sent');return}
+  if(it.t==='cw'){const v=(S.typed&&S.typed.cw)||'';if(!v.trim())return;const ok=cwChecks(it,v).every(c=>c[1]);(S.texts=S.texts||[]).push({q:it.q,a:v.trim().slice(0,500),auto:ok});answer(ok,v);return}
+  if(it.t==='rec'){
+   if(QL.on){if(S.sending||!S.rec||!S.rec.blob)return;S.sending=true;S.sendErr='';render();const L0=L().n,a0=S.act,tm=S.tm;
+    QL.uploadAudio(S.rec.blob,a0,L0).then(au=>QL.submit(S.me,{lesson:L0,act:a0,actName:actName(a0),kind:'audio',audio:au,sec:Math.round((S.rec.sec||0)*10)/10,...(it.words?{words:it.words}:{}),...(it.words&&tm&&tm.sec?{wcpm:Math.round(it.words/(tm.sec/60))}:{}),status:'new',ai:{status:'off'}})).then(()=>{S.sending=false;S.pick='sent';S.res[S.i]=true;save();render()},e=>{console.warn(e);S.sending=false;S.sendErr='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';render()});return}
+   S.pick='sent';S.res[S.i]=true;save();render();return}
+  if(it.t==='free'){S.f1=$('#f1').value;S.f2=$('#f2').value;if(!S.f1.trim()&&!S.f2.trim())return;S.texts=S.texts||[];for(const f of [S.f1,S.f2])if(f.trim())S.texts.push({q:it.words.join(', '),a:f.trim().slice(0,500),free:true});answer(true,'sent');return}
  }
  if(b.id==='nx'){go();return}
 });
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='cw'){S.typed={cw:t.value};$('#cwl').innerHTML=cwList(cwChecks(S.items[S.i],t.value));return}if(t.classList.contains('sl')){const k=+t.dataset.k;S.typed=S.typed||[];if(t.classList.contains('ch')){t.value=t.value.slice(-1);S.typed[k]=t.value;if(t.value){const n=document.querySelector(`.sl[data-k="${k+1}"]`);n&&n.focus()}}else{if(/\s/.test(t.value)){t.value=t.value.replace(/\s+/g,'');S.typed[k]=t.value;const n=document.querySelector(`.sl[data-k="${k+1}"]`);n&&n.focus()}else S.typed[k]=t.value}t.classList.remove('ok','no')}if(e.target.id==='f1')S.f1=e.target.value;if(e.target.id==='f2')S.f2=e.target.value});
-document.addEventListener('change',e=>{if(e.target.id!=='rf')return;const f=e.target.files&&e.target.files[0];if(!f)return;if(S.rec)URL.revokeObjectURL(S.rec.url);S.rec={url:URL.createObjectURL(f),sec:0};const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>{if(isFinite(a.duration)&&a.duration>0){S.rec.sec=a.duration;render()}};a.src=S.rec.url;render()});
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='nf'){const v=$('#nm').value.trim();if(v){S.name=v.slice(0,12);save();render()}}});
+document.addEventListener('change',e=>{if(e.target.id!=='rf')return;const f=e.target.files&&e.target.files[0];if(!f)return;if(S.rec)URL.revokeObjectURL(S.rec.url);S.rec={url:URL.createObjectURL(f),sec:0,blob:f};const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>{if(isFinite(a.duration)&&a.duration>0){S.rec.sec=a.duration;render()}};a.src=S.rec.url;render()});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='lf'){const id=$('#lsid').value,pin=$('#lpin').value,b=$('#lgo');b.disabled=true;$('#lerr').textContent='';QL.studentLogin(id,pin).then(m=>{if(!m){$('#lerr').textContent='계정은 맞지만 반 정보가 없어요. 선생님께 알려 주세요.';b.disabled=false;QL.auth.signOut()}},er=>{b.disabled=false;$('#lerr').textContent=/network/i.test(String(er&&er.code))?'인터넷 연결을 확인해 주세요.':'학생 ID나 비밀번호가 맞지 않아요.'});return}if(e.target.id==='nf'){const v=$('#nm').value.trim();if(v){S.name=v.slice(0,12);save();render()}}});
 document.addEventListener('keydown',e=>{const t=e.target;if(!t.classList||!t.classList.contains('sl'))return;const k=+t.dataset.k;if(e.key==='Enter'){e.preventDefault();$('#chk')&&$('#chk').click()}else if(e.key==='Backspace'&&!t.value){const p=document.querySelector(`.sl[data-k="${k-1}"]`);if(p){e.preventDefault();p.focus()}}else if(e.key===' '&&!t.classList.contains('ch')&&t.value){e.preventDefault();const n=document.querySelector(`.sl[data-k="${k+1}"]`);n&&n.focus()}});
 const snap=()=>({name:S.name,lesson:S.lesson,points:S.points,done:S.done,screen:S.screen,act:S.act,i:S.i,res:S.res,pick:S.pick,items:S.items,used:S.used,typed:S.typed,tries:S.tries,f1:S.f1,f2:S.f2,gain:S.gain,sents:S.sents});
 document.documentElement.style.setProperty('--brand',LEVELS[LV].c);document.documentElement.style.setProperty('--brand-d',LEVELS[LV].d);
 $('#logo').innerHTML='<img src="img/logo.png" alt="">Quest Lab<small>Online Learning</small>';
-const boot=d=>{if(d&&d.screen)Object.assign(S,d);render()};
+const boot=d=>{if(d&&d.screen)Object.assign(S,d);
+ if(QL.on){S.booting=true;S.me=null;QL.auth.onAuthStateChanged(async u=>{S.booting=false;if(!u){S.me=null;S.screen='home';render();return}try{const m=await QL.member();if(!m){S.me=null;render();return}S.me=m;load();S.name=m.eng||m.name||'';S.screen='home';save();render();flush();
+   try{S.unFb&&S.unFb();S.unFb=QL.fs.collection('subs').where('uid','==',u.uid).onSnapshot(q=>{S.fb=q.docs.map(d=>d.data()).filter(x=>x.status==='done'&&x.review&&(x.review.fb||x.review.ok===false||x.review.wcpm)).sort((a,b)=>(b.review.at||0)-(a.review.at||0)).slice(0,4);if(S.screen==='home')render()},e=>console.warn(e))}catch(e){}}catch(e){console.warn(e);S.me=null;render()}})}
+ render()};
 window.claude?.hot?.snapshot?.(snap);
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }

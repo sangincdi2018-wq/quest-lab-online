@@ -1,0 +1,211 @@
+/* Quest Lab 선생님 검토 화면 */
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600) };
+const QL = window.QL || { on: false };
+const LESSONS = [1, 2, 3, 4, 5, 6, 7, 8];
+const ACT = { A: '단어 퀴즈', V: '단어 따라 읽기', W: '단어 쓰기', K: '듣고 받아쓰기', B: '청크 고르기', C: '지문 듣고 읽기', P: '짝 맞추기 게임', X: '지난 레슨 섞어 풀기', D: '문장 구조 쓰기', M: '청크로 내 문장 쓰기', S: '섀도잉', R: '소리 내어 읽기' };
+const NEEDS_REVIEW = new Set(['V', 'S', 'R', 'D', 'M']);
+/* 포인트북 줄 ↔ 활동 (운영시스템 포인트북 탭의 줄 이름과 같아요) */
+const GROUPS = [
+  ['[Online] i-L Preview', ['A', 'V', 'W', 'K', 'B', 'C']],
+  ['[Online] i-L Vclass', ['P', 'X']],
+  ['[Online] i-L Shadow', ['S']],
+  ['[Online] i-L SP', ['R']],
+  ['[Online] i-L WR', ['D', 'M']],
+];
+const GRADES = ['A+', 'A', 'B', 'C', 'F', 'NA'];
+const PTS_HINT = { 'A+': 50, A: 30, B: -20, C: -40, F: -50, NA: 0 };
+
+const S = { staff: null, subs: [], students: [], staffList: [], grades: {}, urls: {}, unsub: [] };
+const tsMs = t => t?.toMillis ? t.toMillis() : (+t || 0);
+const when = t => { const d = new Date(tsMs(t)); return isNaN(d) || !tsMs(t) ? '' : `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` };
+const classes = () => [...new Set([...S.students.map(s => s.cls), ...S.subs.map(s => s.cls)].filter(Boolean))].sort();
+const fillSel = (el, opts, all) => { const v = el.value; el.innerHTML = (all ? `<option value="">${all}</option>` : '') + opts.map(o => Array.isArray(o) ? o : [o, o]).map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join(''); if ([...el.options].some(o => o.value === v)) el.value = v };
+
+/* ---------- 로그인 · 권한 ---------- */
+function gate(html) { $('#gate').hidden = !html; $('#gate').innerHTML = html || ''; $('#nav').hidden = !!html; for (const s of document.querySelectorAll('section')) s.classList.toggle('on', !html && s.id === 'v-' + view()); }
+if (!QL.on) gate('<h2>아직 Firebase가 연결되지 않았어요</h2><p class="muted">js/firebase-config.js 에 Firebase 설정을 넣으면 이 화면이 열려요. 설정 방법은 저장소의 SETUP.md를 봐 주세요.</p>');
+else {
+  QL.auth.onAuthStateChanged(async u => {
+    S.unsub.forEach(f => f()); S.unsub = [];
+    $('#out').hidden = !u; $('#me').textContent = u ? (u.email || '') : '';
+    if (!u) { gate('<h2>선생님 로그인</h2><p class="muted">학원에서 등록한 구글 계정으로 들어와요.</p><button class="pri" id="in">구글 계정으로 로그인</button>'); return }
+    if (u.email && /@students\.questlab\.invalid$/.test(u.email)) { gate('<h2>학생 계정이에요</h2><p class="muted">선생님 구글 계정으로 다시 로그인해 주세요.</p>'); return }
+    S.staff = await QL.staffDoc();
+    if (!S.staff) { gate(`<h2>등록되지 않은 계정이에요</h2><p class="muted">${esc(u.email)} 은 선생님 목록에 없어요. 관리자에게 이 주소를 추가해 달라고 해 주세요.</p>`); return }
+    $('#navStaff').hidden = !S.staff.admin;
+    gate('');
+    start();
+  });
+}
+document.addEventListener('click', e => { if (e.target.id === 'in') QL.staffLogin().catch(er => toast('로그인하지 못했어요: ' + (er.code || er.message))); if (e.target.id === 'out') QL.auth.signOut() });
+
+function start() {
+  const fs = QL.fs;
+  S.unsub.push(fs.collection('subs').onSnapshot(q => { S.subs = q.docs.map(d => ({ id: d.id, ...d.data() })); render() }, e => toast('제출물을 읽지 못했어요: ' + e.code)));
+  S.unsub.push(fs.collection('students').onSnapshot(q => { S.students = q.docs.map(d => ({ id: d.id, ...d.data() })); render() }));
+  S.unsub.push(fs.collection('grades').onSnapshot(q => { S.grades = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); render() }));
+  if (S.staff.admin) S.unsub.push(fs.collection('staff').onSnapshot(q => { S.staffList = q.docs.map(d => ({ id: d.id, ...d.data() })); renderStaff() }));
+}
+
+/* ---------- 화면 전환 ---------- */
+const VIEWS = ['review', 'grades', 'students', 'staff'];
+const view = () => VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'review';
+function route() { for (const a of document.querySelectorAll('nav a')) a.classList.toggle('on', a.getAttribute('href') === '#' + view()); if (!$('#nav').hidden) for (const s of document.querySelectorAll('section')) s.classList.toggle('on', s.id === 'v-' + view()); render() }
+addEventListener('hashchange', route);
+function render() { if (!S.staff) return; const C = classes(); for (const id of ['#rCls', '#gCls', '#sCls']) fillSel($(id), C, id === '#gCls' ? '' : '전체 반'); if (!$('#gCls').value && C[0]) $('#gCls').value = C[0];
+  fillSel($('#rLes'), LESSONS.map(n => [n, 'L' + n]), '전체 레슨'); fillSel($('#gLes'), LESSONS.map(n => [n, 'L' + n]));
+  try { renderReview() } catch (e) { console.warn(e) } try { renderGrades() } catch (e) { console.warn(e) } try { renderStudents() } catch (e) { console.warn(e) } }
+document.addEventListener('change', e => { if (/^(rCls|rLes|rSt|rKind|gCls|gLes|sCls)$/.test(e.target.id)) render() });
+document.addEventListener('input', e => { if (e.target.id === 'sQ') renderStudents() });
+
+/* ---------- 검토할 제출물 ---------- */
+const audioUrl = async p => { if (S.urls[p]) return S.urls[p]; const u = await QL.st.ref(p).getDownloadURL(); S.urls[p] = u; return u };
+let drafts = {};
+function renderReview() {
+  const el = $('#rList'); if (el.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON') return;
+  const c = $('#rCls').value, l = +$('#rLes').value || 0, st = $('#rSt').value, k = $('#rKind').value;
+  const L = S.subs.filter(s => (s.kind === 'audio' || s.kind === 'writing') && (!c || s.cls === c) && (!l || s.lesson === l) && (!st || (st === 'new' ? s.status !== 'done' : s.status === 'done')) && (!k || s.kind === k)).sort((a, b) => tsMs(a.at) - tsMs(b.at));
+  $('#rCount').textContent = `${L.length}건`;
+  el.innerHTML = L.length ? L.map(card).join('') : '<p class="muted">조건에 맞는 제출물이 없어요.</p>';
+  for (const a of el.querySelectorAll('audio[data-p]')) audioUrl(a.dataset.p).then(u => { a.src = u }, () => { a.replaceWith(Object.assign(document.createElement('p'), { className: 'no small', textContent: '녹음을 불러오지 못했어요' })) });
+}
+function card(s) {
+  const r = s.review || {}, d = drafts[s.id] || {};
+  const ok = d.ok ?? r.ok;
+  let h = `<div class="card sub" data-id="${esc(s.id)}"><h3>${esc(s.name)} <span class="muted" style="font-weight:400">${esc(s.eng || '')}</span></h3>
+  <div class="muted small">${esc(s.cls)} · L${esc(s.lesson)} · ${esc(s.actName || ACT[s.act] || s.act)} · ${esc(when(s.at))} ${s.status === 'done' ? `<span class="chip ${r.ok ? 'c-ok' : 'c-no'}">${r.ok ? '승인' : '다시'}</span>` : '<span class="chip c-warn">검토 대기</span>'}</div>`;
+  if (s.kind === 'audio') {
+    h += `<audio controls preload="none" data-p="${esc(s.audio?.path || '')}"></audio><div class="muted small">녹음 ${esc(s.sec || '?')}초${s.words ? ` · 지문 ${esc(s.words)}단어` : ''}${s.wcpm ? ` · 학생이 잰 속도 ${esc(s.wcpm)} WCPM` : ''}</div>`;
+    if (s.act === 'R') {
+      const err = d.err ?? r.err ?? '', w = d.wcpm ?? r.wcpm ?? s.wcpm ?? '';
+      h += `<div class="grid2" style="margin-top:8px"><label class="small">틀리게 읽은 단어 수<input type="number" min="0" data-f="err" value="${esc(err)}"></label><label class="small">최종 WCPM<input type="number" min="0" data-f="wcpm" value="${esc(w)}"></label></div>`;
+    }
+  } else {
+    h += (s.texts || []).map(t => `<div class="txt">${t.q ? `<div class="muted small">${t.free ? '써 볼 말' : '청크'}: ${esc(t.q)}${t.auto != null ? ` · 형식 ${t.auto ? '<span class="ok">통과</span>' : '<span class="no">확인 필요</span>'}` : ''}</div>` : ''}<div>${esc(t.a)}</div></div>`).join('') || '<p class="muted">글이 없어요</p>';
+    h += `<p class="muted small" style="margin:6px 0">AI 1차 채점: ${s.ai?.status === 'done' ? esc(s.ai.note || '완료') : window.QL_AI ? '기다리는 중' : '연결 전 (선생님이 직접 채점)'}</p>`;
+  }
+  h += `<textarea data-f="fb" placeholder="학생에게 보이는 한마디 (선택)">${esc(d.fb ?? r.fb ?? '')}</textarea>
+  <div class="row" style="margin:8px 0 0"><button class="sm${ok === true ? ' pri' : ''}" data-ok="1">승인</button><button class="sm${ok === false ? ' pri' : ''}" data-ok="0">다시 해 오기</button><button class="pri" data-save>저장</button>${r.by ? `<span class="muted small">${esc(r.by)} · ${esc(when(r.at))}</span>` : ''}</div></div>`;
+  return h;
+}
+document.addEventListener('input', e => { const c = e.target.closest?.('.sub'); const f = e.target.dataset?.f; if (!c || !f) return; const d = drafts[c.dataset.id] ||= {}; d[f] = e.target.value;
+  if (f === 'err') { const s = S.subs.find(x => x.id === c.dataset.id); const n = +e.target.value || 0; if (s?.words && s.wcpm) { const min = s.words / s.wcpm; d.wcpm = String(Math.max(0, Math.round((s.words - n) / min))); c.querySelector('[data-f=wcpm]').value = d.wcpm } } });
+document.addEventListener('click', async e => {
+  const c = e.target.closest?.('.sub'); if (!c) return; const id = c.dataset.id, d = drafts[id] ||= {};
+  if (e.target.dataset.ok != null) { d.ok = e.target.dataset.ok === '1'; for (const b of c.querySelectorAll('[data-ok]')) b.classList.toggle('pri', b === e.target); return }
+  if (e.target.dataset.save == null) return;
+  const s = S.subs.find(x => x.id === id); const r = s.review || {}; const ok = d.ok ?? r.ok;
+  if (ok == null) { toast('승인 또는 다시 해 오기를 먼저 골라 주세요'); return }
+  const review = { ok, fb: String(d.fb ?? r.fb ?? '').trim().slice(0, 500), by: S.staff.name || S.staff.email, at: Date.now() };
+  if (s.act === 'R') { const w = d.wcpm ?? r.wcpm ?? s.wcpm; if (w !== '' && w != null) review.wcpm = +w; const er = d.err ?? r.err; if (er !== '' && er != null) review.err = +er }
+  e.target.disabled = true; document.activeElement?.blur?.();
+  try { await QL.fs.doc('subs/' + id).update({ review, status: 'done' }); delete drafts[id]; toast('저장했어요') } catch (er) { toast('저장하지 못했어요: ' + er.code); e.target.disabled = false }
+});
+
+/* ---------- 레슨 성적 ---------- */
+const gKey = (c, l) => (c + '_L' + l).replace(/[\/\s]+/g, '_');
+/* 퀴즈는 처음 푼 결과만, 녹음·쓰기는 마지막 제출을 봐요 */
+function latest(sid, les, act) { const L = S.subs.filter(s => s.sid === sid && s.lesson === les && s.act === act).sort((a, b) => tsMs(b.at) - tsMs(a.at)); return NEEDS_REVIEW.has(act) ? L[0] : L[L.length - 1] }
+function autoGrade(sid, les, acts) {
+  const A = acts.filter(a => !(a === 'X' && les === 1));
+  if (!A.length) return ['NA', ''];
+  let done = 0, wait = 0, ok = 0, n = 0;
+  for (const a of A) {
+    const s = latest(sid, les, a); if (!s) continue;
+    if (NEEDS_REVIEW.has(a)) { if (s.status !== 'done') { wait++; continue } if (!s.review?.ok) continue }
+    done++; if (s.kind !== 'audio' && s.n) { ok += s.ok || 0; n += s.n }
+  }
+  if (wait && done + wait >= A.length) return ['', '검토 대기'];
+  if (!done && !wait) return ['F', ''];
+  if (done === A.length) { const acc = n ? ok / n : 1; return [acc >= .9 ? 'A+' : acc >= .7 ? 'A' : 'B', `정답률 ${Math.round(acc * 100)}%`] }
+  return [done * 2 >= A.length ? 'B' : 'C', `${done}/${A.length} 완료${wait ? ` · 검토 대기 ${wait}` : ''}`];
+}
+function gradeRows() {
+  const c = $('#gCls').value, l = +$('#gLes').value || 1; const doc = S.grades[gKey(c, l)] || {}; const cells = doc.cells || {};
+  const ST = S.students.filter(s => s.cls === c).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
+  return { c, l, doc, ST: ST.map(s => ({ s, g: GROUPS.map(([row, acts]) => { const [ag, why] = autoGrade(s.id, l, acts); const set = cells[s.id]?.[row]; return { row, ag, why, g: set || ag, set: !!set } }) })) };
+}
+function renderGrades() {
+  const el = $('#gTable'); if (el.contains(document.activeElement)) return;
+  const { c, l, doc, ST } = gradeRows();
+  if (!c) { el.innerHTML = '<p class="muted">학생 계정 탭에서 반과 학생을 먼저 넣어 주세요.</p>'; return }
+  el.innerHTML = `<table><thead><tr><th>학생</th>${GROUPS.map(([r, a]) => `<th title="${esc(a.map(x => ACT[x]).join(', '))}">${esc(r.replace('[Online] ', ''))}<div class="small" style="font-weight:400">${esc(a.join('·'))}</div></th>`).join('')}</tr></thead><tbody>${ST.map(({ s, g }) => `<tr><td><b>${esc(s.name)}</b> <span class="muted small">${esc(s.eng || '')}</span></td>${g.map(x => `<td><select data-g="${esc(s.id)}" data-row="${esc(x.row)}" aria-label="${esc(s.name)} ${esc(x.row)}"${x.set ? ' style="border-color:var(--acc);border-width:2px"' : ''}><option value="">${x.ag ? '자동 ' + esc(x.ag) : '검토 대기'}</option>${GRADES.map(v => `<option${x.set && x.g === v ? ' selected' : ''}>${v}</option>`).join('')}</select><div class="muted small">${esc(x.why)}</div></td>`).join('')}</tr>`).join('') || `<tr><td colspan="${GROUPS.length + 1}" class="muted">이 반에 학생이 없어요</td></tr>`}</tbody></table>`;
+  $('#gInfo').textContent = (doc.sentAt ? `마지막으로 코드 복사 ${when(doc.sentAt)} · ` : '') + `괄호 안 점수는 에이프릴 i-L 기준 (A+ 50 · A 30 · B -20 · C -40 · F -50). 실제 점수는 운영시스템 기준으로 바뀌어요.`;
+}
+document.addEventListener('change', async e => {
+  const t = e.target; if (!t.dataset?.g) return;
+  const c = $('#gCls').value, l = +$('#gLes').value || 1, k = gKey(c, l);
+  const path = `cells.${t.dataset.g}`; const cur = { ...(S.grades[k]?.cells?.[t.dataset.g] || {}) };
+  if (t.value) cur[t.dataset.row] = t.value; else delete cur[t.dataset.row];
+  try { await QL.fs.doc('grades/' + k).set({ cls: c, lesson: l, cells: { [t.dataset.g]: cur }, at: Date.now(), by: S.staff.email }, { mergeFields: [path, 'cls', 'lesson', 'at', 'by'] }); t.style.borderColor = t.value ? 'var(--acc)' : ''; } catch (er) { toast('저장하지 못했어요: ' + er.code) }
+});
+$('#gCopy').addEventListener('click', async () => {
+  const { c, l, ST } = gradeRows(); if (!c || !ST.length) { toast('반을 먼저 골라 주세요'); return }
+  const pend = ST.flatMap(x => x.g.filter(y => !y.g)).length;
+  const code = JSON.stringify({ t: 'questlab-pb', v: 1, book: window.QL_BOOK || '', cls: c, lesson: l, at: Date.now(), rows: ST.map(({ s, g }) => ({ sid: s.id, name: s.name, eng: s.eng || '', cells: Object.fromEntries(g.filter(x => x.g).map(x => [x.row, x.g])) })) });
+  const ta = $('#gCode'); ta.value = code; ta.hidden = false;
+  try { await navigator.clipboard.writeText(code); toast(pend ? `복사했어요 · 검토 대기 ${pend}칸은 빠졌어요` : '복사했어요. 운영시스템 → 온라인 학습 탭에 붙여 넣어요') } catch (e) { ta.select(); toast('아래 칸의 코드를 직접 복사해 주세요') }
+  try { await QL.fs.doc('grades/' + gKey(c, l)).set({ cls: c, lesson: l, sentAt: Date.now() }, { merge: true }) } catch (e) { }
+});
+
+/* ---------- 학생 계정 ---------- */
+function renderStudents() {
+  const el = $('#sBody'); if (el.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON' && document.activeElement.type !== 'checkbox') return;
+  const c = $('#sCls').value, q = $('#sQ').value.trim().toLowerCase();
+  const L = S.students.filter(s => (!c || s.cls === c) && (!q || [s.id, s.name, s.eng].join(' ').toLowerCase().includes(q))).sort((a, b) => String(a.cls).localeCompare(String(b.cls)) || String(a.name).localeCompare(String(b.name), 'ko'));
+  el.innerHTML = L.map(s => `<tr><td><input type="checkbox" data-consent="${esc(s.id)}"${s.consent ? ' checked' : ''} aria-label="${esc(s.name)} 보호자 동의"></td><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.eng || '')}</td><td><input data-cls="${esc(s.id)}" value="${esc(s.cls || '')}" style="width:150px" aria-label="${esc(s.name)} 반"></td><td>${s.uid ? `<code>${esc(s.pin || '')}</code>` : ''}</td><td>${s.uid ? '<span class="chip c-ok">있음</span>' : '<span class="chip">없음</span>'}</td><td>${s.uid ? `<button class="sm" data-reset="${esc(s.id)}">비밀번호 새로 만들기</button>` : `<button class="sm" data-del="${esc(s.id)}">명단에서 빼기</button>`}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">학생이 없어요. 아래 \'학생 추가\'로 넣어 주세요.</td></tr>';
+}
+function parseLines(txt) { return txt.split(/\r?\n/).map(l => l.split(/\t|,/).map(x => x.trim())).filter(a => a[0] && a[1]).map(([id, name, eng, cls]) => ({ id: QL.cleanSid(id), name, eng: eng || '', cls: cls || '' })) }
+$('#sAdd').addEventListener('click', async () => {
+  const L = parseLines($('#sPaste').value); if (!L.length) { $('#sAddMsg').textContent = '형식을 확인해 주세요: 원생ID, 이름, 영어이름, 반'; return }
+  let n = 0; for (const s of L) { if (/[\/]/.test(s.id)) continue; const old = S.students.find(x => x.id === s.id); try { await QL.fs.doc('students/' + s.id).set({ name: s.name, eng: s.eng, cls: s.cls || old?.cls || '', at: Date.now() }, { merge: true }); if (old?.uid) await QL.fs.doc('members/' + old.uid).set({ sid: s.id, name: s.name, eng: s.eng, cls: s.cls || old.cls || '' }); n++ } catch (e) { console.warn(e) } }
+  $('#sAddMsg').textContent = `${n}명 넣었어요`; $('#sPaste').value = '';
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if (t.dataset?.consent) { try { await QL.fs.doc('students/' + t.dataset.consent).set({ consent: t.checked, consentAt: t.checked ? Date.now() : null }, { merge: true }) } catch (er) { toast('저장하지 못했어요') } }
+  if (t.dataset?.cls) { const s = S.students.find(x => x.id === t.dataset.cls); const v = t.value.trim(); try { await QL.fs.doc('students/' + s.id).set({ cls: v }, { merge: true }); if (s.uid) await QL.fs.doc('members/' + s.uid).set({ cls: v }, { merge: true }); toast('반을 바꿨어요') } catch (er) { toast('저장하지 못했어요') } }
+});
+async function makeAccount(s, v) {
+  const pin = QL.newPin(); const uid = await QL.createStudentAccount(s.id, pin, v);
+  const b = QL.fs.batch();
+  b.set(QL.fs.doc('members/' + uid), { sid: s.id, name: s.name, eng: s.eng || '', cls: s.cls || '' });
+  b.set(QL.fs.doc('logins/' + s.id), { v });
+  b.set(QL.fs.doc('students/' + s.id), { uid, pin, v, accAt: Date.now() }, { merge: true });
+  if (s.uid && s.uid !== uid) b.delete(QL.fs.doc('members/' + s.uid));
+  await b.commit();
+}
+$('#sMake').addEventListener('click', async e => {
+  const c = $('#sCls').value; const L = S.students.filter(s => s.consent && !s.uid && (!c || s.cls === c));
+  if (!L.length) { toast('동의 체크가 된, 계정 없는 학생이 없어요'); return }
+  e.target.disabled = true; let n = 0, bad = [];
+  for (const s of L) { try { await makeAccount(s, +s.v || 1); n++ } catch (er) { console.warn(er); bad.push(s.name + (er.code === 'auth/email-already-in-use' ? '(이미 있음)' : '')) } }
+  e.target.disabled = false; toast(`${n}명 계정을 만들었어요${bad.length ? ' · 못 만든 학생: ' + bad.join(', ') : ''}`);
+});
+document.addEventListener('click', async e => {
+  const t = e.target;
+  if (t.dataset?.reset) { const s = S.students.find(x => x.id === t.dataset.reset); if (!s) return; if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = '한 번 더 누르면 바꿔요'; return } t.disabled = true; try { await makeAccount(s, (+s.v || 1) + 1); toast(`${s.name} 새 비밀번호를 만들었어요`) } catch (er) { toast('바꾸지 못했어요: ' + er.code) } }
+  if (t.dataset?.del) { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = '한 번 더 누르면 빼요'; return } try { await QL.fs.doc('students/' + t.dataset.del).delete() } catch (er) { toast('빼지 못했어요') } }
+});
+$('#sSlip').addEventListener('click', async () => {
+  const c = $('#sCls').value; const L = S.students.filter(s => s.uid && (!c || s.cls === c));
+  const url = location.href.replace(/teacher\.html.*$/, '');
+  const txt = L.map(s => `${s.name} (${s.cls})\n주소: ${url}\n학생 ID: ${s.id}\n비밀번호: ${s.pin}`).join('\n\n');
+  try { await navigator.clipboard.writeText(txt); toast(`${L.length}명 로그인 안내를 복사했어요`) } catch (e) { toast('복사하지 못했어요') }
+});
+
+/* ---------- 선생님 목록 (관리자) ---------- */
+function renderStaff() {
+  $('#tBody').innerHTML = S.staffList.map(t => `<tr><td>${esc(t.id)}</td><td>${esc(t.name || '')}</td><td>${t.admin ? '예' : ''}</td><td>${t.id === S.staff.email ? '<span class="muted small">나</span>' : `<button class="sm" data-tdel="${esc(t.id)}">빼기</button>`}</td></tr>`).join('');
+}
+$('#tAdd').addEventListener('click', async () => {
+  const m = $('#tMail').value.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { toast('구글 계정 주소를 확인해 주세요'); return }
+  try { await QL.fs.doc('staff/' + m).set({ name: $('#tName').value.trim(), admin: $('#tAdmin').checked, at: Date.now() }); $('#tMail').value = $('#tName').value = ''; $('#tAdmin').checked = false; toast('추가했어요') } catch (e) { toast('추가하지 못했어요: ' + e.code) }
+});
+document.addEventListener('click', async e => { const id = e.target.dataset?.tdel; if (!id) return; if (e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = '한 번 더'; return } try { await QL.fs.doc('staff/' + id).delete() } catch (er) { toast('빼지 못했어요') } });
+
+route();
+}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quest Lab 선생님 검토</title>
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#121417);--card:light-dark(#fff,#1c1f24);--ink:light-dark(#1d232b,#eef1f4);--sub:light-dark(#66707c,#9aa5b1);--line:light-dark(#e2e6ea,#2c3138);--acc:#2f9a5f;--accs:light-dark(#e4f5ea,#1d3328);--warn:#d98a00;--no:light-dark(#d0402b,#ff8a76)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif}
+header{background:var(--acc);color:#fff;padding:14px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;flex:1}
+header .me{font-size:14px;opacity:.9}
+header button{background:#fff2;color:#fff;border:1px solid #fff6}
+nav{display:flex;gap:4px;padding:10px 18px 0;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--card)}
+nav a{padding:10px 14px;border-radius:10px 10px 0 0;color:var(--sub);text-decoration:none;font-weight:600}
+nav a.on{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-bottom-color:var(--bg);margin-bottom:-1px}
+main{max-width:1180px;margin:0 auto;padding:16px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+button,select,input,textarea{font:inherit;font-size:16px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px}
+button{cursor:pointer;font-weight:600}button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button.sm{min-height:34px;font-size:14px;padding:4px 10px}
+button:disabled{opacity:.5;cursor:default}
+textarea{width:100%;min-height:70px}
+:focus-visible{outline:3px solid #2b8fd6;outline-offset:2px}
+.muted{color:var(--sub)}.small{font-size:13px}
+.chip{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;background:var(--line)}
+.c-ok{background:var(--accs);color:var(--acc)}.c-warn{background:light-dark(#fff1d6,#3a2c10);color:var(--warn)}.c-no{background:light-dark(#ffe6e1,#3d2420);color:var(--no)}
+.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px}
+.sub h3{margin:0 0 4px;font-size:17px}
+.sub audio{width:100%;margin:8px 0}
+.txt{border-left:3px solid var(--line);padding:2px 10px;margin:6px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}th{font-size:13px;color:var(--sub)}
+td select{min-height:34px;padding:2px 6px}
+.ok{color:var(--acc)}.no{color:var(--no)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d232b;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none}#toast.on{opacity:1}
+.gate{max-width:520px;margin:40px auto;text-align:center}
+.grid2 input{width:100%}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+</style>
+<script src="js/firebase-config.js"></script>
+<script>if(window.QL_FIREBASE||/[?&]emu=1/.test(location.search))['app','auth','firestore','storage'].forEach(n=>document.write('<script src="'+(window.QL_SDK||'https://cdn.jsdelivr.net/npm/firebase@13.4.0/')+'firebase-'+n+'-compat.js"><\/script>'))</script>
+<script src="js/cloud.js"></script>
+</head><body>
+<header><h1>Quest Lab 선생님 검토</h1><span class="me" id="me"></span><button class="sm" id="out" hidden>로그아웃</button></header>
+<nav id="nav" hidden><a href="#review" class="on">검토할 제출물</a><a href="#grades">레슨 성적 · 포인트북</a><a href="#students">학생 계정</a><a href="#staff" id="navStaff" hidden>선생님 목록</a></nav>
+<main>
+<div id="gate" class="card gate"><p>불러오는 중…</p></div>
+
+<section id="v-review">
+<div class="row"><select id="rCls" aria-label="반"></select><select id="rLes" aria-label="레슨"></select><select id="rSt" aria-label="상태"><option value="new">검토 대기</option><option value="done">검토 완료</option><option value="">전체</option></select><select id="rKind" aria-label="종류"><option value="">녹음 + 쓰기</option><option value="audio">녹음만</option><option value="writing">쓰기만</option></select><span class="muted" id="rCount"></span></div>
+<div class="subs" id="rList"></div>
+</section>
+
+<section id="v-grades">
+<div class="card"><p style="margin:0">레슨마다 학생별 포인트북 등급을 정해요. 제출 기록으로 먼저 채워지고, 칸을 바꾸면 그 값이 저장돼요. 다 정했으면 <b>운영시스템으로 보낼 코드 복사</b>를 눌러 운영시스템 → 온라인 학습 탭에 붙여 넣어요.</p>
+<p class="muted small" style="margin:6px 0 0">자동 기준(퀴즈는 처음 푼 결과): 해당 활동을 다 했고(녹음·쓰기는 선생님 승인) 정답률 90% 이상 A+, 70% 이상 A, 그 밑은 B · 절반 이상만 했으면 B, 그보다 적으면 C, 하나도 안 했으면 F · 검토가 남아 있으면 '검토 대기'</p></div>
+<div class="row"><select id="gCls" aria-label="반"></select><select id="gLes" aria-label="레슨"></select><button class="pri" id="gCopy">운영시스템으로 보낼 코드 복사</button><span class="muted small" id="gInfo"></span></div>
+<div class="card scroll" id="gTable"></div>
+<textarea id="gCode" readonly hidden aria-label="보낼 코드"></textarea>
+</section>
+
+<section id="v-students">
+<div class="card" style="border-color:var(--warn)"><b>보호자 동의를 받은 학생만 계정을 만들어요.</b> <span class="muted">동의서를 받으면 '동의' 칸을 체크한 뒤 계정을 만들어요. 동의 전에는 실제 학생 정보를 넣지 마세요.</span></div>
+<div class="row"><select id="sCls" aria-label="반"></select><input id="sQ" placeholder="이름·ID 검색" style="flex:1 1 200px"><button id="sMake" class="pri">동의한 학생 계정 만들기</button><button id="sSlip">로그인 안내 복사</button></div>
+<div class="card scroll"><table><thead><tr><th>동의</th><th>학생 ID</th><th>이름</th><th>영어이름</th><th>반</th><th>비밀번호</th><th>계정</th><th></th></tr></thead><tbody id="sBody"></tbody></table></div>
+<details class="card"><summary style="cursor:pointer;font-weight:600">학생 추가 · 여러 명 붙여넣기</summary>
+<p class="muted small">운영시스템 원생 ID를 그대로 써요. 한 줄에 한 명: <code>원생ID, 이름, 영어이름, 반</code> (엑셀에서 복사한 탭 구분도 돼요)</p>
+<textarea id="sPaste" placeholder="20260101, 홍길동, Gildong, SD1 315 TF"></textarea>
+<div class="row" style="margin-top:8px"><button id="sAdd" class="pri">명단에 추가</button><span class="muted small" id="sAddMsg"></span></div></details>
+</section>
+
+<section id="v-staff">
+<div class="card"><p style="margin:0 0 8px">검토 화면에 들어올 수 있는 선생님의 구글 계정이에요. 관리자는 이 목록을 고칠 수 있어요.</p>
+<div class="row"><input id="tMail" type="email" placeholder="teacher@gmail.com" style="flex:1 1 240px"><input id="tName" placeholder="이름"><label><input type="checkbox" id="tAdmin"> 관리자</label><button class="pri" id="tAdd">추가</button></div>
+<table><thead><tr><th>구글 계정</th><th>이름</th><th>관리자</th><th></th></tr></thead><tbody id="tBody"></tbody></table></div>
+</section>
+</main>
+<div id="toast" role="status"></div>
+<script src="js/teacher.js"></script>
+</body></html>
