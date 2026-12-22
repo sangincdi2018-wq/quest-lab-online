@@ -190,7 +190,7 @@
   }
   function recUi() {
     const on = !!V.ctx.me;
-    if (V.done) return `<div class="fb ok"><div>${on ? '선생님께 보냈어요!<span>선생님이 듣고 확인해요.</span>' : '녹음까지 끝냈어요!<span>로그인하지 않아서 선생님께 보내지는 않았어요.</span>'}</div></div><button class="main" data-a="close">책 닫기</button><button class="ghost" data-a="again">처음부터 다시 읽기</button>${credit(V.b)}`;
+    if (V.done) return `<div class="fb ok"><div>${on ? '선생님께 보냈어요!<span>선생님이 듣고 확인해요.</span>' : '녹음까지 끝냈어요!<span>시험 모드라서 선생님께 보내지는 않았어요.</span>'}</div></div><button class="main" data-a="close">책 닫기</button><button class="ghost" data-a="again">처음부터 다시 읽기</button>${credit(V.b)}`;
     let h = '';
     if (V.recing) return `<button class="main tbtn stop" data-a="stop">■ 녹음 멈추기</button><p class="hint">녹음 중이에요. 다 말하면 멈추기를 눌러요.</p>`;
     if (V.nomic) h += `<p class="hint" style="color:var(--no)">이 화면에서는 마이크를 바로 쓸 수 없어요. 휴대폰 녹음 앱으로 녹음한 뒤 파일을 골라 올려 주세요.</p><label class="main" style="display:grid;place-items:center;cursor:pointer">녹음 파일 올리기<input type="file" accept="audio/*" hidden></label>`;

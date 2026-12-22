@@ -188,7 +188,8 @@ textarea.long{min-height:260px;line-height:1.7}
 <script src="js/inapp.js"></script>
 <script src="js/firebase-config.js"></script>
 <script>if(window.QL_FIREBASE||/[?&]emu=1/.test(location.search))['app','auth','firestore','storage'].forEach(n=>document.write('<script src="'+(window.QL_SDK||'https://cdn.jsdelivr.net/npm/firebase@13.4.0/')+'firebase-'+n+'-compat.js"><\/script>'))</script>
-<script src="js/cloud.js"></script></head><body>
+<script src="js/cloud.js"></script>
+<script src="js/books.js"></script></head><body>
 <div class="app">
 <header class="topbar"><div class="in"><button class="back" id="back" aria-label="학습판으로" hidden>‹</button><span class="logo" id="logo"></span><span class="lv" id="lv">Seed 1</span><span class="pts" id="pts">0 P</span></div></header>
 <div class="shell"><aside id="side"></aside><main id="main"></main></div>
@@ -430,6 +431,7 @@ function home(){
   return`<button class="act${r?' done':''}" data-act="${a.id}"><span class="badge">${r?STK[a.id]:num[a.sec]}</span><span><b>${a.en}</b><small>${a.name} · ${a.desc}</small></span><span class="st">${r?`${r.ok}/${r.n}`:'Start'}<i>${a.min}분</i></span></button>`};
  h+=`<p class="sec">Before Class <span>예습 · ${secMin('pre')}분</span></p><div class="acts">${ACTS.filter(a=>a.sec==='pre').map(card).join('')}</div>
  <p class="sec">After Class <span>복습 · ${secMin('post')}분${isSP()?' · 이틀에 나눠서 해도 돼요':''}</span></p><div class="acts">${ACTS.filter(a=>a.sec==='post').map(card).join('')}</div>
+ ${window.DSBooks?DSBooks.card(window.QL_BOOK||"SD1-2",L().n,S.me?S.me.sid:''):''}
  <p class="note">${S.me&&S.me.preview?'선생님 미리보기예요. 결과가 저장되거나 전송되지 않아요.':QL.on?'결과와 녹음은 선생님께 자동으로 보내져요. 선생님만 볼 수 있어요.':'결과는 이 기기에만 남아요. 선생님께 보내기는 아직 연결 전이에요.'}</p>`;
  return h;
 }
@@ -586,6 +588,7 @@ document.addEventListener('click',e=>{
  if(b.id==='back'||b.id==='home'){hush();S.screen='home';render();return}
  if(b.id==='again'){start(S.act);return}
  if(b.dataset.l!==undefined){S.lesson=+b.dataset.l;render();return}
+ if(b.dataset.book){hush();DSBooks.open(b.dataset.book,{me:QL.on&&S.me&&!S.me.preview?S.me:null,QL,say,hush,queueSub,onClose:render});return}
  if(b.dataset.act){start(b.dataset.act);return}
  if(b.dataset.say){say(b.dataset.say);return}
  const it=S.items&&S.items[S.i];
