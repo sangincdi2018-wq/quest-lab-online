@@ -6,3 +6,4 @@
 - 선생님 검토 화면: `teacher.html` — 녹음 재생, WCPM 수정, 쓰기 승인·피드백, 레슨 등급(포인트북), 학생 계정
 - 연결 설정: `js/firebase-config.js`, 보안 규칙: `firestore.rules`, `storage.rules`
 - 설정 방법: [SETUP.md](SETUP.md)
+- 이번 주 책(이북): `js/books.js`, 그림은 `books/`. 주소 끝에 `?books=1`을 붙이면 로그인 없이 네 권을 미리 볼 수 있어요. 공개 도서(Gappu Can't Dance, Stage Fright)는 © Pratham Books, CC BY 4.0이고 출처는 책 화면에 표시돼요.

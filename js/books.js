@@ -1,0 +1,257 @@
+/* 이번 주 책 (이북 읽기) — 읽기 화면과 책 내용이 모두 이 파일에 있어요.
+   학생 화면(index.html)은 DSBooks.card(QL_BOOK 값, 레슨 번호, 학생ID)로 카드를 넣고, DSBooks.open(책, ctx)로 열어요.
+   책 추가: BOOKS에 한 권을 넣고 그림을 books/{dir}/1.. 순서로 둬요. 포인트와 레슨 완료 수에는 들어가지 않아요. */
+(function () {
+  const FKB = 'https://freekidsbooks.org/wp-content/uploads/';
+  const OWN = { by: '글·그림: 대구상인 캠퍼스 (DS)', lic: '' };
+  const CHANGED = '바꾼 점: 그림 크기를 줄이고, 글을 그림 밖으로 옮겼어요.';
+  const BOOKS = [
+    { id: 'gappu', dir: 'gappu', ext: 'jpg', lv: 'SD1-2', lesson: 1, title: "Gappu Can't Dance", ko: '공연 춤을 연습하는 Gappu', task: 'page',
+      credit: { by: '글: Menaka Raman · 그림: Krishna Chandran', pub: '© Pratham Books, 2018 · StoryWeaver', src: FKB + '2021/06/gappu-can-t-dance-pratham-FKB.pdf', lic: 'CC BY 4.0' },
+      pages: [
+        ["Gappu Can't Dance"],
+        ["Komal Ma'am is showing 1A dance steps for Wednesday's class play."],
+        ['Thaka dhimi thai!', '“Lift your left hand high.”'],
+        ['Uh-oh!', 'Gappu lifts her right hand.', "Gappu can't dance!"],
+        ['Bippity bop bop boom!', '“Run fast around the room.”'],
+        ['Uh-oh!', 'Gappu is too slow.', "Gappu can't dance!"],
+        ['Thaka-dina-din tak!', '“Everybody jump up.”'],
+        ['Uh-oh!', 'Gappu sits down.', "Gappu can't dance!"],
+        ['Dooby doop diddly din din!', '“Put your right leg in.”'],
+        ['Uh-oh!', 'Gappu puts her right leg out.', "Gappu can't dance!"],
+        ['Everyone giggles and points, as Gappu gets it wrong.', "But Komal Ma'am knows what to do.", 'She tells the class, “Follow Gappu!”'],
+        ['Thaka dhimi thai! Some hands low, some hands high.', 'Bippity bop bop boom! Fast and slow around the room.', "Thaka-dina-din tak! It doesn't matter if you're down or up.", 'Dooby doop diddly din din! Just make sure you join in.'],
+        ['Gappu CAN dance.', 'And so can you!']],
+      quiz: [
+        ['What are the kids getting ready for?', ['a class play', 'a test', 'a birthday party'], 0],
+        ['The teacher says, “Everybody jump up.” What does Gappu do?', ['She jumps up.', 'She sits down.', 'She goes home.'], 1],
+        ['What does the teacher tell the class at the end?', ['“Stop dancing!”', '“Go home!”', '“Follow Gappu!”'], 2]] },
+    { id: 'cat-map', dir: 'cat-map', ext: 'svg', lv: 'SD1-2', lesson: 7, title: 'The Cat with a Map', ko: '지도를 가진 고양이를 따라가요', task: 'page', credit: OWN,
+      pages: [
+        ['Hana moved here last week.', "She doesn't know the neighborhood yet."],
+        ['Someone knocks on the door.', 'Knock, knock!', 'Hana opens it.', 'It is a cat!'],
+        ['The cat has a small bag.', 'In the bag, there is a map.', '“Is this your map?” Hana asks.', 'The cat jumps up and walks away.', '“Wait for me!” Hana shouts.'],
+        ['She follows the cat around the neighborhood.', 'They walk by the hair salon.', 'A woman waves.', 'Hana waves back.'],
+        ['They stop at the stationery store.', "“Hi, Button!” a boy says. “Who's your friend?”", "“I'm Hana,” she says. “I just moved here.”", "“I'm Leo,” the boy says. “Button greets everyone!”"],
+        ['Hana looks at the map.', 'There is a red star on it.', '“What is this place?” she asks.', '“I know!” Leo says. “Follow me!”'],
+        ['It is the bakery!', 'Button sits down by the door.', 'The baker laughs and gives Button a fish.'],
+        ['“Button shows new people around,” the baker says.', '“Then I give him a fish. Welcome, Hana!”'],
+        ['At home, Hana takes a clean paper.', 'She draws the roads and the stores.', 'She draws two new friends too.']],
+      quiz: [
+        ["What is in the cat's bag?", ['a fish', 'a map', 'a donut'], 1],
+        ['Where is the red star on the map?', ['the hair salon', 'the stationery store', 'the bakery'], 2],
+        ['Why does the baker give Button a fish?', ['Button shows new people around.', 'Button is lost.', 'Button draws a map.'], 0]] },
+    { id: 'empty-jar', dir: 'empty-jar', ext: 'svg', lv: 'SP1-2', lesson: 3, title: 'The Empty Jar', ko: '망원경을 사려고 돈을 모아요', task: 'retell', credit: OWN,
+      pages: [
+        ['Every Friday, Grandma gave Sora five dollars.', 'By Saturday, the money was always gone.'],
+        ['One afternoon, Sora saw a telescope in a shop window.', 'It cost sixty dollars.', '“Grandma, can I borrow sixty dollars?” she asked.', '“No way!” Grandma laughed. “But I can loan you this.”', 'It was an empty jar.'],
+        ['“A jar?” Sora said. “Saving up will take forever!”', '“Not forever,” Grandma replied. “Just twelve weeks.”'],
+        ['So Sora started saving.', 'The first week was easy.', 'The second week was hard, because her friends all bought ice cream.', 'Next, she drew a line on the jar for every five dollars.'],
+        ['After six weeks, the jar was half full.', 'Then her brother Min ran in. He looked worried.', "“I broke my friend's kite,” he said.", '“I owe him ten dollars, and I only have two.”'],
+        ['Sora looked at the jar for a long time.', 'Then she took out eight dollars.', '“You can pay me back,” she said. “One dollar every week.”'],
+        ['Min paid her back every week, just like he promised.', 'Finally, the jar was full.', 'Sora had enough!'],
+        ['That night, Sora, Min, and Grandma looked at the moon through the telescope.', '“It looks so close!” Min said.'],
+        ['Sora washed the empty jar and gave it to Min.', "“It's your turn,” she said.", '“What are you saving up for?”']],
+      quiz: [
+        ['How much did the telescope cost?', ['five dollars', 'ten dollars', 'sixty dollars'], 2],
+        ['Why did Min need money?', ["He broke his friend's kite.", 'He wanted ice cream.', 'He lost the jar.'], 0],
+        ['What did Sora do at the end?', ['She bought a new jar.', 'She gave the jar to Min.', 'She borrowed more money.'], 1]] },
+    { id: 'stage-fright', dir: 'stage-fright', ext: 'jpg', lv: 'SP1-2', lesson: 7, title: 'Stage Fright', ko: '무대가 무서운 Champa의 노래', task: 'retell',
+      credit: { by: '글: Yamini Vijayan · 그림: Somesh Kumar', pub: '© Pratham Books, 2018 · StoryWeaver', src: FKB + '2020/05/stage-fright-pratham-FKB.pdf', lic: 'CC BY 4.0' },
+      pages: [
+        ['Stage Fright'],
+        ['Champa loves singing more than anything else in the whole wide world.', 'She sings in the bathroom. And on the roof.', 'She sings to the hills. And to the moon.'],
+        ['She sings like a lion. And like a bee.', 'She sings through rain. And through heat.', 'When Champa sings, she is filled with the most marvellous feeling in the world.'],
+        ["One day, when Champa sings, Basant's eyes light up.", '“I have an amazing idea!” he says.'],
+        ["Basant is Champa's best friend and he is always bursting with ideas.", 'Some are terrific. And some are terrible.'],
+        ['“You should sing on Annual Day!” says Basant.', '“What a terrible idea!” says Champa.', '“Why not! You love to sing.”', "Champa hasn't told Basant about the only time she got on stage and nearly fainted with fear."],
+        ["“I...I can't sing in front of so many people. I don't even sing in front of Ma and Pa!”", '“You do sing around me! All you need is a little practice, Champa.”'],
+        ['“Should I?”', '“YES! YES! YES!”', '“What if Mahi and Paras laugh at me?”', "“If they do, it just makes them silly and mean. You're an amazing singer.”"],
+        ['The very thought of singing in front of a crowd fills her stomach with butterflies.', 'Champa is excited and terrified at the same time.', 'But she loves singing so much! She decides to give it a try.'],
+        ['Champa practises long and hard.', 'She rolls out of bed with a soft hum.'],
+        ['She sings while multiplying and dividing.'],
+        ['She makes her voice go up and down and down and up while taking the goats out to graze.'],
+        ['She sings through her mouth.', 'She sings through her nose.', 'She even sings upside down!'],
+        ["Everyone at home is excited about Champa's big day. They give her advice.", '“Take looooong and deep breaths before you sing.”', '“Give the audience your widest smile. Just be yourself.”', '“Throw a broken plate at the door and eat 12 grapes. For luck!”'],
+        ['The day before her performance, Champa holds a special rehearsal.', 'It is a roaring success!'],
+        ["Finally, it's Annual Day.", 'Champa is wearing the sweater that her grandfather knit specially for the show.'],
+        ["When it's her turn to sing, her tongue feels rubbery.", 'The stage is too big! The lights are too bright!', 'There are too many people in the audience!', "Champa's throat tightens and her hands are clammy."],
+        ['She remembers to smile at the audience.', 'When she begins to sing, out comes a whisper.', 'It is as if someone has swallowed her voice!'],
+        ['Champa takes a long and deep breath and tries again...'],
+        ['...and out comes a SQUEAK!', 'There is a loud gasp from the audience.', "Champa's heart pounds loudly. Thud! Thud! Thud!", 'Her head starts to spin.'],
+        ["That's when she sees Basant, waving wildly at her.", 'She is so glad to see him.', 'So she tries again.'],
+        ['At first, the song comes softly.', 'Although her voice is shaky, it sounds somewhat right.', 'Then slowly, the music flows out of her, smooth and strong and melodic.', 'It does not matter that the stage is too big. Or that the lights are too bright.', 'Or even that the audience has a LOT of people.'],
+        ['Champa lets her voice go wild and free.', 'And as she does, she is filled with the most marvellous feeling in the world.']],
+      quiz: [
+        ['Why does Champa say no to singing on Annual Day at first?', ['She does not like songs.', 'She is afraid of singing on stage.', 'She is too busy with the goats.'], 1],
+        ['What happens when she first begins to sing on the big day?', ['Only a whisper comes out.', 'Everyone sings with her.', 'The lights go off.'], 0],
+        ['What helps Champa try again?', ['She eats 12 grapes.', 'Her teacher sings for her.', 'She sees Basant waving at her.'], 2]] }];
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const byId = id => BOOKS.find(b => b.id === id);
+  const img = (b, i) => `books/${b.dir}/${i + 1}.${b.ext}`;
+  const words = b => b.pages.flat().join(' ').split(/\s+/).length;
+  const STEPS = [['First', '처음에 무슨 일이 있었나요?'], ['Next', '그다음에는요?'], ['Then', '그러고 나서 어떻게 됐나요?'], ['Finally', '마지막에는 어떻게 끝났나요?']];
+
+  /* 기록: 이 기기에만 남겨요 (읽음, 퀴즈 처음 결과, 녹음 보냄) */
+  const lsk = sid => 'ds-books' + (sid ? ':' + sid : '');
+  const recs = sid => { try { return JSON.parse(localStorage.getItem(lsk(sid)) || '{}') || {} } catch (e) { return {} } };
+  const mark = (sid, id, v) => { try { const r = recs(sid); r[id] = { ...r[id], ...v }; localStorage.setItem(lsk(sid), JSON.stringify(r)) } catch (e) { } };
+
+  /* 미리보기처럼 학생 화면의 say가 없을 때 쓰는 자동 음성 */
+  const TTS = {
+    say(t, rate, end) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = rate || .9; if (end) u.onend = end; speechSynthesis.speak(u) } catch (e) { } },
+    hush() { try { speechSynthesis.cancel() } catch (e) { } } };
+
+  const css = `.dsb{position:fixed;inset:0;z-index:20;background:var(--bg,#fff9ef);overflow-y:auto;overscroll-behavior:contain}
+.dsb .w{max-width:860px;margin:0 auto;padding:12px 16px 32px}
+.dsb .hd{display:flex;align-items:center;gap:12px;margin-bottom:10px}.dsb .hd b{flex:1;font:400 20px/1.2 Jua,sans-serif;overflow-wrap:anywhere}
+.dsb .x{width:48px;height:48px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-size:22px;flex:none}
+.dsb .pg{font-size:15px;color:var(--sub);white-space:nowrap}
+.dsb .im{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:20px}
+.dsb .tx{margin:12px 0 0}.dsb .sn{display:block;width:100%;text-align:left;border-radius:12px;padding:6px 10px;font-size:clamp(20px,2.8vw,25px);line-height:1.45}
+.dsb .sn:hover,.dsb .sn.hl{background:#ffc83d55}
+.dsb .nav{display:flex;gap:10px;align-items:center;margin-top:14px}.dsb .nav .main,.dsb .nav .ghost{margin:0;flex:1}.dsb .nav .speak{margin:0;flex:none}
+.dsb .main:disabled{opacity:.4}
+.dsb .th{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px}.dsb .th button{border:3px solid var(--line);border-radius:16px;overflow:hidden;padding:0;background:var(--card);font-size:14px}.dsb .th img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.dsb .th [aria-pressed=true]{border-color:var(--sun);background:#ffc83d55}
+.dsb .st4{display:grid;gap:10px;margin-top:12px}.dsb .st4 div{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:10px 14px}.dsb .st4 b{font:400 22px Jua,sans-serif;margin-right:8px}
+.dsb .cr{font-size:13px;color:var(--sub);margin-top:18px;border-top:2px solid var(--line);padding-top:12px;overflow-wrap:anywhere}.dsb .cr a{color:inherit}
+.bkcard{display:flex;gap:16px;align-items:center;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
+.bkcard img{width:132px;aspect-ratio:4/3;object-fit:cover;border-radius:14px;flex:none}.bkcard b{display:block;font:400 21px/1.2 Jua,sans-serif}.bkcard small{color:var(--sub);font-size:14px;display:block;margin-top:2px}.bkcard .go{color:var(--brand);font-weight:700;font-size:15px;margin-top:6px;display:block}
+@media(max-width:480px){.bkcard img{width:104px}.dsb .nav{flex-wrap:wrap}.dsb .nav .speak{order:-1;width:100%;justify-content:center}}`;
+  const addCss = () => { if (document.getElementById('dsb-css')) return; const s = document.createElement('style'); s.id = 'dsb-css'; s.textContent = css; document.head.appendChild(s) };
+
+  function cardOf(b, sid) {
+    const r = recs(sid)[b.id] || {};
+    const st = r.sent ? '✓ 다 했어요 · 다시 읽기' : r.quiz ? `퀴즈 ${r.quiz[0]}/${r.quiz[1]} · 녹음이 남았어요` : r.read ? '다 읽었어요 · 퀴즈가 남았어요' : '읽기 시작';
+    return `<button class="bkcard" data-book="${b.id}"><img src="${img(b, 0)}" alt="" loading="lazy"><span><b>${esc(b.title)}</b><small>${esc(b.ko)}</small><small>${b.pages.length}쪽 · ${words(b)}단어</small><span class="go">${st}</span></span></button>`;
+  }
+  function card(lv, lesson, sid) {
+    const L = BOOKS.filter(b => b.lv === lv && b.lesson === lesson);
+    if (!L.length) return '';
+    addCss();
+    return `<p class="sec">Book of the Week <span>이번 주 책 · 선택 활동</span></p>${L.map(b => cardOf(b, sid)).join('')}`;
+  }
+
+  let V = null;
+  const TT = () => V.ctx.say ? V.ctx : TTS;
+  const hush = () => { V && V.run++; try { TT().hush() } catch (e) { } };
+  function open(id, ctx) {
+    const b = byId(id); if (!b) return;
+    close(true); addCss();
+    const el = document.createElement('div'); el.className = 'dsb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', b.title);
+    V = { b, ctx: ctx || {}, el, step: 'read', p: 0, run: 0, q: 0, pick: null, ok: 0, rec: null, page: null, last: document.activeElement };
+    V.sid = V.ctx.me ? V.ctx.me.sid : '';
+    /* 학생 화면의 전역 클릭·키 처리와 섞이지 않게 여기서 멈춰요 */
+    for (const t of ['click', 'keydown', 'input', 'change', 'submit']) el.addEventListener(t, e => { e.stopPropagation(); if (t === 'click') onClick(e); if (t === 'change') onFile(e) });
+    document.addEventListener('keydown', onKey);
+    let x0 = null; el.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null }, { passive: true });
+    el.addEventListener('touchend', e => { if (!x0 || !V || V.step !== 'read') return; const t = e.changedTouches[0], dx = t.clientX - x0[0], dy = t.clientY - x0[1]; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) turn(dx < 0 ? 1 : -1) });
+    document.body.appendChild(el); V.ov = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    draw();
+  }
+  function close(quiet) {
+    if (!V) return; hush(); const v = V;
+    try { if (v.mr && v.mr.state !== 'inactive') { v.drop = true; v.mr.stop() } } catch (e) { }
+    if (v.rec) URL.revokeObjectURL(v.rec.url);
+    document.removeEventListener('keydown', onKey); document.body.style.overflow = v.ov || ''; v.el.remove(); V = null;
+    if (!quiet) { v.ctx.onClose && v.ctx.onClose(); try { v.last && v.last.isConnected && v.last.focus() } catch (e) { } }
+  }
+  const onKey = e => { if (!V) return; if (e.key === 'Escape') close(); else if (V.step === 'read' && e.key === 'ArrowRight') turn(1); else if (V.step === 'read' && e.key === 'ArrowLeft') turn(-1) };
+  function turn(d) { const n = V.p + d; if (n < 0) return; hush(); if (n >= V.b.pages.length) { mark(V.sid, V.b.id, { read: 1 }); V.step = 'quiz'; V.q = 0; V.pick = null; V.ok = 0 } else V.p = n; draw() }
+  function playPage() {
+    hush(); const S = V.b.pages[V.p], run = V.run; let k = 0;
+    const step = () => { if (!V || V.run !== run) return; V.el.querySelectorAll('.sn').forEach((x, i) => x.classList.toggle('hl', i === k)); if (k >= S.length) return; TT().say(S[k], .85, () => { k++; step() }) };
+    step();
+  }
+  const credit = b => `<div class="cr"><b>${esc(b.title)}</b><br>${esc(b.credit.by)}${b.credit.pub ? `<br>${esc(b.credit.pub)}` : ''}${b.credit.lic ? `<br><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">${b.credit.lic}</a> · <a href="${b.credit.src}" target="_blank" rel="noopener">원본 보기</a><br>${CHANGED}` : ''}</div>`;
+  function draw() {
+    const { b, el } = V; let h = '', pg = '';
+    if (V.step === 'read') {
+      const n = b.pages.length; pg = `${V.p + 1} / ${n}`;
+      h = `<img class="im" src="${img(b, V.p)}" alt=""><div class="tx" lang="en">${b.pages[V.p].map((s, i) => `<button class="sn" data-s="${i}">${esc(s)}</button>`).join('')}</div>
+      <div class="nav"><button class="ghost" data-a="prev"${V.p ? '' : ' disabled style="opacity:.4"'}>이전</button><button class="speak" data-a="play">▶ 읽어 주기</button><button class="main" data-a="next">${V.p + 1 < n ? '다음' : '퀴즈 풀기'}</button></div>
+      ${V.p === 0 ? '<p class="hint">문장을 누르면 그 문장만 들을 수 있어요.</p>' : ''}${V.p === 0 || V.p === n - 1 ? credit(b) : ''}`;
+      if (V.p + 1 < n) new Image().src = img(b, V.p + 1);
+    } else if (V.step === 'quiz') {
+      const [q, o, a] = b.quiz[V.q]; pg = `퀴즈 ${V.q + 1} / ${b.quiz.length}`;
+      h = `<div class="qcard"><p class="kind">책 내용 문제</p><p class="q small" lang="en">${esc(q)}</p><div class="opts" lang="en">${o.map((t, i) => `<button class="opt${V.pick === null ? '' : i === a ? ' ok' : i === V.pick ? ' no' : ''}" data-o="${i}"${V.pick === null ? '' : ' disabled'}>${esc(t)}</button>`).join('')}</div>
+      ${V.pick === null ? '' : `<div class="fb ${V.pick === a ? 'ok' : 'no'}"><div>${V.pick === a ? 'Great job!' : "Nice try! Let's check."}${V.pick === a ? '' : `<span>정답: ${esc(o[a])}</span>`}</div></div><button class="main" data-a="qnext">${V.q + 1 < b.quiz.length ? '다음' : '녹음하러 가기'}</button>`}</div>`;
+    } else if (V.step === 'rec') {
+      pg = '녹음';
+      if (b.task === 'page') h = `<p class="atitle">Read My Favorite Page</p><p class="asub">마음에 드는 쪽을 고르고, 소리 내어 읽어 녹음해요</p>` + (V.page === null
+        ? `<div class="th">${b.pages.map((_, i) => `<button data-pg="${i}"><img src="${img(b, i)}" alt="" loading="lazy">${i + 1}쪽</button>`).join('')}</div>`
+        : `<img class="im" style="max-height:34vh" src="${img(b, V.page)}" alt=""><div class="tx" lang="en">${b.pages[V.page].map((s, i) => `<button class="sn" data-s="${i}">${esc(s)}</button>`).join('')}</div>${V.recing || V.sending || V.done ? '' : '<button class="ghost" data-a="repick">다른 쪽 고르기</button>'}`);
+      else h = `<p class="atitle">Tell the Story</p><p class="asub">책을 보지 않고, 네 문장 이상으로 줄거리를 이어 말해요</p><div class="st4">${STEPS.map(([e, k]) => `<div><b lang="en">${e},</b><span class="hint">${k}</span></div>`).join('')}</div>`;
+      if (b.task !== 'page' || V.page !== null) h += recUi();
+    }
+    el.innerHTML = `<div class="w"><div class="hd"><button class="x" data-a="close" aria-label="책 닫기">✕</button><b lang="en">${esc(b.title)}</b><span class="pg">${pg}</span></div>${h}</div>`;
+    const key = V.step + V.p + V.q + V.page; if (key !== V.key) { V.key = key; el.scrollTop = 0; const f = el.querySelector('.x'); f && f.focus({ preventScroll: true }) }
+  }
+  function recUi() {
+    const on = !!V.ctx.me;
+    if (V.done) return `<div class="fb ok"><div>${on ? '선생님께 보냈어요!<span>선생님이 듣고 확인해요.</span>' : '녹음까지 끝냈어요!<span>로그인하지 않아서 선생님께 보내지는 않았어요.</span>'}</div></div><button class="main" data-a="close">책 닫기</button><button class="ghost" data-a="again">처음부터 다시 읽기</button>${credit(V.b)}`;
+    let h = '';
+    if (V.recing) return `<button class="main tbtn stop" data-a="stop">■ 녹음 멈추기</button><p class="hint">녹음 중이에요. 다 말하면 멈추기를 눌러요.</p>`;
+    if (V.nomic) h += `<p class="hint" style="color:var(--no)">이 화면에서는 마이크를 바로 쓸 수 없어요. 휴대폰 녹음 앱으로 녹음한 뒤 파일을 골라 올려 주세요.</p><label class="main" style="display:grid;place-items:center;cursor:pointer">녹음 파일 올리기<input type="file" accept="audio/*" hidden></label>`;
+    else if (!V.sending) h += `<button class="${V.rec ? 'ghost' : 'main'}" data-a="rec">🎙 ${V.rec ? '다시 녹음하기' : '녹음하기'}</button>`;
+    if (V.rec) h += `<div class="card" style="margin-top:14px"><b>내 녹음</b><audio controls src="${V.rec.url}" style="width:100%;margin-top:8px"></audio></div><button class="main${V.sending ? ' sending' : ''}" data-a="send">${V.sending ? '보내는 중…' : on ? '선생님께 보내기' : '끝내기'}</button>`;
+    if (V.err) h += `<p class="hint" style="color:var(--no)">${esc(V.err)}</p>`;
+    return h;
+  }
+  const setRec = (blob, sec) => { if (V.rec) URL.revokeObjectURL(V.rec.url); V.rec = { blob, url: URL.createObjectURL(blob), sec }; V.err = '' };
+  function onFile(e) { const f = e.target.files && e.target.files[0]; if (!f) return; setRec(f, 0); draw() }
+  function onClick(e) {
+    const t = e.target.closest('button'); if (!t || !V) return; const d = t.dataset, v = V;
+    if (d.s !== undefined) { hush(); const S = v.b.pages[v.step === 'read' ? v.p : v.page]; v.el.querySelectorAll('.sn').forEach(x => x.classList.toggle('hl', x === t)); TT().say(S[+d.s], .85, () => t.classList.remove('hl')); return }
+    if (d.o !== undefined && v.pick === null) { v.pick = +d.o; if (v.pick === v.b.quiz[v.q][2]) v.ok++; draw(); return }
+    if (d.pg !== undefined) { v.page = +d.pg; draw(); return }
+    switch (d.a) {
+      case 'close': close(); break;
+      case 'prev': turn(-1); break;
+      case 'next': turn(1); break;
+      case 'play': playPage(); break;
+      case 'repick': hush(); v.page = null; if (v.rec) { URL.revokeObjectURL(v.rec.url); v.rec = null } draw(); break;
+      case 'again': Object.assign(v, { step: 'read', p: 0, done: false, page: null, rec: null, err: '' }); draw(); break;
+      case 'qnext': if (v.q + 1 < v.b.quiz.length) { v.q++; v.pick = null } else {
+        const first = !(recs(v.sid)[v.b.id] || {}).quiz, n = v.b.quiz.length;
+        if (first) mark(v.sid, v.b.id, { quiz: [v.ok, n] });
+        if (v.ctx.me && v.ctx.queueSub) v.ctx.queueSub({ lesson: v.b.lesson, act: 'E', actName: `이번 주 책 · ${v.b.title}`, kind: 'quiz', ok: v.ok, n, status: 'auto', first, ai: { status: 'off' } });
+        v.step = 'rec'
+      } draw(); break;
+      case 'rec': startRec(); break;
+      case 'stop': try { v.mr.stop() } catch (er) { v.recing = false; draw() } break;
+      case 'send': send(); break;
+    }
+  }
+  function startRec() {
+    hush(); const v = V, fail = () => { if (V !== v) return; v.nomic = true; v.recing = false; draw() };
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return fail();
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(st => {
+      if (V !== v) { st.getTracks().forEach(t => t.stop()); return }
+      const mr = new MediaRecorder(st), ch = [], t0 = performance.now(); v.mr = mr;
+      mr.ondataavailable = e => ch.push(e.data);
+      mr.onstop = () => { st.getTracks().forEach(t => t.stop()); if (v.drop || V !== v) return; v.recing = false; setRec(new Blob(ch, { type: mr.mimeType || 'audio/webm' }), (performance.now() - t0) / 1000); draw() };
+      mr.start(); v.recing = true; draw();
+    }).catch(fail);
+  }
+  function send() {
+    const v = V, b = v.b; if (!v.rec || v.sending) return;
+    const ok = () => { mark(v.sid, b.id, { sent: 1 }); if (V !== v) return; v.sending = false; v.done = true; draw() };
+    if (!v.ctx.me) return ok();
+    v.sending = true; v.err = ''; draw();
+    const Q = v.ctx.QL, what = b.task === 'page' ? `${v.page + 1}쪽 읽기` : '줄거리 말하기';
+    Q.uploadAudio(v.rec.blob, 'E', b.lesson).then(audio => Q.submit(v.ctx.me, { lesson: b.lesson, act: 'E', actName: `이번 주 책 · ${b.title} · ${what}`, kind: 'audio', audio, sec: Math.round((v.rec.sec || 0) * 10) / 10, status: 'new', ai: { status: 'off' } })).then(ok, e => {
+      console.warn(e); if (V !== v) return; v.sending = false; const c = String(e && e.code || '');
+      v.err = !navigator.onLine || /network|retry-limit/.test(c) ? '보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.' : `보내지 못했어요. 선생님께 이 문구를 알려 주세요: ${c || 'unknown'}`; draw() });
+  }
+
+  window.DSBooks = { BOOKS, card, open, close };
+
+  /* 선생님 미리보기: 주소 끝에 ?books=1 을 붙이면 로그인 없이 책을 모두 볼 수 있어요 (제출 안 됨) */
+  if (new URLSearchParams(location.search).get('books') === '1') addEventListener('DOMContentLoaded', () => {
+    addCss(); const el = document.createElement('div'); el.className = 'dsb'; el.style.zIndex = 15;
+    const list = () => { el.innerHTML = `<div class="w"><p class="atitle">이번 주 책 미리보기</p><p class="asub">선생님 확인용이에요. 녹음과 퀴즈는 보내지지 않아요.</p>${BOOKS.map(b => `<p class="sec">${b.lv.replace("-2", " 2권")} L${b.lesson}</p>${cardOf(b, '')}`).join('')}</div>` };
+    list(); el.addEventListener('click', e => { e.stopPropagation(); const t = e.target.closest('[data-book]'); if (t) open(t.dataset.book, { onClose: list }) }); document.body.appendChild(el);
+  });
+})();
