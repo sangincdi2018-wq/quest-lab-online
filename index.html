@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quest Lab Online</title>
+<title>DS Online</title>
+<link rel="icon" href="img/ds.svg" type="image/svg+xml">
 <meta name="claude:search" content="학생이 휴대폰이나 태블릿에서 여는 영어 온라인 학습 페이지입니다. 이번 주 학습판에서 레슨을 고르고 단어 퀴즈, 청크 고르기, 지문 듣고 읽기, 문장 구조 쓰기를 차례로 풉니다. 마스코트 캐릭터, 단어 그림 카드, 스티커와 포인트, 칭찬 화면이 있고 태블릿에서는 왼쪽에 진도, 오른쪽에 문제가 나옵니다. 어학원 숙제 앱, 예습 복습 앱과 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--qb:#1f4fe0;--qn:#1b2447;--brand:#2f9a5f;--brand-d:#1f6e43;--brand-l:light-dark(#e2f5e9,#1f3a2b);
 --bg:light-dark(#fff9ef,#141c18);--card:light-dark(#fff,#1e2a24);--ink:light-dark(#1f2a24,#f1f5f2);--sub:light-dark(#6b7a71,#a8b8ae);--line:light-dark(#f0e6d6,#2f4038);
@@ -147,6 +148,7 @@ textarea{min-height:72px;resize:vertical}
 .fb .crew{width:64px;height:64px}
 .cele>.crew{width:170px;height:130px;margin:0 auto}
 .logo img{width:40px;height:40px;border-radius:12px;flex:none}
+.logo .ds{font:700 34px/1 Fredoka,Jua,sans-serif;letter-spacing:-1px;display:inline-flex;align-items:flex-end;gap:3px}.logo .ds i{width:9px;height:9px;border-radius:50%;background:#ff5a1f;margin-bottom:5px}
 .logo small{font:500 13px "Noto Sans KR",sans-serif;opacity:.85;margin-left:2px}
 .qcard{position:relative}
 .helper{position:absolute;right:14px;top:-58px;width:84px;height:84px;pointer-events:none}
@@ -438,7 +440,7 @@ function qhead(){
  return`<p class="atitle">${a.en}</p><p class="asub">${a.name} · L${L().n} ${esc(L().title)} · 약 ${a.min}분</p>${S.items[S.i]&&S.items[S.i].t==='read'?'':`<div class="qhead"><div class="bar"><i style="width:${t?d/t*100:0}%"></i></div><b>${Math.min(S.i+1,t)} / ${t}</b></div>`}`;
 }
 function loginView(){
- return`<div class="card login">${crew('moki')}<h2 class="jua" style="margin:6px 0 0">Quest Lab 로그인</h2><p class="hint">선생님께 받은 학생 ID와 비밀번호 6자리를 넣어요.</p>
+ return`<div class="card login">${crew('moki')}<h2 class="jua" style="margin:6px 0 0">DS 로그인</h2><p class="hint">선생님께 받은 학생 ID와 비밀번호 6자리를 넣어요.</p>
  <form id="lf"><label for="lsid">학생 ID</label><input id="lsid" autocomplete="username" autocapitalize="off" spellcheck="false" required>
  <label for="lpin">비밀번호</label><input id="lpin" type="password" inputmode="numeric" autocomplete="current-password" required>
  <p class="err" id="lerr"></p><button class="main" id="lgo">들어가기</button></form><p class="hint" style="text-align:center"><a href="?demo=1">로그인 없이 둘러보기 (결과는 이 기기에만 남아요)</a></p></div>`;
@@ -506,7 +508,7 @@ document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='lf')
 document.addEventListener('keydown',e=>{const t=e.target;if(!t.classList||!t.classList.contains('sl'))return;const k=+t.dataset.k;if(e.key==='Enter'){e.preventDefault();$('#chk')&&$('#chk').click()}else if(e.key==='Backspace'&&!t.value){const p=document.querySelector(`.sl[data-k="${k-1}"]`);if(p){e.preventDefault();p.focus()}}else if(e.key===' '&&!t.classList.contains('ch')&&t.value){e.preventDefault();const n=document.querySelector(`.sl[data-k="${k+1}"]`);n&&n.focus()}});
 const snap=()=>({name:S.name,lesson:S.lesson,points:S.points,done:S.done,screen:S.screen,act:S.act,i:S.i,res:S.res,pick:S.pick,items:S.items,used:S.used,typed:S.typed,tries:S.tries,f1:S.f1,f2:S.f2,gain:S.gain,sents:S.sents});
 document.documentElement.style.setProperty('--brand',LEVELS[LV].c);document.documentElement.style.setProperty('--brand-d',LEVELS[LV].d);
-$('#logo').innerHTML='<img src="img/logo.png" alt="">Quest Lab<small>Online Learning</small>';
+$('#logo').innerHTML='<span class="ds" aria-label="DS, Daegu Sangin">DS<i></i></span><small>Daegu Sangin · Online</small>';
 const boot=d=>{if(d&&d.screen)Object.assign(S,d);
  if(QL.on){S.booting=true;S.me=null;QL.auth.onAuthStateChanged(async u=>{S.booting=false;if(!u){S.me=null;S.screen='home';render();return}try{const m=await QL.member();if(!m){S.me=null;render();return}S.me=m;load();S.name=m.eng||m.name||'';S.screen='home';save();render();flush();
    try{S.unFb&&S.unFb();S.unFb=QL.fs.collection('subs').where('uid','==',u.uid).onSnapshot(q=>{S.mySubs=q.docs.map(d=>({id:d.id,...d.data()}));if(S.screen==='home')render()},e=>console.warn(e))}catch(e){}}catch(e){console.warn(e);S.me=null;render()}})}
