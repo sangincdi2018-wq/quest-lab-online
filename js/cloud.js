@@ -4,6 +4,8 @@
   const Q = new URLSearchParams(location.search);
   const EMU = Q.get('emu') === '1' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const QL = window.QL = { on: false, emu: EMU };
+  /* 반 이름 → 과정. 새 과정을 열 때 여기에 한 줄 더해요 */
+  QL.bookOf = cls => /(^|[^a-z])(SP|Sprout)\s*-?\s*1(?!\d)/i.test(String(cls || '')) ? 'SP1-2' : 'SD1-2';
   /* ?demo=1 이면 Firebase 없이 시험 모드 (이 기기에만 저장) */
   if (Q.get('demo') === '1' || !window.firebase || (!CFG && !EMU)) return;
 
@@ -36,6 +38,10 @@
     const d = await fs.doc('members/' + u.uid).get();
     return d.exists ? { uid: u.uid, ...d.data() } : null;
   };
+
+  /* 레슨 내용(교재 지문 포함): 로그인한 학생과 선생님만 읽어요. 중첩 배열을 못 넣어서 JSON 글자로 저장해요 */
+  QL.getContent = async id => { const d = await fs.doc('content/' + id).get(); return d.exists ? JSON.parse(d.data().json) : null };
+  QL.putContent = async c => fs.doc('content/' + c.id).set({ title: c.title || c.id, v: c.v || '', n: c.lessons.length, json: JSON.stringify(c), at: Date.now(), by: auth.currentUser?.email || '' });
 
   /* 녹음 올리기 → 경로 */
   QL.uploadAudio = async (blob, act, lesson) => {

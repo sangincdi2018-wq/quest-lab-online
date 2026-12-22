@@ -60,6 +60,13 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // 레슨 내용(교재 지문 포함): 로그인한 학생과 선생님만 읽고, 관리자만 올려요.
+    match /content/{id} {
+      allow get: if isStudent() || isStaff();
+      allow list: if isStaff();
+      allow write: if isAdmin();
+    }
+
     // 레슨별 포인트북 등급 (선생님이 정하고 운영시스템으로 보내요)
     match /grades/{id} {
       allow read, write: if isStaff();

@@ -46,7 +46,7 @@ td select{min-height:34px;padding:2px 6px}
 <script src="js/cloud.js"></script>
 </head><body>
 <header><h1>DS 선생님 검토</h1><span class="me" id="me"></span><button class="sm" id="out" hidden>로그아웃</button></header>
-<nav id="nav" hidden><a href="#review" class="on">검토할 제출물</a><a href="#grades">레슨 성적 · 포인트북</a><a href="#students">학생 계정</a><a href="#staff" id="navStaff" hidden>선생님 목록</a></nav>
+<nav id="nav" hidden><a href="#review" class="on">검토할 제출물</a><a href="#grades">레슨 성적 · 포인트북</a><a href="#students">학생 계정</a><a href="#staff" id="navStaff" hidden>선생님 · 레슨 관리</a></nav>
 <main>
 <div id="gate" class="card gate"><p>불러오는 중…</p></div>
 
@@ -77,6 +77,8 @@ td select{min-height:34px;padding:2px 6px}
 <div class="card"><p style="margin:0 0 8px">검토 화면에 들어올 수 있는 선생님의 구글 계정이에요. 관리자는 이 목록을 고칠 수 있어요.</p>
 <div class="row"><input id="tMail" type="email" placeholder="teacher@gmail.com" style="flex:1 1 240px"><input id="tName" placeholder="이름"><label><input type="checkbox" id="tAdmin"> 관리자</label><button class="pri" id="tAdd">추가</button></div>
 <table><thead><tr><th>구글 계정</th><th>이름</th><th>관리자</th><th></th></tr></thead><tbody id="tBody"></tbody></table></div>
+<div class="card"><b>레슨 내용</b><p class="muted small" style="margin:4px 0 8px">교재 지문이 들어 있어서 로그인한 학생과 선생님만 볼 수 있는 곳에 저장해요. 새 파일을 올리면 이전 내용을 바꿔요.</p>
+<div id="cList"></div><div class="row" style="margin-top:8px"><label>레슨 내용 파일(.json) 올리기 <input type="file" id="cFile" accept=".json,application/json"></label><span class="muted small" id="cMsg"></span></div></div>
 </section>
 </main>
 <div id="toast" role="status"></div>
