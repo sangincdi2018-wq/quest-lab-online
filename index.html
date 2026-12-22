@@ -494,7 +494,7 @@ document.addEventListener('click',e=>{
   if(it.t==='cw'){const v=(S.typed&&S.typed.cw)||'';if(!v.trim())return;const ok=cwChecks(it,v).every(c=>c[1]);(S.texts=S.texts||[]).push({q:it.q,a:v.trim().slice(0,500),auto:ok});answer(ok,v);return}
   if(it.t==='rec'){
    if(QL.on){if(S.sending||!S.rec||!S.rec.blob)return;S.sending=true;S.sendErr='';render();const L0=L().n,a0=S.act,tm=S.tm;
-    QL.uploadAudio(S.rec.blob,a0,L0).then(au=>QL.submit(S.me,{lesson:L0,act:a0,actName:actName(a0),kind:'audio',audio:au,sec:Math.round((S.rec.sec||0)*10)/10,...(it.words?{words:it.words}:{}),...(it.words&&tm&&tm.sec?{wcpm:Math.round(it.words/(tm.sec/60))}:{}),status:'new',ai:{status:'off'}})).then(()=>{S.sending=false;S.pick='sent';S.res[S.i]=true;save();render()},e=>{console.warn(e);S.sending=false;S.sendErr='보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';render()});return}
+    QL.uploadAudio(S.rec.blob,a0,L0).then(au=>QL.submit(S.me,{lesson:L0,act:a0,actName:actName(a0),kind:'audio',audio:au,sec:Math.round((S.rec.sec||0)*10)/10,...(it.words?{words:it.words}:{}),...(it.words&&tm&&tm.sec?{wcpm:Math.round(it.words/(tm.sec/60))}:{}),status:'new',ai:{status:'off'}})).then(()=>{S.sending=false;S.pick='sent';S.res[S.i]=true;save();render()},e=>{console.warn(e);S.sending=false;const c=String(e&&e.code||'');S.sendErr=!navigator.onLine||/network|retry-limit/.test(c)?'보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.':`보내지 못했어요. 선생님께 이 문구를 알려 주세요: ${c||'unknown'}`;render()});return}
    S.pick='sent';S.res[S.i]=true;save();render();return}
   if(it.t==='free'){S.f1=$('#f1').value;S.f2=$('#f2').value;if(!S.f1.trim()&&!S.f2.trim())return;S.texts=S.texts||[];for(const f of [S.f1,S.f2])if(f.trim())S.texts.push({q:it.words.join(', '),a:f.trim().slice(0,500),free:true});answer(true,'sent');return}
  }
