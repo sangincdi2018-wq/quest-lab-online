@@ -233,7 +233,7 @@ $('#cFile').addEventListener('change', async e => {
     const c = JSON.parse(await f.text());
     if (!COURSES.some(x => x[0] === c.id) || !Array.isArray(c.lessons) || !c.lessons.length || !c.lessons.every(l => l.n && l.words && l.passage && l.studio && l.talk)) throw new Error('레슨 내용 파일이 아니에요');
     m.textContent = '올리는 중…'; await QL.putContent(c); m.textContent = `${c.title} ${c.lessons.length}개 레슨을 올렸어요`; renderContent();
-  } catch (er) { m.textContent = '올리지 못했어요: ' + (/permission/.test(er.code || '') ? 'Firestore 규칙을 먼저 새로 게시해 주세요' : er.code || er.message) }
+  } catch (er) { m.textContent = '올리지 못했어요: ' + (!/permission/.test(er.code || '') ? er.code || er.message : S.staff.admin !== true ? `내 계정의 관리자 값이 올바르지 않아요. Firestore 데이터의 staff → ${S.staff.email} 문서에서 admin 필드를 유형 boolean, 값 true로 바꾼 뒤 새로고침해 주세요 (지금 유형: ${typeof S.staff.admin})` : 'Firestore 규칙이 아직 적용되지 않았어요. 게시했다면 1~2분 뒤 새로고침하고 다시 올려 주세요') }
 });
 addEventListener('hashchange', () => { if (view() === 'staff') renderContent() });
 
