@@ -526,7 +526,7 @@ function item(){
    if(S.pick===null)h+=`<button class="main${S.sending?' sending':''}" id="chk">${S.sending?'보내는 중…':'선생님께 보내기'}</button>${S.sendErr?`<p class="hint" style="color:var(--no)">${esc(S.sendErr)}</p>`:''}`;
   }
   if(S.pick!==null&&it.t==='talk')h+=`<div class="card model"><b>Model Answer · 예시</b><p>${esc(L().talk.model)}</p><button class="speak" data-say="${esc(L().talk.model)}">▶ 듣기</button><p class="hint">더 이야기해 봐요: ${esc(L().talk.bonus)}</p></div>`;
-  if(S.pick!==null)h+=`<div class="fb ok">${aiRecEnd()?`잘 보냈어요!<span>${aiSay()}</span>`:live()?'선생님께 보냈어요!<span>선생님만 들어요. 선생님이 듣고 확인해요.</span>':'선생님께 보낼 준비 완료!<span>선생님만 들어요. 둘러보기에서는 실제로 전송되지 않아요.</span>'}</div>`;
+  if(S.pick!==null)h+=`<div class="fb ok">${aiRecEnd()?`잘 보냈어요!<span>${aiSay()}</span>`:live()?`선생님께 보냈어요!<span>${aiRec()?'':'선생님만 들어요. '}선생님이 듣고 확인해요.</span>`:'선생님께 보낼 준비 완료!<span>선생님만 들어요. 둘러보기에서는 실제로 전송되지 않아요.</span>'}</div>`;
   return h+next();
  }
  if(it.t==='free'){
