@@ -64,6 +64,7 @@
 - 예약 작업이 하루 한 번 `subs` 중 `kind=writing`, `status=new`, `ai.status=wait` 인 글만 읽고 `review`·`ai`·`status`만 적어요. 선생님이 먼저 채점한 글은 규칙이 막아서 덮어쓰지 않아요.
 - 순서: `firestore.rules` 게시 → 검토 화면 '선생님 · 레슨 관리'의 '채점 계정 만들기' → 나온 한 줄을 프로젝트 환경 변수 `QL_GRADER`에 저장 → `js/firebase-config.js`의 `QL_AI`를 `{ when: '매일 밤' }`로 바꾸기.
 - 'AI' 동의를 체크한 학생의 글만 `ai.status=wait`로 들어와요. `QL_AI`가 `null`이면 모두 선생님이 채점해요.
+- 녹음 자동채점(아직 꺼 둠): `QL_AI`에 `rec`을 더하면 녹음도 `ai.status=wait`로 들어와요. `'trial'`은 점수만 적어 선생님 평가와 비교하고, `true`는 자동으로 끝내요. 켜기 전에 `firestore.rules`와 `storage.rules`를 게시하고, 녹음 AI 채점까지 적힌 동의서를 받아요.
 - `graders/{uid}`: 채점 계정 목록(관리자만). 이 저장소는 공개라서 계정 값은 여기에 절대 넣지 않아요.
 
 ## 로컬 시험 (개발용)

@@ -74,11 +74,14 @@ document.addEventListener('input', e => { if (e.target.id === 'sQ') renderStuden
 /* ---------- 검토할 제출물 ---------- */
 const audioUrl = async p => { if (S.urls[p]) return S.urls[p]; const u = await QL.st.ref(p).getDownloadURL(); S.urls[p] = u; return u };
 let drafts = {};
+const aiLine = s => `<p class="muted small" style="margin:6px 0">클로드 채점: ${s.ai?.status === 'done' || (s.ai?.status === 'trial' && s.status === 'done') ? `<b>${esc(s.ai.score)}점</b> ${esc(s.ai.note || '')}` : s.ai?.status === 'trial' ? '시험 중이에요. 선생님이 평가를 저장하면 비교 점수가 보여요' : s.ai?.status === 'wait' ? `기다리는 중${window.QL_AI?.when ? ` (${esc(window.QL_AI.when)})` : ''}. 먼저 채점하셔도 돼요` : window.QL_AI ? 'AI 채점 동의가 없어서 선생님이 채점해요' : '연결 전 (선생님이 직접 채점)'}</p>`;
 function renderReview() {
   const el = $('#rList'); if (el.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON') return;
   const c = $('#rCls').value, l = +$('#rLes').value || 0, st = $('#rSt').value, k = $('#rKind').value;
   const L = S.subs.filter(s => (k === 'quiz' ? s.kind === 'quiz' : (s.kind === 'audio' || s.kind === 'writing')) && (!c || s.cls === c) && (!l || s.lesson === l) && (k === 'quiz' || !st || (st === 'new' ? s.status !== 'done' : st === 'ai' ? s.ai?.status === 'done' : s.status === 'done')) && (!k || s.kind === k)).sort((a, b) => tsMs(a.at) - tsMs(b.at));
-  $('#rCount').textContent = `${L.length}건`;
+  /* 녹음 자동채점 시험: 선생님 평가와 자동 점수 비교 (읽기 70점, 말하기 60점부터 통과) */
+  const T = S.subs.filter(s => s.ai?.status === 'trial' && s.status === 'done'), pass = s => s.ai.score >= (s.ai.cut || 70), N = (a, b) => T.filter(s => !!s.review?.ok === a && pass(s) === b).length;
+  $('#rCount').textContent = `${L.length}건` + (T.length ? ` · 자동채점 비교 ${T.length}건: 선생님과 같음 ${N(true, true) + N(false, false)}, 선생님은 승인인데 자동은 다시 ${N(true, false)}, 선생님은 다시인데 자동은 통과 ${N(false, true)}` : '');
   el.innerHTML = L.length ? L.map(card).join('') : '<p class="muted">조건에 맞는 제출물이 없어요.</p>';
   for (const a of el.querySelectorAll('audio[data-p]')) audioUrl(a.dataset.p).then(u => { a.src = u }, () => { a.replaceWith(Object.assign(document.createElement('p'), { className: 'no small', textContent: '녹음을 불러오지 못했어요' })) });
 }
@@ -95,10 +98,11 @@ function card(s) {
       const err = d.err ?? r.err ?? '', w = d.wcpm ?? r.wcpm ?? s.wcpm ?? '';
       h += `<div class="grid2" style="margin-top:8px"><label class="small">틀리게 읽은 단어 수<input type="number" min="0" data-f="err" value="${esc(err)}"></label><label class="small">최종 WCPM<input type="number" min="0" data-f="wcpm" value="${esc(w)}"></label></div>`;
     }
+    if (window.QL_AI?.rec || (s.ai && s.ai.status !== 'off')) h += aiLine(s);
   } else {
     h += (s.texts || []).map(t => `<div class="txt">${t.q ? `<div class="muted small">${esc(t.tag || (t.free ? '써 볼 말' : '청크'))}: ${esc(t.q)}${t.auto != null ? ` · 형식 ${t.auto ? '<span class="ok">통과</span>' : '<span class="no">확인 필요</span>'}` : ''}</div>` : ''}<div style="white-space:pre-wrap">${esc(t.a)}</div></div>`).join('') || '<p class="muted">글이 없어요</p>';
     if (s.act === 'M' && bookOf(s.cls) !== 'SD1-2') h += `<p class="muted small" style="margin:6px 0">볼 점: 형식에 맞는지 · 연결어로 문장이 이어지는지 · 이유나 예가 있는지 · 문법</p>`;
-    h += `<p class="muted small" style="margin:6px 0">클로드 채점: ${s.ai?.status === 'done' ? `<b>${esc(s.ai.score)}점</b> ${esc(s.ai.note || '')}` : s.ai?.status === 'wait' ? `기다리는 중${window.QL_AI?.when ? ` (${esc(window.QL_AI.when)})` : ''}. 먼저 채점하셔도 돼요` : window.QL_AI ? 'AI 채점 동의가 없어서 선생님이 채점해요' : '연결 전 (선생님이 직접 채점)'}</p>`;
+    h += aiLine(s);
   }
   if (s.kind === 'writing') h += `<label class="small">점수 (100점 만점, 비우면 승인할 때 만점)<input type="number" min="0" max="100" step="1" data-f="score" value="${esc(d.score ?? r.score ?? '')}"></label>`;
   h += `<textarea data-f="fb" placeholder="학생에게 보이는 한마디 (선택)">${esc(d.fb ?? r.fb ?? '')}</textarea>

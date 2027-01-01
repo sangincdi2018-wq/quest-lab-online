@@ -189,11 +189,11 @@ textarea.long{min-height:260px;line-height:1.7}
 <!-- 첫 화면(우주) 모양: 다 내려받은 뒤 꺼 두고, 첫 화면이 열릴 때만 켜요 -->
 <link id="css-sp" rel="stylesheet" href="css/space.css?v=a19c5b32"><script>document.getElementById("css-sp").media="not all"</script>
 <script src="js/inapp.js?v=e7e09de0"></script>
-<script src="js/firebase-config.js?v=0d0b100c"></script>
+<script src="js/firebase-config.js?v=958000e0"></script>
 <script>if(window.QL_FIREBASE||/[?&]emu=1/.test(location.search))['app','auth','firestore','storage'].forEach(n=>document.write('<script src="'+(window.QL_SDK||'https://cdn.jsdelivr.net/npm/firebase@13.4.0/')+'firebase-'+n+'-compat.js"><\/script>'))</script>
 <script src="js/schedule.js?v=fe2f5afe"></script>
-<script src="js/cloud.js?v=0b42ef47"></script>
-<script src="js/books.js?v=aa8b8db6"></script>
+<script src="js/cloud.js?v=b2980ffa"></script>
+<script src="js/books.js?v=1578cfb4"></script>
 <link rel="stylesheet" href="css/act.css?v=de2564ef"><script src="js/space.js?v=0f099fe3"></script><script src="js/act.js?v=8bd528dc"></script></head><body>
 <div id="space" hidden></div>
 <div class="app" id="app">
@@ -256,6 +256,8 @@ async function flush(){if(!live()||flushing||!S.outbox.length)return;flushing=tr
 setInterval(flush,30000);addEventListener('online',flush);
 /* 클로드 채점: 연결돼 있고 보호자가 AI 채점에 동의한 학생만 */
 const aiOn=()=>!!(window.QL_AI&&live()&&S.me&&S.me.ai===true);
+/* 녹음 자동채점: QL_AI.rec 이 true 면 자동으로 끝내고, 'trial' 이면 점수만 몰래 매겨 선생님 평가와 비교해요 */
+const aiRec=()=>aiOn()&&!!QL_AI.rec,aiRecEnd=()=>aiRec()&&QL_AI.rec===true;
 const aiSay=()=>`클로드가 채점해요${QL_AI.when?` (${esc(QL_AI.when)})`:''}. 점수와 한마디는 Teacher's Notes에 나와요.`;
 function queueSub(d){if(!live())return;S.outbox.push({book:BOOK,...d});save();flush()}
 const actName=a=>(ACTS.find(x=>x.id===a)||{}).name||a;
@@ -332,9 +334,9 @@ function buildItems(act){
   return [{t:'read'},...qs];
  }
  if(act==='M')return shuffle([...d.coll,...d.chunks]).slice(0,3).map(c=>({t:'cw',kind:'이 청크를 넣어 내 문장을 써요',q:c[0],ko:c[1],say:c[0]}));
- if(act==='V')return[{t:'rec',kind:'단어를 하나씩 듣고 따라 말해요. 연습한 뒤 처음부터 끝까지 녹음해요',lines:d.key.map(k=>`${k}  ${d.words.find(x=>x[0]===k)[1]}`),sayW:true}];
+ if(act==='V')return[{t:'rec',kind:'단어를 하나씩 듣고 따라 말해요. 연습한 뒤 처음부터 끝까지 녹음해요',lines:d.key.map(k=>`${k}  ${d.words.find(x=>x[0]===k)[1]}`),sayW:true,ref:d.key.join('. ')}];
  if(act==='R')return[{t:'rec',kind:'시범을 듣고, 시작을 누른 뒤 소리 내어 읽어요. 녹음해서 선생님께도 보내요',text:d.wcpm,words:d.wcpm.split(/\s+/).length}];
- if(act==='S')return[{t:'rec',kind:'한 줄씩 듣고 바로 따라 말해요. 연습한 뒤 전체를 녹음해요',lines:d.dialog.split(/\s(?=[AB]: )/)}];
+ if(act==='S')return[{t:'rec',kind:'한 줄씩 듣고 바로 따라 말해요. 연습한 뒤 전체를 녹음해요',lines:d.dialog.split(/\s(?=[AB]: )/),ref:d.dialog.replace(/(^|\s)[AB]: /g,'$1')}];
  if(act==='D'){
   return d.writing.map(w=>{
    const [type,prompt,ans,check,note]=w;
@@ -520,11 +522,11 @@ function item(){
    else h+=`<p class="hint" style="color:var(--no)">이 화면에서는 마이크를 바로 쓸 수 없어요. 휴대폰 녹음 앱으로 녹음한 뒤 파일을 골라 올려 주세요.</p><label class="main" style="display:grid;place-items:center;cursor:pointer">녹음 파일 올리기<input type="file" id="rf" accept="audio/*" hidden></label>`;
   }
   if(S.rec){
-   h+=`<div class="card" style="margin-top:14px"><b>내 녹음</b><audio controls src="${S.rec.url}" style="width:100%;margin-top:8px"></audio>${S.rec.sec?`<p class="hint">녹음 길이 ${S.rec.sec.toFixed(0)}초${it.t==='talk'?(S.rec.sec<it.sec*.6?` · 조금 짧아요. ${it.sec}초쯤 되게 한 번 더 말해 볼까요?`:' · 충분히 말했어요!'):' · 틀리게 읽은 단어는 선생님이 녹음을 듣고 빼서 최종 점수를 정해요'}</p>`:''}</div>`;
+   h+=`<div class="card" style="margin-top:14px"><b>내 녹음</b><audio controls src="${S.rec.url}" style="width:100%;margin-top:8px"></audio>${S.rec.sec?`<p class="hint">녹음 길이 ${S.rec.sec.toFixed(0)}초${it.t==='talk'?(S.rec.sec<it.sec*.6?` · 조금 짧아요. ${it.sec}초쯤 되게 한 번 더 말해 볼까요?`:' · 충분히 말했어요!'):aiRecEnd()?'':' · 틀리게 읽은 단어는 선생님이 녹음을 듣고 빼서 최종 점수를 정해요'}</p>`:''}</div>`;
    if(S.pick===null)h+=`<button class="main${S.sending?' sending':''}" id="chk">${S.sending?'보내는 중…':'선생님께 보내기'}</button>${S.sendErr?`<p class="hint" style="color:var(--no)">${esc(S.sendErr)}</p>`:''}`;
   }
   if(S.pick!==null&&it.t==='talk')h+=`<div class="card model"><b>Model Answer · 예시</b><p>${esc(L().talk.model)}</p><button class="speak" data-say="${esc(L().talk.model)}">▶ 듣기</button><p class="hint">더 이야기해 봐요: ${esc(L().talk.bonus)}</p></div>`;
-  if(S.pick!==null)h+=`<div class="fb ok">${live()?'선생님께 보냈어요!<span>선생님만 들어요. 선생님이 듣고 확인해요.</span>':'선생님께 보낼 준비 완료!<span>선생님만 들어요. 둘러보기에서는 실제로 전송되지 않아요.</span>'}</div>`;
+  if(S.pick!==null)h+=`<div class="fb ok">${aiRecEnd()?`잘 보냈어요!<span>${aiSay()}</span>`:live()?'선생님께 보냈어요!<span>선생님만 들어요. 선생님이 듣고 확인해요.</span>':'선생님께 보낼 준비 완료!<span>선생님만 들어요. 둘러보기에서는 실제로 전송되지 않아요.</span>'}</div>`;
   return h+next();
  }
  if(it.t==='free'){
@@ -642,9 +644,9 @@ document.addEventListener('click',e=>{
    S.texts=[{tag:'글 형식',q:`${d.ko} (${d.fmt})`,a:(head+'\n\n'+D.text.trim()).slice(0,3000),auto:ok},{tag:'글 계획',q:d.plan.map(p=>p[0]).join(' / '),a:d.plan.map((p,i)=>`${p[0]}: ${(D.p[i]||'').trim()}`).join('\n').slice(0,1000)}];
    answer(ok,'sent');return}
   if(it.t==='rec'||it.t==='talk'){
-   const tk=it.t==='talk'?{book:BOOK,texts:[{tag:'말할 내용',q:`${L().talk.kind==='pres'?'발표':'이야기'} · ${L().talk.title}`,a:(draft().o||[]).map((x,i)=>`${i+1}. ${(x||'').trim()}`).join('\n').slice(0,2500)}]}:{book:BOOK};
+   const tk=it.t==='talk'?{book:BOOK,texts:[{tag:'말할 내용',q:`${L().talk.kind==='pres'?'발표':'이야기'} · ${L().talk.title}`,a:(draft().o||[]).map((x,i)=>`${i+1}. ${(x||'').trim()}`).join('\n').slice(0,2500)}]}:{book:BOOK,...(aiRec()?{texts:[{tag:'읽을 글',q:'',a:String(it.ref||it.text||'').slice(0,2500)}]}:{})};
    if(live()){if(S.sending||!S.rec||!S.rec.blob)return;S.sending=true;S.sendErr='';render();const L0=L().n,a0=S.act,tm=S.tm;
-    QL.uploadAudio(S.rec.blob,a0,L0).then(au=>QL.submit(S.me,{...tk,lesson:L0,act:a0,actName:actName(a0),kind:'audio',audio:au,sec:Math.round((S.rec.sec||0)*10)/10,...(it.words?{words:it.words}:{}),...(it.words&&tm&&tm.sec?{wcpm:Math.round(it.words/(tm.sec/60))}:{}),status:'new',ai:{status:'off'}})).then(()=>{S.sending=false;S.pick='sent';S.res[S.i]=true;save();render()},e=>{console.warn(e);S.sending=false;const c=String(e&&e.code||'');S.sendErr=!navigator.onLine||/network|retry-limit/.test(c)?'보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.':`보내지 못했어요. 선생님께 이 문구를 알려 주세요: ${c||'unknown'}`;render()});return}
+    QL.uploadAudio(S.rec.blob,a0,L0,aiRec()).then(au=>QL.submit(S.me,{...tk,lesson:L0,act:a0,actName:actName(a0),kind:'audio',audio:au,sec:Math.round((S.rec.sec||0)*10)/10,...(it.words?{words:it.words}:{}),...(it.words&&tm&&tm.sec?{wcpm:Math.round(it.words/(tm.sec/60))}:{}),status:'new',ai:{status:aiRec()?'wait':'off'}})).then(()=>{S.sending=false;S.pick='sent';S.res[S.i]=true;save();render()},e=>{console.warn(e);S.sending=false;const c=String(e&&e.code||'');S.sendErr=!navigator.onLine||/network|retry-limit/.test(c)?'보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.':`보내지 못했어요. 선생님께 이 문구를 알려 주세요: ${c||'unknown'}`;render()});return}
    S.pick='sent';S.res[S.i]=true;save();render();return}
   if(it.t==='free'){S.f1=$('#f1').value;S.f2=$('#f2').value;if(!S.f1.trim()&&!S.f2.trim())return;S.texts=S.texts||[];for(const f of [S.f1,S.f2])if(f.trim())S.texts.push({q:it.words.join(', '),a:f.trim().slice(0,500),free:true});answer(true,'sent');return}
  }

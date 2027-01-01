@@ -240,8 +240,9 @@
     const ok = () => { mark(v.sid, b.id, { sent: 1 }); if (V !== v) return; v.sending = false; v.done = true; draw() };
     if (!v.ctx.me) return ok();
     v.sending = true; v.err = ''; draw();
-    const Q = v.ctx.QL, what = b.task === 'page' ? `${v.page + 1}쪽 읽기` : '줄거리 말하기';
-    Q.uploadAudio(v.rec.blob, 'E', b.lesson).then(audio => Q.submit(v.ctx.me, { lesson: b.lesson, act: 'E', actName: `이번 주 책 · ${b.title} · ${what}`, kind: 'audio', audio, sec: Math.round((v.rec.sec || 0) * 10) / 10, status: 'new', ai: { status: 'off' } })).then(ok, e => {
+    const Q = v.ctx.QL, what = b.task === 'page' ? `${v.page + 1}쪽 읽기` : '줄거리 말하기', ai = !!(window.QL_AI && QL_AI.rec && v.ctx.me.ai === true);
+    const texts = ai ? [b.task === 'page' ? { tag: '읽을 글', q: '', a: b.pages[v.page].join(' ').slice(0, 2500) } : { tag: '책 내용', q: b.title, a: b.pages.map(p => p.join(' ')).join('\n').slice(0, 2500) }] : undefined;
+    Q.uploadAudio(v.rec.blob, 'E', b.lesson, ai).then(audio => Q.submit(v.ctx.me, { lesson: b.lesson, act: 'E', actName: `이번 주 책 · ${b.title} · ${what}`, kind: 'audio', audio, sec: Math.round((v.rec.sec || 0) * 10) / 10, texts, status: 'new', ai: { status: ai ? 'wait' : 'off' } })).then(ok, e => {
       console.warn(e); if (V !== v) return; v.sending = false; const c = String(e && e.code || '');
       v.err = !navigator.onLine || /network|retry-limit/.test(c) ? '보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.' : `보내지 못했어요. 선생님께 이 문구를 알려 주세요: ${c || 'unknown'}`; draw() });
   }

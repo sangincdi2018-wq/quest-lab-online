@@ -45,13 +45,13 @@
   QL.getContent = async id => { const d = await fs.doc('content/' + id).get(); return d.exists ? JSON.parse(d.data().json) : null };
   QL.putContent = async c => fs.doc('content/' + c.id).set({ title: c.title || c.id, v: c.v || '', n: c.lessons.length, json: JSON.stringify(c), at: Date.now(), by: auth.currentUser?.email || '' });
 
-  /* 녹음 올리기 → 경로 */
-  QL.uploadAudio = async (blob, act, lesson) => {
+  /* 녹음 올리기 → 경로. ai: 보호자가 AI 채점에 동의한 학생의 녹음이면 표시를 붙여요(채점 계정은 이 표시가 있는 것만 들어요) */
+  QL.uploadAudio = async (blob, act, lesson, ai) => {
     const u = auth.currentUser; if (!u) throw new Error('로그인이 필요해요');
     const type = (blob.type || 'audio/webm').split(';')[0];
     const ext = /mp4|m4a|aac/.test(type) ? 'm4a' : /mpeg|mp3/.test(type) ? 'mp3' : /ogg/.test(type) ? 'ogg' : /wav/.test(type) ? 'wav' : 'webm';
     const path = `rec/${u.uid}/L${lesson}-${act}-${Date.now()}.${ext}`;
-    await st.ref(path).put(blob, { contentType: /^audio\//.test(type) ? type : 'audio/webm' });
+    await st.ref(path).put(blob, { contentType: /^audio\//.test(type) ? type : 'audio/webm', ...(ai ? { customMetadata: { ai: '1' } } : {}) });
     return { path, type, size: blob.size };
   };
 

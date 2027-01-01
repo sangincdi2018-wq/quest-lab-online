@@ -19,12 +19,12 @@ service cloud.firestore {
       return signedIn() && exists(/databases/$(db)/documents/members/$(request.auth.uid));
     }
 
-    // 클로드 채점 계정: graders/{uid} 에 있는 계정만. 동의한 학생의 '채점 기다리는 글'만 읽고 결과만 적어요.
+    // 클로드 채점 계정: graders/{uid} 에 있는 계정만. 동의한 학생의 '채점 기다리는 글과 녹음'만 읽고 결과만 적어요.
     function isGrader() {
       return signedIn() && exists(/databases/$(db)/documents/graders/$(request.auth.uid));
     }
     function waitsForAI(d) {
-      return d.kind == 'writing' && d.status == 'new' && d.ai.status == 'wait';
+      return d.kind in ['writing', 'audio'] && d.status == 'new' && d.ai.status == 'wait';
     }
     match /graders/{uid} {
       allow read, write: if isAdmin();
@@ -85,12 +85,16 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['review','status','ai'])
           && request.resource.data.status == 'done'
           && request.resource.data.ai.status == 'done'
-          && request.resource.data.review.keys().hasOnly(['ok','fb','score','by','at'])
+          && request.resource.data.review.keys().hasOnly(['ok','fb','score','by','at','err','wcpm'])
           && request.resource.data.review.by == 'Claude'
           && request.resource.data.review.ok is bool
           && request.resource.data.review.score is int
           && request.resource.data.review.score >= 0 && request.resource.data.review.score <= 100
           && request.resource.data.review.fb is string && request.resource.data.review.fb.size() <= 500);
+      // 녹음 자동채점 시험: 점수만 적고 평가는 선생님께 남겨요.
+      allow update: if waitsForAI(resource.data) && isGrader()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ai'])
+        && request.resource.data.ai.status == 'trial';
       allow delete: if isAdmin();
     }
 
