@@ -17,7 +17,7 @@
     '확인': 'Check', '다음': 'Next', '결과 보기': 'See my result', '▶ 듣기': '▶ Listen', '▶ 본문 전체 듣기': '▶ Play the whole story', '🐢 천천히': '🐢 Slow', '다 읽었어요, 문제 풀기': 'Start the questions', '이해했어요, 문제 풀기': 'Start the questions',
     '제출하기': 'Send', '선생님께 보내기': 'Send to my teacher', '보내는 중…': 'Sending…', '글쓰기 시작': 'Start writing', '계획 고치기': 'Change my plan', '녹음하러 가기': 'Go to recording', '문장 틀 넣기': 'Add a sentence starter', '말할 내용 고치기': 'Change my notes',
     '도전! 핵심 단어만 보고 말하기': 'Challenge: key words only', '내 문장 다시 보기': 'Show my sentences', '■ 녹음 멈추기': '■ Stop recording', '🎙 녹음하기': '🎙 Record', '🎙 다시 녹음하기': '🎙 Record again', '▶ 시범 듣기': '▶ Listen to the model',
-    '■ 다 읽었어요': '■ I finished reading', '▶ 시작': '▶ Start', '▶ 다시 재기': '▶ Time me again', '우주로 돌아가기': 'Back to space', '다시 풀기': 'Practice again'
+    '■ 다 읽었어요': '■ I finished reading', '▶ 시작': '▶ Start', '▶ 다시 재기': '▶ Time me again', '우주로 돌아가기': 'Back to space', '다시 풀기': 'Practice again', '틀린 문제 다시 풀기': 'Try my mistakes again'
   };
   const STEP = { '1 계획하기': '1 Plan', '2 글쓰기': '2 Write', '1 말할 내용 정리': '1 Get ready', '2 이야기 녹음': '2 Tell the story', '2 발표 녹음': '2 Give the talk', '읽기 속도 재기': 'Time your reading' };
   const two = (en, ko) => `${esc(en)} <small lang="ko">${esc(ko)}</small>`;

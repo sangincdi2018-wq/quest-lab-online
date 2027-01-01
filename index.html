@@ -172,11 +172,12 @@ textarea{min-height:72px;resize:vertical}
 .sending{opacity:.6;pointer-events:none}
 .fmt{display:flex;gap:14px;align-items:center;margin-bottom:12px}.fmt .fe{flex:none;font-size:44px;line-height:1;background:var(--brand-l);border-radius:20px;padding:10px 12px}.fmt b{font:400 24px/1.2 Jua,sans-serif;display:block}
 .steps{display:flex;gap:8px;margin:14px 0}.steps span{flex:1;text-align:center;border-radius:99px;border:2px solid var(--line);padding:6px 8px;font-weight:700;font-size:15px;color:var(--sub)}.steps .on{background:var(--brand);border-color:var(--brand);color:#fff}
-.pl{display:block;margin-top:14px}.pl b{font-size:16px}.pl span{display:block;color:var(--sub);font-size:15px}.pl .ans{margin-top:4px}
+.pl{display:block;margin-top:14px}.pl b{font-size:16px}.pl span{display:block;color:var(--sub);font-size:15px}.pl .ans{margin-top:4px}.eg{display:inline-block;font-style:normal;background:var(--brand-l);color:var(--ink);border-radius:8px;padding:1px 9px;margin:2px 0}
 .plan{margin-top:14px}.plan p{margin:4px 0;font-size:15px}.plan i{font-style:normal;font-weight:700;color:var(--brand)}.plan .ghost{min-height:44px}
 textarea.long{min-height:260px;line-height:1.7}
 .twords{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}.twords b{width:100%;font-size:14px;color:var(--sub)}
 .tw{min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--brand);background:var(--brand-l);font-weight:700;font-size:16px}
+.tw.lk{min-height:0;border-color:transparent;padding:5px 13px;cursor:default;user-select:text}
 .scene{display:flex;gap:14px;border:2px solid var(--line);border-radius:20px;padding:14px;margin-top:12px}.scene .se{font-size:34px;line-height:1.15;width:64px;text-align:center;flex:none;overflow-wrap:anywhere}.scene .sb{flex:1}.scene .hint{display:block;margin:2px 0 0}.scene textarea{min-height:84px}.scene .tw{margin-top:8px;min-height:44px;font-size:14px;border-color:var(--line);background:none}
 @media(max-width:480px){.scene{flex-direction:column;gap:6px}.scene .se{width:auto;text-align:left}}
 .cues{display:grid;gap:8px}.cue{display:flex;gap:12px;align-items:center;background:var(--brand-l);border-radius:16px;padding:10px 14px}.cue span{font-size:28px;flex:none}.cue p{margin:0;font-size:18px;line-height:1.5}
@@ -186,14 +187,14 @@ textarea.long{min-height:260px;line-height:1.7}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <!-- 첫 화면(우주) 모양: 다 내려받은 뒤 꺼 두고, 첫 화면이 열릴 때만 켜요 -->
-<link id="css-sp" rel="stylesheet" href="css/space.css"><script>document.getElementById("css-sp").media="not all"</script>
-<script src="js/inapp.js"></script>
-<script src="js/firebase-config.js"></script>
+<link id="css-sp" rel="stylesheet" href="css/space.css?v=a19c5b32"><script>document.getElementById("css-sp").media="not all"</script>
+<script src="js/inapp.js?v=e7e09de0"></script>
+<script src="js/firebase-config.js?v=d845d394"></script>
 <script>if(window.QL_FIREBASE||/[?&]emu=1/.test(location.search))['app','auth','firestore','storage'].forEach(n=>document.write('<script src="'+(window.QL_SDK||'https://cdn.jsdelivr.net/npm/firebase@13.4.0/')+'firebase-'+n+'-compat.js"><\/script>'))</script>
-<script src="js/schedule.js"></script>
-<script src="js/cloud.js"></script>
-<script src="js/books.js"></script>
-<link rel="stylesheet" href="css/act.css"><script src="js/space.js"></script><script src="js/act.js"></script></head><body>
+<script src="js/schedule.js?v=fe2f5afe"></script>
+<script src="js/cloud.js?v=65579b5a"></script>
+<script src="js/books.js?v=aa8b8db6"></script>
+<link rel="stylesheet" href="css/act.css?v=de2564ef"><script src="js/space.js?v=0cee2bf9"></script><script src="js/act.js?v=8bd528dc"></script></head><body>
 <div id="space" hidden></div>
 <div class="app" id="app">
 <header class="topbar"><div class="in"><button class="back" id="back" aria-label="첫 화면으로" hidden>‹</button><span class="logo" id="logo"></span><span class="lv" id="lv">Seed 1</span><span class="pts" id="pts">0 P</span></div></header>
@@ -276,7 +277,7 @@ const hush=()=>{sayId++;try{TT&&TT.stop()}catch(e){}try{speechSynthesis.cancel()
 const L=()=>LESSONS[S.lesson];
 const key=a=>`${BOOK==='SD1-2'?'':BOOK+':'}L${L().n}-${a}`;
 const paint=()=>{document.documentElement.style.setProperty('--brand',LEVELS[LV].c);document.documentElement.style.setProperty('--brand-d',LEVELS[LV].d);document.documentElement.style.setProperty('--brand-l',LV==='SP'?'light-dark(#e1f1fc,#1d3142)':'')};
-function useCourse(c){S.lesson=0;S.noCourse='';if(!c){LV='SD';LVN=1;BKN='2권';BOOK='SD1-2';LESSONS=SEED;ACTS=ACTS_SD}else{LV=c.level;LVN=c.lvn;BKN=c.track||c.book+'권';BOOK=c.id;LESSONS=c.lessons;ACTS=ACTS_SP;for(const l of LESSONS)Object.assign(PIC,l.pic||{})}window.QL_BOOK=BOOK;paint()}
+function useCourse(c){S.lesson=0;S.noCourse='';if(!c){LV='SD';LVN=1;BKN='2권';BOOK='SD1-2';LESSONS=SEED;ACTS=ACTS_SD}else{LV=c.level;LVN=c.lvn;BKN=c.track||c.book+'권';BOOK=c.id;LESSONS=c.lessons;ACTS=ACTS_SP;for(const l of LESSONS){Object.assign(PIC,l.pic||{});for(const f of l.studio?.fields||[])if(f[0]==='Stars (1-5)'){f[0]='My rating (1-5 stars)';f[2]='이 물건에 별점을 몇 점 줄지 1부터 5까지 숫자로 써요.'}}}window.QL_BOOK=BOOK;paint()}
 async function pickCourse(id){if(id==='SD1-2'){useCourse(null);return}
  try{const c=await QL.getContent(id);if(!c)throw new Error('empty');useCourse(c)}catch(e){console.warn('content',e);useCourse(null);LV='SP';paint();S.noCourse=/permission/.test(String(e&&e.code))?'권한':'준비'}}
 
@@ -356,8 +357,8 @@ function buildSP(act,d){
  if(act==='A')return[...pickN(d.key,9).map(k=>wq(d,k,'이 단어의 뜻은?')),...shuffle(d.ctx).map(c=>({t:'mc',kind:'문장에 알맞은 단어를 골라요',q:c[0],small:true,opts:shuffle(c.slice(1)),ans:c[1],sayFull:true}))];
  if(act==='W')return pickN(d.key.filter(k=>/^[a-z ]+$/i.test(k)),8).map(k=>({t:'type',mode:'letter',kind:'뜻을 보고, 듣고, 영어 단어를 써요',q:mean(k),pic:PIC[k],say:k,ans:k,hint:'한 칸에 한 글자씩 써요'}));
  if(act==='K')return[...pickN(d.key.filter(k=>/^[a-z ]+$/i.test(k)),3).map(k=>({t:'type',mode:'letter',kind:'듣고 받아쓰기 · 단어',q:'잘 듣고 써요',say:k,ans:k,hint:'▶ 듣기를 여러 번 눌러도 돼요'})),
-  ...pickN(d.coll.filter(c=>c[0].split(' ').length>=3&&c[0].split(' ').length<=6),3).map(c=>({t:'type',mode:'word',kind:'듣고 받아쓰기 · 청크',q:'잘 듣고 써요',say:c[0],ans:c[0],loose:true,hint:'한 칸에 한 단어씩 써요'})),
-  ...pickN(d.sents.filter(c=>c[0].split(' ').length<=10),2).map(c=>({t:'type',mode:'word',kind:'듣고 받아쓰기 · 문장',q:c[1],say:c[0],ans:c[0],loose:true,hint:'한 칸에 한 단어씩 써요. 대문자와 문장 부호는 채점하지 않아요'}))];
+  ...pickN(d.coll.filter(c=>c[0].split(' ').length>=3&&c[0].split(' ').length<=6),3).map(c=>({t:'type',mode:'word',kind:'듣고 받아쓰기 · 청크',q:'잘 듣고 써요',say:c[0],ans:c[0],loose:true,hint:'한 칸에 한 단어씩 써요. 이름은 대문자로 써요'})),
+  ...pickN(d.sents.filter(c=>c[0].split(' ').length<=10),2).map(c=>({t:'type',mode:'word',kind:'듣고 받아쓰기 · 문장',q:c[1],say:c[0],ans:c[0],loose:true,hint:'한 칸에 한 단어씩 써요. 문장 첫 글자와 이름은 대문자로 써요. 문장 부호는 채점하지 않아요'}))];
  if(act==='B')return pickN(pool,8).map(c=>cq(pool,c,'우리말에 맞는 표현을 골라요'));
  if(act==='C')return[{t:'read'},...d.reading.map(r=>({t:'mc',kind:`지문 문제 · ${r[0]}`,q:r[1],small:true,say:r[1],opts:shuffle(r[2].split(' / ')),ans:r[3]}))];
  if(act==='X'){const p=LESSONS[S.lesson-1];if(!p)return[];const P=[...p.coll,...p.chunks];
@@ -384,15 +385,20 @@ const twUsed=(txt,extra=[])=>{const t=' '+String(txt).toLowerCase().replace(/[�
 const wc=t=>(String(t).match(/[A-Za-z0-9'’$%-]+/g)||[]).length;
 const sc=t=>(String(t).match(/[.!?]+["”')]*(?=\s|$)/g)||[]).length;
 const draft=()=>{S.drafts=S.drafts||{};const k=key(S.act);return S.drafts[k]=S.drafts[k]||{}};
-const chips=(links,to)=>`<div class="twords"><b>연결어 (누르면 들어가요)</b>${links.map(w=>`<button class="tw" data-tw="${esc(w)}" data-to="${to||''}">${esc(w)}</button>`).join('')}</div>`;
-function stChecks(d,D){const t=D.text||'',tw=twUsed(t,d.links);return[[`연결어를 3개 이상 썼어요 (${tw.length}개)`,tw.length>=3],[`${d.min}문장 이상이에요 (${sc(t)}문장)`,sc(t)>=d.min],[`40단어 이상이에요 (${wc(t)}단어)`,wc(t)>=40],['대문자로 시작하고 . ? ! 로 끝나요',/^\s*["']?[A-Z]/.test(t)&&/[.!?]["')]?(\s+[A-Z][A-Za-z ]*,\s*[A-Z][A-Za-z ]*)?\s*$/.test(t)],[`${d.fields.map(f=>f[0].split(/[:(]/)[0].trim()).join(', ')} 칸을 채웠어요`,d.fields.every((f,i)=>((D.f||[])[i]||'').trim())]]}
+const chips=links=>`<div class="twords"><b>연결어 예시 (골라서 직접 써 봐요)</b>${links.map(w=>`<span class="tw lk">${esc(w)}</span>`).join('')}</div>`;
+/* 문장 첫 글자, I, 이름(지문에서 문장 중간에도 대문자인 말), 요일·달·나라를 소문자로 쓴 곳 */
+const PN='monday tuesday wednesday thursday friday saturday sunday january february april june july august september october november december mondays tuesdays wednesdays thursdays fridays saturdays sundays korea korean english corrie daniel randy tim minji joe josh maggie romeo lisa'.split(' '),NOPN=['dad','mom','earth','mr','mrs','ms'];
+const names=()=>{const s=[L().passage,L().dialog,L().wcpm].join(' '),lo=new Set(s.match(/\b[a-z]+\b/g)||[]);return new Set([...PN,...[...s.matchAll(/(?<=[a-z],? )[A-Z][a-z]+/g)].map(m=>m[0].toLowerCase()).filter(w=>!lo.has(w)&&!NOPN.includes(w))])};
+const capMiss=t=>{const N=names(),out=[];for(const m of String(t).matchAll(/[A-Za-z][A-Za-z'’]*/g)){const w=m[0],pre=t.slice(0,m.index),b=w.replace(/['’].*$/,'');if(/^[a-z]/.test(w)&&(b==='i'||N.has(b)||/^[\s"'“(]*$/.test(pre)||(/[.!?]["'”’)]*\s+["'“(]*$/.test(pre)&&!/\b(Mr|Mrs|Ms|Dr|a\.m|p\.m)\.\s*$/i.test(pre))))out.push(w)}return[...new Set(out)]};
+const capRow=t=>{const M=capMiss(t);return[`문장 첫 글자와 이름을 대문자로 썼어요${M.length?` (고칠 곳: ${M.slice(0,4).join(', ')})`:''}`,/[A-Za-z]/.test(t)&&!M.length]};
+function stChecks(d,D){const t=D.text||'',tw=twUsed(t,d.links);return[[`연결어를 3개 이상 썼어요 (${tw.length}개)`,tw.length>=3],[`${d.min}문장 이상이에요 (${sc(t)}문장)`,sc(t)>=d.min],[`40단어 이상이에요 (${wc(t)}단어)`,wc(t)>=40],capRow(t),['. ? ! 로 끝나요',/[.!?]["')]?(\s+[A-Z][A-Za-z ]*,\s*[A-Z][A-Za-z ]*)?\s*$/.test(t)],[`${d.fields.map(f=>f[0].split(/[:(]/)[0].trim()).join(', ')} 칸을 채웠어요`,d.fields.every((f,i)=>((D.f||[])[i]||'').trim())]]}
 function studioView(it){const d=L().studio,D=draft(),dis=S.pick!==null?' disabled':'';D.f=D.f||[];D.p=D.p||[];
  let h=`<div class="fmt"><span class="fe">${d.emoji}</span><div><b>${esc(d.fmt)}</b><span class="ko">${esc(d.ko)}</span></div></div><p class="q small">${esc(d.task)}</p><p class="hint">${esc(d.taskKo)}</p>`;
  if(S.pick===null)h+=`<div class="steps"><span class="${D.step?'':'on'}">1 계획하기</span><span class="${D.step?'on':''}">2 글쓰기</span></div>`;
- if(S.pick===null&&!D.step)return h+d.plan.map((p,i)=>`<label class="pl"><b>${esc(p[0])}</b><span>${esc(p[1])}</span><input class="ans" data-dp="${i}" value="${esc(D.p[i]||'')}" placeholder="${esc('예: '+p[2])}" autocomplete="off"></label>`).join('')+`<p class="hint">단어나 짧은 표현으로 적어도 돼요. 이 기기에 자동으로 저장돼요.</p><button class="main" id="stnext">글쓰기 시작</button>`;
+ if(S.pick===null&&!D.step)return h+d.plan.map((p,i)=>`<label class="pl"><b>${esc(p[0])}</b><span>${esc(p[1])} <i class="eg">예: ${esc(p[2])}</i></span><input class="ans" data-dp="${i}" value="${esc(D.p[i]||'')}" autocomplete="off"></label>`).join('')+`<p class="hint">단어나 짧은 표현으로 적어도 돼요. 이 기기에 자동으로 저장돼요.</p><button class="main" id="stnext">글쓰기 시작</button>`;
  h+=`<div class="card plan"><b>내 계획</b>${d.plan.map((p,i)=>`<p><i>${esc(p[0])}</i> ${esc(D.p[i]||'…')}</p>`).join('')}${S.pick===null?'<button class="ghost" id="stback">계획 고치기</button>':''}</div>
- ${d.fields.map((f,i)=>`<label class="pl"><b>${esc(f[0])}</b><input class="ans" data-df="${i}" value="${esc(D.f[i]||'')}" placeholder="${esc(f[1])}" autocomplete="off"${dis}></label>`).join('')}
- ${S.pick===null?chips(d.links,'stx'):''}<textarea id="stx" class="long" placeholder="연결어로 문장을 이어서 써 봐요"${dis}>${esc(D.text||'')}</textarea>
+ ${d.fields.map((f,i)=>`<label class="pl"><b>${esc(f[0])}</b><span>${f[2]?esc(f[2])+' ':''}<i class="eg">${esc(f[1])}</i></span><input class="ans" data-df="${i}" value="${esc(D.f[i]||'')}" autocomplete="off"${dis}></label>`).join('')}
+ ${S.pick===null?chips(d.links):''}<textarea id="stx" class="long" placeholder="연결어로 문장을 이어서 써 봐요"${dis}>${esc(D.text||'')}</textarea>
  <div class="card" style="margin-top:12px"><b style="font-size:14px">스스로 점검</b><ul class="chk" id="stl">${cwList(stChecks(d,D))}</ul></div>`;
  if(S.pick===null)h+=`<p class="hint" id="stmsg"></p><button class="main" id="chk">선생님께 보내기</button>`;
  else h+=`<div class="fb ok"><div>${live()?'선생님께 보냈어요!':'다 썼어요!'}<span>선생님이 읽고 확인해요.</span></div></div><div class="card model"><b>Model Answer · 예시 글</b><p>${esc(d.model)}</p><button class="speak" data-say="${esc(d.model)}">▶ 듣기</button><p class="hint">내 글과 비교하면서 더 좋은 표현을 찾아봐요.</p></div>`;
@@ -400,13 +406,17 @@ function studioView(it){const d=L().studio,D=draft(),dis=S.pick!==null?' disable
 function tkChecks(d,D){const t=(D.o||[]).filter(Boolean).join('. '),tw=twUsed(t,d.links),n=(D.o||[]).filter(x=>x&&x.trim()).length;return[[`다섯 장면을 모두 정리했어요 (${n}/${d.cards.length})`,n>=d.cards.length],[`연결어를 3개 이상 썼어요 (${tw.length}개)`,tw.length>=3],['빈칸(____)이 남아 있지 않아요',n>0&&!/_{2,}/.test(t)]]}
 function talkView(it){const d=L().talk,D=draft(),pres=d.kind==='pres';D.o=D.o||[];
  let h=`<div class="fmt"><span class="fe">${pres?'🎤':'📖'}</span><div><b>${pres?'Presentation':'Storytelling'} · ${esc(d.title)}</b><span class="ko">${esc(d.intro)}</span></div></div><div class="steps"><span class="${D.step?'':'on'}">1 말할 내용 정리</span><span class="${D.step?'on':''}">2 ${pres?'발표':'이야기'} 녹음</span></div>`;
- if(!D.step&&S.pick===null)return h+d.cards.map((c,i)=>`<div class="scene"><div class="se">${c[0]}</div><div class="sb"><b>${i+1}. ${esc(c[1])}</b><span class="hint">써 볼 말: ${esc(c[2])}</span><textarea data-do="${i}" id="do${i}" placeholder="${esc(c[3])}">${esc(D.o[i]||'')}</textarea><button class="tw" data-fr="${i}">문장 틀 넣기</button></div></div>`).join('')+chips(d.links,'')+`<div class="card" style="margin-top:12px"><b style="font-size:14px">스스로 점검</b><ul class="chk" id="tkl">${cwList(tkChecks(d,D))}</ul></div><p class="hint" id="stmsg"></p><button class="main" id="stnext">녹음하러 가기</button>`;
+ if(!D.step&&S.pick===null)return h+d.cards.map((c,i)=>`<div class="scene"><div class="se">${c[0]}</div><div class="sb"><b>${i+1}. ${esc(c[1])}</b><span class="hint">써 볼 말: ${esc(c[2])}</span><textarea data-do="${i}" id="do${i}" placeholder="${esc(c[3])}">${esc(D.o[i]||'')}</textarea><button class="tw" data-fr="${i}">문장 틀 넣기</button></div></div>`).join('')+chips(d.links)+`<div class="card" style="margin-top:12px"><b style="font-size:14px">스스로 점검</b><ul class="chk" id="tkl">${cwList(tkChecks(d,D))}</ul></div><p class="hint" id="stmsg"></p><button class="main" id="stnext">녹음하러 가기</button>`;
  h+=`<div class="cues">${d.cards.map((c,i)=>`<div class="cue"><span>${c[0]}</span><p>${D.hide?esc(c[2]):esc(D.o[i]||c[2])}</p></div>`).join('')}</div>`;
  if(S.pick===null)h+=`<button class="ghost" id="tkhide">${D.hide?'내 문장 다시 보기':'도전! 핵심 단어만 보고 말하기'}</button><button class="ghost" id="stback">말할 내용 고치기</button><p class="hint">${d.sec}초쯤 말해요. 연결어를 넣어 문장을 자연스럽게 이어 봐요.</p>`;
  return h}
 const ruleView=()=>{const g=L().gram;return`<p class="kind">Grammar Point</p><p class="q small">${esc(g.title)}</p><div class="card passage">${g.rule.map((x,i)=>`<p>${i+1}. ${esc(x)}</p>`).join('')}</div><div class="card passage"><b class="hint">예문</b>${g.eg.map(x=>`<p style="display:flex;gap:8px;align-items:center"><button class="speak" style="margin:0;flex:none;padding:0 12px" data-say="${esc(x)}" aria-label="예문 듣기">▶</button><span>${esc(x)}</span></p>`).join('')}</div><button class="main" id="readdone">이해했어요, 문제 풀기</button>`};
 const headView=h=>`<div class="patt"><b>청크 패턴 ${h.n}</b><p class="pp">${esc(h.p)}</p><p>${esc(h.base)}</p><p class="ko">${esc(h.ko)}</p><button class="speak" data-say="${esc(h.base)}">▶ 듣기</button></div>`;
-const eqA=(it,a,b)=>it.loose?String(a).toLowerCase().replace(/[^a-z0-9' ]/g,'').trim()===String(b).toLowerCase().replace(/[^a-z0-9' ]/g,'').trim():norm(a)===norm(b);
+/* 대문자: 정답에서 대문자인 단어(문장 첫 글자, 이름, I)를 소문자로 쓰면 틀려요 */
+const cap1=w=>(String(w||'').match(/[A-Za-z]/)||[''])[0];
+const capBad=(a,b)=>{const x=norm(a).split(' ');return norm(b).split(' ').filter((w,i)=>/[A-Z]/.test(cap1(w))&&x[i]&&cap1(x[i])!==cap1(w))};
+const eqL=(a,b)=>String(a).toLowerCase().replace(/[^a-z0-9' ]/g,'').trim()===String(b).toLowerCase().replace(/[^a-z0-9' ]/g,'').trim();
+const eqA=(it,a,b)=>it.loose?eqL(a,b)&&!capBad(a,b).length:norm(a)===norm(b);
 
 /* 화면 */
 const avail=()=>ACTS.filter(a=>!(a.prev&&!LESSONS[S.lesson-1]));
@@ -472,7 +482,7 @@ function item(){
   if(it.say)h+=`<button class="speak" data-say="${esc(it.say)}">▶ 듣기</button>`;
   if(it.sub){const [a,b]=it.sub.split(/_{2,}/);h+=`<div class="slots">${a.trim()?`<span class="fixed">${esc(a.trim())}</span>`:''}${box}${b&&b.trim()?`<span class="fixed">${esc(b.trim())}</span>`:''}</div>`}
   else h+=`<div class="slots">${box}</div>`;
-  h+=`${it.hint?`<p class="hint">${esc(it.hint)}</p>`:''}${S.tries===1&&S.pick===null?'<div class="fb no">다시 한 번 써 볼까요? 틀린 칸을 고쳐요</div>':''}
+  h+=`${it.hint?`<p class="hint">${esc(it.hint)}</p>`:''}${S.tries===1&&S.pick===null?`<div class="fb no">${eqL(readSlots(it),it.ans)&&capBad(readSlots(it),it.ans).length?'대문자를 확인해요! 문장 첫 글자와 이름은 대문자로 써요':'다시 한 번 써 볼까요? 틀린 칸을 고쳐요'}</div>`:''}
   ${S.pick===null?'<button class="main" id="chk">확인</button>':''}`;
  }
  if(it.t==='match'){
@@ -521,8 +531,11 @@ function item(){
  }
  return h+fb()+next();
 }
+/* 틀린 문제만 다시 풀 때(S.rt)는 이미 맞힌 문제를 합쳐서 셈해요 */
+const score=()=>({ok:(S.rt?S.rt.keep:0)+S.res.filter(Boolean).length,n:S.rt?S.rt.n:S.res.length});
+function retryWrong(){const W=S.items.filter((_,k)=>!S.res[k]),c=score();start(S.act);S.rt={keep:c.ok,n:c.n};S.items=[{t:'read'},...W];render()}
 function result(){
- const n=S.res.length,ok=S.res.filter(Boolean).length,f=n?ok/n:1,st=f===1?3:f>=.7?2:1;
+ const {ok,n}=score(),f=n?ok/n:1,st=f===1?3:f>=.7?2:1;
  const cols=['#ffc83d','#ff8fa3','#6ec6ff','#5cc47e','#b08cff'];
  const conf=Array.from({length:26},(_,k)=>`<i class="conf" style="left:${(k*37)%100}%;background:${cols[k%5]};animation-delay:${(k%7)*.12}s"></i>`).join('');
  return`<div class="card cele">${conf}${mascot(st>1?'yay':'hi')}<p class="kind" style="margin-top:6px">${esc(ACTS.find(a=>a.id===S.act).en)} Complete!</p>
@@ -534,7 +547,7 @@ function result(){
   if(S.gain)return`<span class="newstk"><span>🏆</span>${S.gain>=100?'Before & After Class':nm} complete! +${S.gain} P</span>`;
   const b=S.done[key('bonus-'+a.sec)];
   return`<span class="newstk"><span>${STK[S.act]}</span>${b?`${nm} 완료 · 이미 ${b.p} P 받았어요`:`새 스티커! ${nm} ${st.done}/${st.all} · 다 끝내면 50 P`}</span>`})()}</div>
- <button class="main" id="home">우주로 돌아가기</button><button class="ghost" id="again">다시 풀기</button>`;
+ <button class="main" id="home">우주로 돌아가기</button><button class="ghost" id="${S.act==='C'&&ok<n?'wrong">틀린 문제 다시 풀기':'again">다시 풀기'}</button>`;
 }
 const units=it=>it.mode==='letter'?it.ans.split(' ').map(w=>w.split('')):it.ans.split(' ').map(w=>[w]);
 function slots(it){
@@ -544,7 +557,7 @@ function slots(it){
 }
 const readSlots=it=>{const U=units(it),v=S.typed||[];let k=0;return U.map(g=>g.map(()=>(v[k++]||'').trim()).join(it.mode==='letter'?'':' ')).join(' ')};
 const cwN=s=>s.toLowerCase().replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim();
-function cwChecks(it,v){const s=norm(v);return[[it.re?'패턴을 넣었어요':'청크를 넣었어요',it.re?new RegExp(it.re,'i').test(s):(' '+cwN(s)+' ').includes(' '+cwN(it.q)+' ')],['대문자로 시작해요',/^["']?[A-Z]/.test(s)],['. ? ! 로 끝나요',/[.?!]["']?$/.test(s)],['다섯 단어 이상이에요',s.split(' ').filter(w=>/[a-z]/i.test(w)).length>=5]]}
+function cwChecks(it,v){const s=norm(v);return[[it.re?'패턴을 넣었어요':'청크를 넣었어요',it.re?new RegExp(it.re,'i').test(s):(' '+cwN(s)+' ').includes(' '+cwN(it.q)+' ')],capRow(s),['. ? ! 로 끝나요',/[.?!]["']?$/.test(s)],['다섯 단어 이상이에요',s.split(' ').filter(w=>/[a-z]/i.test(w)).length>=5]]}
 const cwList=C=>C.map(([t,ok])=>`<li class="${ok?'y':'n'}">${t}</li>`).join('');
 function qhead(){
  const a=ACTS.find(x=>x.id===S.act),t=S.items.length,d=S.res.filter(x=>x!==undefined).length;
@@ -576,12 +589,12 @@ function secStat(sec){const A=avail().filter(a=>a.sec===sec),D=A.map(a=>S.done[k
 function mergeSubs(){let add=0;for(const s of [...S.mySubs].sort((a,b)=>(tsOf(a.at)||Infinity)-(tsOf(b.at)||Infinity))){const B=s.book||'SD1-2',k=`${B==='SD1-2'?'':B+':'}L${s.lesson}-${s.act}`;if(!/^[A-DF-Z]$/.test(s.act||'')||S.done[k])continue;S.done[k]=s.n?{ok:s.ok||0,n:s.n}:{ok:1,n:1};add++}
  if(!add)return;const keep=S.lesson;LESSONS.forEach((_,i)=>{S.lesson=i;award()});S.lesson=keep;save()}
 function award(){let g=0;for(const sec of['pre','post']){const st=secStat(sec),k=key('bonus-'+sec);if(st.done===st.all&&!S.done[k]){const p=50+(st.rate>=.8?10:0);S.done[k]={p,rate:Math.round(st.rate*100)};S.points+=p;g+=p}}return g}
-function start(a){DSSpace.started(a);S.recing=false;S.tm=null;S.best=0;clearInterval(S.tick);S.rec=null;S.mt=null;S.act=a;S.items=buildItems(a);S.i=0;S.res=[];S.pick=null;S.gain=0;S.used=[];S.typed=null;S.tries=0;S.f1=S.f2='';S.texts=[];S.sendErr='';S.sending=false;S.screen='item';if(['read','rule'].includes(S.items[0].t))S.res=[];render()}
+function start(a){DSSpace.started(a);S.rt=null;S.recing=false;S.tm=null;S.best=0;clearInterval(S.tick);S.rec=null;S.mt=null;S.act=a;S.items=buildItems(a);S.i=0;S.res=[];S.pick=null;S.gain=0;S.used=[];S.typed=null;S.tries=0;S.f1=S.f2='';S.texts=[];S.sendErr='';S.sending=false;S.screen='item';if(['read','rule'].includes(S.items[0].t))S.res=[];render()}
 function answer(ok,pick){S.pick=pick;S.res[S.i]=ok;save();render()}
 function go(){
  S.rec=null;S.mt=null;S.i++;S.pick=null;S.used=[];S.typed=null;S.tries=0;
  if(S.i>=S.items.length){S.first=!S.done[key(S.act)];if(S.first)S.done[key(S.act)]={ok:S.res.filter(Boolean).length,n:S.res.length};
-  if(!['V','R','S','T'].includes(S.act)){const w=(S.texts||[]).length>0;queueSub({lesson:L().n,act:S.act,actName:actName(S.act),kind:w?'writing':'quiz',ok:S.res.filter(Boolean).length,n:S.res.length,...(w?{texts:S.texts.slice(0,12)}:{}),status:w?'new':'auto',first:!!S.first,ai:{status:w&&window.QL_AI?'wait':'off'}})}S.zig=DSSpace.result(S.act,S.res.filter(Boolean).length,S.res.length,S.first);S.gain=award();save();S.screen='result';if(S.gain)setTimeout(()=>pop(S.gain),300)}
+  if(!['V','R','S','T'].includes(S.act)){const w=(S.texts||[]).length>0;queueSub({lesson:L().n,act:S.act,actName:actName(S.act),kind:w?'writing':'quiz',...score(),...(w?{texts:S.texts.slice(0,12)}:{}),status:w?'new':'auto',first:!!S.first,ai:{status:w&&window.QL_AI?'wait':'off'}})}S.zig=DSSpace.result(S.act,score().ok,score().n,S.first);S.gain=award();save();S.screen='result';if(S.gain)setTimeout(()=>pop(S.gain),300)}
  render();
 }
 document.addEventListener('click',e=>{
@@ -591,6 +604,7 @@ document.addEventListener('click',e=>{
  if(b.id==='logout'){S.unFb&&S.unFb();S.unMsg&&S.unMsg();S.mySubs=[];S.msgs=[];S.subsReady=false;QL.auth.signOut();return}
  if(b.id==='back'||b.id==='home'){hush();S.screen='home';render();return}
  if(b.id==='again'){start(S.act);return}
+ if(b.id==='wrong'){retryWrong();return}
  if(b.dataset.l!==undefined){S.lesson=+b.dataset.l;render();return}
  if(b.dataset.book){hush();DSBooks.open(b.dataset.book,{me:QL.on&&S.me&&!S.me.preview?S.me:null,QL,say,hush,queueSub,onClose:render});return}
  if(b.dataset.act){start(b.dataset.act);return}
@@ -603,7 +617,6 @@ document.addEventListener('click',e=>{
  if(b.id==='stback'){draft().step=0;save();render();return}
  if(b.id==='tkhide'){const D=draft();D.hide=!D.hide;render();return}
  if(b.dataset.fr!==undefined){const i=+b.dataset.fr,t=$('#do'+i);if(!t.value.trim()){t.value=L().talk.cards[i][3];t.dispatchEvent(new Event('input',{bubbles:true}));t.focus();const p=t.value.indexOf('____');if(p>=0)t.setSelectionRange(p,p+4)}return}
- if(b.dataset.tw!==undefined){const t=b.dataset.to?$('#'+b.dataset.to):(S.lastTa&&document.contains(S.lastTa)?S.lastTa:$('#do0'));if(!t)return;const p=t.selectionStart??t.value.length,q=t.selectionEnd??p,pre=t.value.slice(0,p),st=!pre.trim()||/[.!?]["')]?\s*$/.test(pre);let w=b.dataset.tw;if(!st)w=w[0].toLowerCase()+w.slice(1);const low=/^(because|if|when|but|so)$/i.test(w),ins=(pre&&!/\s$/.test(pre)?' ':'')+w+(st&&!low?', ':' ');t.value=pre+ins+t.value.slice(q);const c=p+ins.length;t.focus();t.setSelectionRange(c,c);t.dispatchEvent(new Event('input',{bubbles:true}));return}
  if(b.id==='readdone'){hush();S.items.shift();S.i=0;S.res=[];render();return}
  if(b.dataset.o!==undefined&&S.pick===null){const o=b.dataset.o;const ok=o===it.ans;if(it.sayAns||it.sayFull)say(it.sayFull?it.q.replace(/_{2,}/,it.ans):it.ans);answer(ok,o);return}
  if(b.id==='recgo'){
@@ -634,7 +647,6 @@ document.addEventListener('click',e=>{
  }
  if(b.id==='nx'){go();return}
 });
-document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.do!==undefined)S.lastTa=e.target});
 let dsv=0;const saveSoon=()=>{clearTimeout(dsv);dsv=setTimeout(save,500)};
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset&&(t.dataset.dp!==undefined||t.dataset.df!==undefined||t.dataset.do!==undefined||t.id==='stx')){const D=draft();if(t.dataset.dp!==undefined)(D.p=D.p||[])[+t.dataset.dp]=t.value;else if(t.dataset.df!==undefined)(D.f=D.f||[])[+t.dataset.df]=t.value;else if(t.dataset.do!==undefined)(D.o=D.o||[])[+t.dataset.do]=t.value;else D.text=t.value;const sl=$('#stl'),tl=$('#tkl');if(sl)sl.innerHTML=cwList(stChecks(L().studio,D));if(tl)tl.innerHTML=cwList(tkChecks(L().talk,D));saveSoon();return}
@@ -642,7 +654,7 @@ document.addEventListener('input',e=>{const t=e.target;
 document.addEventListener('change',e=>{if(e.target.id!=='rf')return;const f=e.target.files&&e.target.files[0];if(!f)return;if(S.rec)URL.revokeObjectURL(S.rec.url);S.rec={url:URL.createObjectURL(f),sec:0,blob:f};const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>{if(isFinite(a.duration)&&a.duration>0){S.rec.sec=a.duration;render()}};a.src=S.rec.url;render()});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='lf'){const id=$('#lsid').value,pin=$('#lpin').value,b=$('#lgo');b.disabled=true;$('#lerr').textContent='';QL.studentLogin(id,pin).then(m=>{if(!m){$('#lerr').textContent='계정은 맞지만 반 정보가 없어요. 선생님께 알려 주세요.';b.disabled=false;QL.auth.signOut()}},er=>{b.disabled=false;$('#lerr').textContent=/network/i.test(String(er&&er.code))?'인터넷 연결을 확인해 주세요.':'학생 ID나 비밀번호가 맞지 않아요.'});return}if(e.target.id==='nf'){const v=$('#nm').value.trim();if(v){S.name=v.slice(0,12);save();render()}}});
 document.addEventListener('keydown',e=>{const t=e.target;if(!t.classList||!t.classList.contains('sl'))return;const k=+t.dataset.k;if(e.key==='Enter'){e.preventDefault();$('#chk')&&$('#chk').click()}else if(e.key==='Backspace'&&!t.value){const p=document.querySelector(`.sl[data-k="${k-1}"]`);if(p){e.preventDefault();p.focus()}}else if(e.key===' '&&!t.classList.contains('ch')&&t.value){e.preventDefault();const n=document.querySelector(`.sl[data-k="${k+1}"]`);n&&n.focus()}});
-const snap=()=>({name:S.name,lesson:S.lesson,points:S.points,done:S.done,screen:S.screen,act:S.act,i:S.i,res:S.res,pick:S.pick,items:S.items,used:S.used,typed:S.typed,tries:S.tries,f1:S.f1,f2:S.f2,gain:S.gain,sents:S.sents});
+const snap=()=>({name:S.name,lesson:S.lesson,points:S.points,done:S.done,screen:S.screen,act:S.act,i:S.i,res:S.res,pick:S.pick,items:S.items,used:S.used,typed:S.typed,tries:S.tries,f1:S.f1,f2:S.f2,gain:S.gain,sents:S.sents,rt:S.rt});
 paint();
 $('#logo').innerHTML='<span class="ds" aria-label="DS, Daegu Sangin">DS<i></i></span><small>Daegu Sangin · Online</small>';
 const boot=d=>{if(d&&d.screen)Object.assign(S,d);
