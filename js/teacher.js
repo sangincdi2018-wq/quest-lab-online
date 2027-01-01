@@ -168,20 +168,27 @@ $('#gCopy').addEventListener('click', async () => {
 function renderStudents() {
   const el = $('#sBody'); if (el.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON' && document.activeElement.type !== 'checkbox') return;
   const c = $('#sCls').value, q = $('#sQ').value.trim().toLowerCase();
-  const L = S.students.filter(s => (!c || s.cls === c) && (!q || [s.id, s.name, s.eng].join(' ').toLowerCase().includes(q))).sort((a, b) => String(a.cls).localeCompare(String(b.cls)) || String(a.name).localeCompare(String(b.name), 'ko'));
-  el.innerHTML = L.map(s => `<tr><td><input type="checkbox" data-consent="${esc(s.id)}"${s.consent ? ' checked' : ''} aria-label="${esc(s.name)} 보호자 동의"></td><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.eng || '')}</td><td><input data-cls="${esc(s.id)}" value="${esc(s.cls || '')}" style="width:150px" aria-label="${esc(s.name)} 반"></td><td>${s.uid ? `<code>${esc(s.pin || '')}</code>` : ''}</td><td>${s.uid ? '<span class="chip c-ok">있음</span>' : '<span class="chip">없음</span>'}</td><td>${s.uid ? `<button class="sm" data-reset="${esc(s.id)}">비밀번호 새로 만들기</button>` : `<button class="sm" data-del="${esc(s.id)}">명단에서 빼기</button>`}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">학생이 없어요. 아래 \'학생 추가\'로 넣어 주세요.</td></tr>';
+  const L = S.students.filter(s => (!c || s.cls === c) && (!q || [s.id, s.name, s.eng].join(' ').toLowerCase().includes(q))).sort((a, b) => !!a.blocked - !!b.blocked || String(a.cls).localeCompare(String(b.cls)) || String(a.name).localeCompare(String(b.name), 'ko'));
+  el.innerHTML = L.map(s => `<tr><td><input type="checkbox" data-consent="${esc(s.id)}"${s.consent ? ' checked' : ''} aria-label="${esc(s.name)} 보호자 동의"></td><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.eng || '')}</td><td><input data-cls="${esc(s.id)}" value="${esc(s.cls || '')}" style="width:150px" aria-label="${esc(s.name)} 반"></td><td>${s.uid && !s.blocked ? `<code>${esc(s.pin || '')}</code>` : ''}</td><td>${s.blocked ? '<span class="chip">로그인 막음</span>' : s.uid ? '<span class="chip c-ok">있음</span>' : '<span class="chip">없음</span>'}</td><td>${s.blocked ? `<button class="sm" data-unblock="${esc(s.id)}">로그인 다시 열기</button>` : s.uid ? `<button class="sm" data-reset="${esc(s.id)}">비밀번호 새로 만들기</button> <button class="sm" data-block="${esc(s.id)}">로그인 막기</button>` : `<button class="sm" data-del="${esc(s.id)}">명단에서 빼기</button>`}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">학생이 없어요. 아래 \'학생 추가\'로 넣어 주세요.</td></tr>';
 }
 function parseLines(txt) { return txt.split(/\r?\n/).map(l => l.split(/\t|,/).map(x => x.trim())).filter(a => a[0] && a[1]).map(([id, name, eng, cls]) => ({ id: QL.cleanSid(id), name, eng: eng || '', cls: cls || '' })) }
 $('#sAdd').addEventListener('click', async () => {
   const L = parseLines($('#sPaste').value); if (!L.length) { $('#sAddMsg').textContent = '형식을 확인해 주세요: 원생ID, 이름, 영어이름, 반'; return }
-  let n = 0; for (const s of L) { if (/[\/]/.test(s.id)) continue; const old = S.students.find(x => x.id === s.id); try { await QL.fs.doc('students/' + s.id).set({ name: s.name, eng: s.eng, cls: s.cls || old?.cls || '', at: Date.now() }, { merge: true }); if (old?.uid) await QL.fs.doc('members/' + old.uid).set({ sid: s.id, name: s.name, eng: s.eng, cls: s.cls || old.cls || '' }); n++ } catch (e) { console.warn(e) } }
+  let n = 0; for (const s of L) { if (/[\/]/.test(s.id)) continue; const old = S.students.find(x => x.id === s.id); try { await QL.fs.doc('students/' + s.id).set({ name: s.name, eng: s.eng, cls: s.cls || old?.cls || '', at: Date.now() }, { merge: true }); if (old?.uid && !old.blocked) await QL.fs.doc('members/' + old.uid).set({ sid: s.id, name: s.name, eng: s.eng, cls: s.cls || old.cls || '' }); n++ } catch (e) { console.warn(e) } }
   $('#sAddMsg').textContent = `${n}명 넣었어요`; $('#sPaste').value = '';
 });
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.dataset?.consent) { try { await QL.fs.doc('students/' + t.dataset.consent).set({ consent: t.checked, consentAt: t.checked ? Date.now() : null }, { merge: true }) } catch (er) { toast('저장하지 못했어요') } }
-  if (t.dataset?.cls) { const s = S.students.find(x => x.id === t.dataset.cls); const v = t.value.trim(); try { await QL.fs.doc('students/' + s.id).set({ cls: v }, { merge: true }); if (s.uid) await QL.fs.doc('members/' + s.uid).set({ cls: v }, { merge: true }); toast('반을 바꿨어요') } catch (er) { toast('저장하지 못했어요') } }
+  if (t.dataset?.cls) { const s = S.students.find(x => x.id === t.dataset.cls); const v = t.value.trim(); try { await QL.fs.doc('students/' + s.id).set({ cls: v }, { merge: true }); if (s.uid && !s.blocked) await QL.fs.doc('members/' + s.uid).set({ cls: v }, { merge: true }); toast('반을 바꿨어요') } catch (er) { toast('저장하지 못했어요') } }
 });
+/* 퇴원생 로그인 막기: members 문서가 없으면 보안 규칙이 레슨 내용과 제출을 모두 막아요. 제출물·성적은 그대로 남아요 */
+async function setBlocked(s, on) {
+  const b = QL.fs.batch(), m = QL.fs.doc('members/' + s.uid);
+  if (on) b.delete(m); else b.set(m, { sid: s.id, name: s.name, eng: s.eng || '', cls: s.cls || '' });
+  b.set(QL.fs.doc('students/' + s.id), { blocked: on, blockedAt: on ? Date.now() : null }, { merge: true });
+  await b.commit();
+}
 async function makeAccount(s, v) {
   const pin = QL.newPin(); const uid = await QL.createStudentAccount(s.id, pin, v);
   const b = QL.fs.batch();
@@ -201,10 +208,12 @@ $('#sMake').addEventListener('click', async e => {
 document.addEventListener('click', async e => {
   const t = e.target;
   if (t.dataset?.reset) { const s = S.students.find(x => x.id === t.dataset.reset); if (!s) return; if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = '한 번 더 누르면 바꿔요'; return } t.disabled = true; try { await makeAccount(s, (+s.v || 1) + 1); toast(`${s.name} 새 비밀번호를 만들었어요`) } catch (er) { toast('바꾸지 못했어요: ' + er.code) } }
+  const bid = t.dataset?.block || t.dataset?.unblock;
+  if (bid) { const s = S.students.find(x => x.id === bid), on = !!t.dataset.block; if (!s?.uid) return; if (on && t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = '한 번 더 누르면 막아요'; return } t.disabled = true; try { await setBlocked(s, on); toast(on ? `${s.name} 로그인을 막았어요. 제출 기록은 남아 있어요` : `${s.name} 로그인을 다시 열었어요. 쓰던 비밀번호 그대로예요`) } catch (er) { t.disabled = false; toast('바꾸지 못했어요: ' + er.code) } }
   if (t.dataset?.del) { if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = '한 번 더 누르면 빼요'; return } try { await QL.fs.doc('students/' + t.dataset.del).delete() } catch (er) { toast('빼지 못했어요') } }
 });
 $('#sSlip').addEventListener('click', async () => {
-  const c = $('#sCls').value; const L = S.students.filter(s => s.uid && (!c || s.cls === c));
+  const c = $('#sCls').value; const L = S.students.filter(s => s.uid && !s.blocked && (!c || s.cls === c));
   const url = location.href.replace(/teacher\.html.*$/, '');
   const txt = L.map(s => `${s.name} (${s.cls})\n주소: ${url}\n학생 ID: ${s.id}\n비밀번호: ${s.pin}`).join('\n\n');
   try { await navigator.clipboard.writeText(txt); toast(`${L.length}명 로그인 안내를 복사했어요`) } catch (e) { toast('복사하지 못했어요') }
