@@ -22,7 +22,7 @@ window.QL_FIREBASE = {
 
 /* 클로드 쓰기 채점. null 이면 선생님이 직접 채점해요.
    채점 계정과 예약 작업을 연결한 뒤 { when: '매주 일요일 밤' } 처럼 채점하는 때를 적으면 켜져요. */
-window.QL_AI = null;
+window.QL_AI = { when: '매일 밤' };
 
 /* 교재 정보: 제출물에 함께 저장돼요 */
 window.QL_BOOK = 'SD1-2';
