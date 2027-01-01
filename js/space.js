@@ -272,5 +272,5 @@ function show(app){A=app;if(!dlg)build();user();
 /* 활동을 시작하고 끝낼 때 index.html이 알려 줘요 */
 function started(a){const x=A&&A.ACTS.find(y=>y.id===a);if(x){retSec=x.sec;touched=true}}
 function result(a,ok,n,first){if(!A||!A.S.me)return false;const f=findFoe();if(first||!f||f.t!=='zig'||f.n!==L().n||f.act!==a||!n||ok/n<=f.now+1e-9)return false;P.won.push(f.id);keep();return true}
-window.DSSpace={show,hide,started,result};
+window.DSSpace={show,hide,started,result,act:()=>({stars:bank(),ship:w=>ship(w,foe==='zig')})};
 })();

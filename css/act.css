@@ -1,0 +1,55 @@
+/* 활동 화면 우주 디자인. body.sp일 때만 켜져요: js/act.js */
+body.sp{color-scheme:light;--brand:#1d2f4f;--brand-d:#111d33;--brand-l:#e9e6fb;--card:#fffdf8;--ink:#22304a;--sub:#5b6577;--line:#e2dccd;--sun:#f3c566;--ok:#2f6b45;--okbg:#e4f2e6;--no:#a83a28;--nobg:#fdebe5;--shadow:none;--r:20px;--serif:Newsreader,Georgia,"Noto Sans KR",serif;
+background:#16123a;font-family:Figtree,"Noto Sans KR",system-ui,sans-serif}
+body.sp::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#120e33b3,#120e3380),url(../img/space/space.jpg) 60% 30%/cover}
+.sp aside,.sp .helper,.sp .logo small{display:none}
+.sp .jua,.sp h2,.sp .q,.sp .big,.sp .en{font-family:var(--serif);font-weight:600}
+.sp button:focus-visible,.sp input:focus-visible,.sp textarea:focus-visible{outline:3px solid #8fb8ff;outline-offset:2px}
+.sp .topbar{position:relative;background:none;box-shadow:none;padding:14px 16px 0}
+.sp .topbar .in{max-width:1080px;gap:10px;min-height:0}
+.sp .back{width:auto;height:48px;padding:0 20px 0 14px;border-radius:99px;background:#fffdf8f0;color:#1d2f4f;font:600 17px/48px Figtree,sans-serif;display:block}
+.sp .back[hidden]{display:none}
+.sp .logo{display:none}
+.sp .lv{margin-right:auto;min-width:0;background:#fffdf8f0;color:#22304a;height:48px;padding:0 20px 0 6px;display:flex;align-items:center;gap:10px;font:600 18px var(--serif);overflow:hidden}
+.sp .lv i{flex:none;font:600 14px Figtree,sans-serif;background:#1d2f4f;color:#fff;border-radius:99px;padding:8px 13px;line-height:20px}.sp .lv span{overflow:hidden;text-overflow:ellipsis}
+.sp .pts{background:#fffdf8f0;color:#22304a;box-shadow:none;height:48px;font-size:19px}.sp .pts svg{width:24px;height:24px}
+.sp .shell{display:block;max-width:1112px;padding-top:14px}
+.ahead{display:flex;align-items:flex-end;gap:18px;color:#fff;margin:0 4px 14px}
+.ahead .tx{flex:1;padding-bottom:6px}
+.sp .atitle{font:600 34px/1.1 var(--serif);margin:0;color:#fff}
+.sp .asub{color:#d9d5f2;margin:3px 0 0;font-size:15.5px}
+.segs{display:flex;gap:6px;align-items:center;margin-top:12px}.segs i{flex:1;height:9px;border-radius:9px;background:#ffffff3d}.segs .ok{background:#8fe0a8}.segs .no{background:#ffab94}.segs .on{background:#f3c566}.segs b{font-weight:600;font-size:16px;margin-left:8px;white-space:nowrap}
+.sp .ship{position:relative;flex:none}.sp .ship>img{position:absolute;left:0;bottom:0;width:100%}.sp .ship .rider{position:absolute;left:50%}.sp .hat{position:absolute;overflow:visible}.sp .zs{position:absolute;max-width:none}
+.sp .ship{animation:afl 2.4s ease-in-out infinite alternate}@keyframes afl{to{transform:translateY(-6px)}}
+.sp .qcard,.sp .cele{border:0;border-radius:24px;box-shadow:0 24px 60px #0a07268c}.sp .cele{box-shadow:none}.sp .tw small{font:400 13px "Noto Sans KR",sans-serif;margin-left:3px}.sp .lv i{font-style:normal}
+.sp .card{border-width:1px}
+.sp .kind{color:var(--ink);font-size:19px;font-weight:600;line-height:1.3}.sp .kind small,.sp .main small,.sp .ghost small,.sp .speak small{font-family:"Noto Sans KR",sans-serif;font-weight:400}
+.sp .kind small{display:block;font-size:14.5px;color:var(--sub);margin-top:1px}
+.sp .q{line-height:1.25}.sp .q.small{font:600 clamp(20px,2.4vw,25px)/1.45 Figtree,"Noto Sans KR",sans-serif}
+.sp .patt{background:var(--brand-l);padding:18px 20px}.sp .patt b{color:#4b3f9e}.sp .patt .pp{font:600 27px/1.25 var(--serif);margin:4px 0 8px}
+.sp .speak{background:#fff;color:#1d2f4f;border:1.5px solid #1d2f4f;box-shadow:none;min-height:48px;padding:0 18px}
+.sp .main{background:#1d2f4f;box-shadow:none;border-radius:99px;font:600 20px Figtree,"Noto Sans KR",sans-serif}.sp .main:hover:not(:disabled){background:#2a4470}.sp .main:disabled{opacity:1;background:#e6e1d5;color:#6a6f7c}
+.sp .main small,.sp .ghost small{font-size:14.5px;margin-left:7px;opacity:.85}
+.sp .speak small{font-size:13.5px;opacity:.8}
+.sp .tbtn.stop{background:#b3402c}
+.sp .ghost{border:1.5px solid #cfc8b6;border-radius:30px;padding:8px 18px;word-break:keep-all;font-weight:600}
+.sp .opt{border:1.5px solid #cfc8b6;font-weight:500}.sp .opt:hover:not(:disabled){border-color:#1d2f4f;background:#f6f3ff}
+.sp .opt.ok{border-color:var(--ok);background:var(--okbg)}.sp .opt.no{border-color:var(--no);background:var(--nobg)}.sp .opt.on{border-color:#4b3f9e;background:var(--brand-l)}
+.sp .tile{background:#fdf0cd;border:1.5px solid #dfb75a;box-shadow:none;font-weight:600}.sp .tile:hover:not(:disabled){background:#fae3a8}
+.sp .slot{border:2px dashed #b9b2d9;background:#f8f6ff}.sp .slot .tile{background:#1d2f4f;border-color:#1d2f4f;color:#fff;box-shadow:none}
+.sp .slot.ok{border:2px solid var(--ok);background:var(--okbg)}.sp .slot.no{border:2px solid var(--no);background:var(--nobg)}
+.sp input.ans,.sp textarea{border:1.5px solid #bfb8a5;background:#fff}.sp textarea::placeholder,.sp input::placeholder{color:#6f7686}
+.sp .sl.ch{background:#fff;border:1.5px solid #bfb8a5;border-bottom-width:4px}
+.sp .passage p.hl{background:#f3c56680}
+.sp .tw{border:1.5px solid #8f86cf;color:#332a78;font-weight:600}
+.sp .steps .on{background:#1d2f4f;border-color:#1d2f4f}.sp .plan i{color:#4b3f9e}
+.sp .fmt b{font-family:var(--serif);font-weight:600}.sp .tclock{font:600 44px Figtree,sans-serif}.sp .wcpm b{font-family:Figtree,sans-serif;font-weight:700}
+.sp .stars{color:#f0b429}.sp .newstk{background:#fdf0cd;max-width:100%;text-align:left}.sp .newstk svg{width:30px;height:30px;flex:none}.sp .newstk small{display:block;font-weight:400;font-size:14px}
+.sp .cele .ship{margin:6px auto 12px}.sp .cele .big{font-size:60px;color:var(--ink)}
+.sp .cele .kind{font-size:21px}
+.sp #home{background:#f3c566;color:#2c2206}.sp #home:hover{background:#f7d285}
+.sp #again{color:#22304a}
+@media(min-width:900px){.sp .qcard:has(>.patt){display:grid;grid-template-columns:330px minmax(0,1fr);column-gap:34px;align-content:start;grid-auto-rows:min-content}
+.sp .qcard:has(>.patt)>*{grid-column:2}.sp .qcard:has(>.patt)>.speak{justify-self:start}.sp .qcard>.patt{grid-column:1;grid-row:1/span 30;margin:0;align-self:start}
+.sp .main{max-width:420px;margin-inline:auto}.sp .ghost{max-width:420px;margin-inline:auto}}
+@media(max-width:600px){.sp .topbar{padding:10px 10px 0}.sp .topbar .in{gap:7px}.sp .back{width:48px;padding:0;text-align:center;font-size:24px}.sp .back span{display:none}.sp .lv{font-size:16px;padding-right:14px}.sp .pts{padding:0 12px}.sp .shell{padding:12px 10px 32px}.ahead{gap:10px}.sp .atitle{font-size:27px}.sp .asub{font-size:14px}.sp .qcard{padding:18px 16px}.segs{gap:4px}.sp .patt{padding:14px 16px}.sp .patt .pp{font-size:23px}}

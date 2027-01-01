@@ -193,7 +193,7 @@ textarea.long{min-height:260px;line-height:1.7}
 <script src="js/schedule.js"></script>
 <script src="js/cloud.js"></script>
 <script src="js/books.js"></script>
-<script src="js/space.js"></script></head><body>
+<link rel="stylesheet" href="css/act.css"><script src="js/space.js"></script><script src="js/act.js"></script></head><body>
 <div id="space" hidden></div>
 <div class="app" id="app">
 <header class="topbar"><div class="in"><button class="back" id="back" aria-label="첫 화면으로" hidden>‹</button><span class="logo" id="logo"></span><span class="lv" id="lv">Seed 1</span><span class="pts" id="pts">0 P</span></div></header>
@@ -557,7 +557,8 @@ function loginView(){
  <p class="err" id="lerr"></p><button class="main" id="lgo">들어가기</button></form><p class="hint" style="text-align:center"><a href="?demo=1">로그인 없이 둘러보기 (결과는 이 기기에만 남아요)</a></p></div>`;
 }
 const noCourse=()=>`<div class="card login">${crew('ollie')}<h2 class="jua" style="margin:6px 0 0">Sprout 1 학습을 준비하고 있어요</h2><p class="hint">선생님이 레슨 내용을 올리면 바로 열려요. 조금 뒤에 다시 들어와 주세요.</p>${S.me?`<div class="who"><span>${esc(S.me.name||'')} · ${esc(S.me.cls||'')}</span><button id="logout">로그아웃</button></div>`:''}</div>`;
-function render(){
+function render(){draw();try{DSAct.paint(APP)}catch(e){console.warn('act',e)}}
+function draw(){
  if(QL.on&&!S.me){DSSpace.hide(true);$('#side').innerHTML='';$('#main').innerHTML=S.booting?'<p class="hint" style="text-align:center;margin-top:40px">불러오는 중…</p>':loginView();$('#back').hidden=true;$('#pts').textContent='';document.body.dataset.s='login';return}
  if(S.noCourse){DSSpace.hide();$('#side').innerHTML='';$('#main').innerHTML=noCourse();$('#back').hidden=true;$('#pts').textContent='';$('#lv').textContent='Sprout 1';document.body.dataset.s='login';return}
  if(S.screen==='home'){document.body.dataset.s='home';DSSpace.show(APP);return}
@@ -567,8 +568,8 @@ function render(){
  window.scrollTo(0,0);
 }
 /* 첫 화면에 넘겨 주는 것 */
-const APP={S,QL,L,LEVELS,ACTS_SD,ACTS_SP,get LESSONS(){return LESSONS},get ACTS(){return ACTS},get BOOK(){return BOOK},get LV(){return LV},get LVN(){return LVN},live,tsOf,msgList,fbList,msgNew,fbNew,start};
-function pop(n){const p=$('#pts');p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump');const r=p.getBoundingClientRect(),f=document.createElement('div');f.className='float';f.textContent='+'+n;f.style.left=r.left+'px';f.style.top=(r.bottom+4)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1100)}
+const APP={S,QL,L,LEVELS,ACTS_SD,ACTS_SP,get LESSONS(){return LESSONS},get ACTS(){return ACTS},get BOOK(){return BOOK},get LV(){return LV},get LVN(){return LVN},live,tsOf,msgList,fbList,msgNew,fbNew,start,secStat};
+function pop(n){if(DSAct.on)return;const p=$('#pts');p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump');const r=p.getBoundingClientRect(),f=document.createElement('div');f.className='float';f.textContent='+'+n;f.style.left=r.left+'px';f.style.top=(r.bottom+4)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1100)}
 /* 포인트: 예습·복습을 다 끝내면 각 50, 그 구역 정답률 80% 이상이면 +10. 처음 푼 결과만 인정 */
 function secStat(sec){const A=avail().filter(a=>a.sec===sec),D=A.map(a=>S.done[key(a.id)]).filter(Boolean);const ok=D.reduce((s,r)=>s+r.ok,0),n=D.reduce((s,r)=>s+r.n,0);return{all:A.length,done:D.length,rate:n?ok/n:0}}
 /* 다른 기기에서 한 것도 이어지게: 보낸 기록을 이 기기의 진도에 채워 넣고, 그만큼 빠진 포인트도 더해요 */
