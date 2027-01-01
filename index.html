@@ -273,10 +273,19 @@ try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 const bsay=(t,rate=.9,onend)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate;if(voice)u.voice=voice;if(onend)u.onend=onend;speechSynthesis.speak(u)}catch(e){}};
 let TT=null;try{window.claude?.use?.('tts')?.then(t=>{TT=t},()=>{})}catch(e){}
 let sayId=0;
-const say=(t,rate=.9,onend)=>{const id=++sayId;
- if(TT&&!voice){TT.speak(t,{rate:Math.max(.7,Math.min(1.5,rate)),language:'en',voice:'airy'}).then(()=>{if(id===sayId&&onend)onend()}).catch(e=>{const c=e&&e.code;if(id===sayId&&c!=='viewer_stopped'&&c!=='busy'&&c!=='rate_limited'&&!/replac|interrupt|cancel/i.test(String(c||'')))bsay(t,rate,onend)});return}
- bsay(t,rate,onend)};
-const hush=()=>{sayId++;try{TT&&TT.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
+/* 미리 만들어 둔 음성: window.QL_CLIPS = {문장: 파일 주소}. 파일이 없거나 재생이 안 되면 기기 음성으로 읽어요 */
+const clipKey=t=>norm(t.replace(/\s*\[.*?\]/g,'')).replace(/^["'(\s]+|["')\s]+$/g,'').toLowerCase();
+const clipOf=t=>{const C=window.QL_CLIPS,k=clipKey(t);return C&&Object.hasOwn(C,k)?C[k]:''};
+const CA=new Audio();
+const csay=(src,rate,onend,fail)=>{let dead=false;const no=()=>{if(!dead){dead=true;fail()}};
+ CA.onended=()=>{if(!dead&&onend)onend()};CA.onerror=no;CA.src=src;CA.defaultPlaybackRate=CA.playbackRate=rate/.9;
+ const p=CA.play();p&&p.catch(e=>{if(e&&e.name==='AbortError')dead=true;else no()})};
+const dsay=(t,rate,onend,id)=>{const end=()=>{if(id===sayId&&onend)onend()};
+ if(TT&&!voice){TT.speak(t,{rate:Math.max(.7,Math.min(1.5,rate)),language:'en',voice:'airy'}).then(end).catch(e=>{const c=e&&e.code;if(id===sayId&&c!=='viewer_stopped'&&c!=='busy'&&c!=='rate_limited'&&!/replac|interrupt|cancel/i.test(String(c||'')))bsay(t,rate,end)});return}
+ bsay(t,rate,end)};
+const say=(t,rate=.9,onend)=>{hush();const id=sayId,src=clipOf(t);
+ if(src)csay(src,rate,()=>{if(id===sayId&&onend)onend()},()=>{if(id===sayId)dsay(t,rate,onend,id)});else dsay(t,rate,onend,id)};
+const hush=()=>{sayId++;try{CA.pause()}catch(e){}try{TT&&TT.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
 const L=()=>LESSONS[S.lesson];
 const key=a=>`${BOOK==='SD1-2'?'':BOOK+':'}L${L().n}-${a}`;
 const paint=()=>{document.documentElement.style.setProperty('--brand',LEVELS[LV].c);document.documentElement.style.setProperty('--brand-d',LEVELS[LV].d);document.documentElement.style.setProperty('--brand-l',LV==='SP'?'light-dark(#e1f1fc,#1d3142)':'')};
