@@ -100,6 +100,7 @@ function card(s) {
     if (s.act === 'M' && bookOf(s.cls) !== 'SD1-2') h += `<p class="muted small" style="margin:6px 0">볼 점: 형식에 맞는지 · 연결어로 문장이 이어지는지 · 이유나 예가 있는지 · 문법</p>`;
     h += `<p class="muted small" style="margin:6px 0">클로드 채점: ${s.ai?.status === 'done' ? `<b>${esc(s.ai.score)}점</b> ${esc(s.ai.note || '')}` : s.ai?.status === 'wait' ? `기다리는 중${window.QL_AI?.when ? ` (${esc(window.QL_AI.when)})` : ''}. 먼저 채점하셔도 돼요` : window.QL_AI ? 'AI 채점 동의가 없어서 선생님이 채점해요' : '연결 전 (선생님이 직접 채점)'}</p>`;
   }
+  if (s.kind === 'writing') h += `<label class="small">점수 (100점 만점, 비우면 승인할 때 만점)<input type="number" min="0" max="100" step="1" data-f="score" value="${esc(d.score ?? r.score ?? '')}"></label>`;
   h += `<textarea data-f="fb" placeholder="학생에게 보이는 한마디 (선택)">${esc(d.fb ?? r.fb ?? '')}</textarea>
   <div class="row" style="margin:8px 0 0"><button class="sm${ok === true ? ' pri' : ''}" data-ok="1">승인</button><button class="sm${ok === false ? ' pri' : ''}" data-ok="0">다시 해 오기</button><button class="pri" data-save>저장</button>${r.by ? `<span class="muted small">${esc(r.by)} · ${esc(when(r.at))}</span>` : ''}</div></div>`;
   return h;
@@ -114,6 +115,7 @@ document.addEventListener('click', async e => {
   if (ok == null) { toast('승인 또는 다시 해 오기를 먼저 골라 주세요'); return }
   const review = { ok, fb: String(d.fb ?? r.fb ?? '').trim().slice(0, 500), by: S.staff.name || S.staff.email, at: Date.now() };
   if (s.act === 'R') { const w = d.wcpm ?? r.wcpm ?? s.wcpm; if (w !== '' && w != null) review.wcpm = +w; const er = d.err ?? r.err; if (er !== '' && er != null) review.err = +er }
+  if (s.kind === 'writing') { const v = String(d.score ?? r.score ?? '').trim(); if (v !== '') { if (!/^\d+$/.test(v) || +v > 100) { toast('점수는 0부터 100까지 숫자로 넣어 주세요'); return } review.score = +v } }
   e.target.disabled = true; document.activeElement?.blur?.();
   try { await QL.fs.doc('subs/' + id).update({ review, status: 'done' }); delete drafts[id]; toast('저장했어요') } catch (er) { toast('저장하지 못했어요: ' + er.code); e.target.disabled = false }
 });
@@ -137,7 +139,7 @@ function autoGrade(sid, les, acts, book) {
   return [done * 2 >= A.length ? 'B' : 'C', `${done}/${A.length} 완료${wait ? ` · 검토 대기 ${wait}` : ''}`];
 }
 /* 봄학기(2027-03-01)부터: 등급 대신 받은 점수를 그대로 보내요. 한 줄 50점 만점 = 그 줄 활동 점수의 평균.
-   퀴즈는 처음 푼 정답률, 녹음·쓰기는 승인하면 만점. 한 번도 안 낸 줄은 -50, 내고 승인받지 못하면 0 */
+   퀴즈는 처음 푼 정답률, 녹음은 승인하면 만점, 쓰기는 채점 점수만큼(QL.part). 한 번도 안 낸 줄은 -50, 내고 승인받지 못하면 0 */
 const SCORE_FROM = new Date('2027-03-01T00:00:00+09:00').getTime();
 const scoreMode = () => $('#gMode').value === 'score';
 function autoScore(sid, les, acts, book) {
@@ -146,7 +148,7 @@ function autoScore(sid, les, acts, book) {
   let sent = 0, done = 0, wait = 0, sum = 0;
   for (const a of A) {
     const s = latest(sid, les, a, book); if (!s) continue; sent++;
-    if (NEEDS_REVIEW.has(a) && s.status !== 'auto') { if (s.status !== 'done') { wait++; continue } if (!s.review?.ok) continue; done++; sum++; continue }
+    if (NEEDS_REVIEW.has(a) && s.status !== 'auto') { if (s.status !== 'done') { wait++; continue } if (!s.review?.ok) continue; done++; sum += QL.part(s); continue }
     done++; sum += s.n ? Math.min(1, (s.ok || 0) / s.n) : 1;
   }
   if (wait) return ['', `검토 대기 ${wait}`];
@@ -160,7 +162,7 @@ function gradeRows() {
 }
 const HOW = {
   grade: $('#gHow').textContent,
-  score: '자동 기준: 그 줄 활동들의 평균을 50점 만점으로 계산해요. 퀴즈는 처음 푼 정답률, 녹음·쓰기는 승인하면 만점 · 일부만 하면 안 한 활동은 0점으로 평균에 들어가요 · 한 번도 안 낸 줄은 -50 · 검토가 남아 있으면 보내지 않아요',
+  score: '자동 기준: 그 줄 활동들의 평균을 50점 만점으로 계산해요. 퀴즈는 처음 푼 정답률, 녹음은 승인하면 만점, 쓰기는 승인한 글의 점수만큼(점수 없이 승인하면 만점, 다시 해 오기는 0점) · 일부만 하면 안 한 활동은 0점으로 평균에 들어가요 · 한 번도 안 낸 줄은 -50 · 검토가 남아 있으면 보내지 않아요',
 };
 $('#gMode').value = Date.now() >= SCORE_FROM ? 'score' : 'grade';
 $('#gMode').addEventListener('change', renderGrades);

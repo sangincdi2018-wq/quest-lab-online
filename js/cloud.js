@@ -6,6 +6,8 @@
   const QL = window.QL = { on: false, emu: EMU };
   /* 반 이름 → 과정. 새 과정을 열 때 여기에 한 줄 더해요 */
   QL.bookOf = cls => /(^|[^a-z])(SP|Sprout)\s*-?\s*1(?!\d)/i.test(String(cls || '')) ? 'SP1-2' : 'SD1-2';
+  /* 검토한 제출물이 받는 몫(0~1): 승인하지 않으면 0, 쓰기는 채점 점수만큼, 점수 없이 승인하면(녹음 포함) 1. 학생 화면과 선생님 화면이 함께 써요 */
+  QL.part = s => { const r = (s && s.review) || {}; return !r.ok ? 0 : s.kind === 'writing' && typeof r.score === 'number' ? Math.max(0, Math.min(1, r.score / 100)) : 1 };
   /* ?demo=1 이면 Firebase 없이 시험 모드 (이 기기에만 저장) */
   if (Q.get('demo') === '1' || !window.firebase || (!CFG && !EMU)) return;
 
