@@ -189,12 +189,12 @@ textarea.long{min-height:260px;line-height:1.7}
 <!-- 첫 화면(우주) 모양: 다 내려받은 뒤 꺼 두고, 첫 화면이 열릴 때만 켜요 -->
 <link id="css-sp" rel="stylesheet" href="css/space.css?v=a19c5b32"><script>document.getElementById("css-sp").media="not all"</script>
 <script src="js/inapp.js?v=e7e09de0"></script>
-<script src="js/firebase-config.js?v=d845d394"></script>
+<script src="js/firebase-config.js?v=a391a6aa"></script>
 <script>if(window.QL_FIREBASE||/[?&]emu=1/.test(location.search))['app','auth','firestore','storage'].forEach(n=>document.write('<script src="'+(window.QL_SDK||'https://cdn.jsdelivr.net/npm/firebase@13.4.0/')+'firebase-'+n+'-compat.js"><\/script>'))</script>
 <script src="js/schedule.js?v=fe2f5afe"></script>
 <script src="js/cloud.js?v=65579b5a"></script>
 <script src="js/books.js?v=aa8b8db6"></script>
-<link rel="stylesheet" href="css/act.css?v=de2564ef"><script src="js/space.js?v=0cee2bf9"></script><script src="js/act.js?v=8bd528dc"></script></head><body>
+<link rel="stylesheet" href="css/act.css?v=de2564ef"><script src="js/space.js?v=363cdd6a"></script><script src="js/act.js?v=8bd528dc"></script></head><body>
 <div id="space" hidden></div>
 <div class="app" id="app">
 <header class="topbar"><div class="in"><button class="back" id="back" aria-label="첫 화면으로" hidden>‹</button><span class="logo" id="logo"></span><span class="lv" id="lv">Seed 1</span><span class="pts" id="pts">0 P</span></div></header>
@@ -254,6 +254,9 @@ const live=()=>QL.on&&S.me&&!S.me.preview;
 let flushing=false;
 async function flush(){if(!live()||flushing||!S.outbox.length)return;flushing=true;try{while(S.outbox.length){await QL.submit(S.me,S.outbox[0]);S.outbox.shift();S.subErr='';save()}}catch(e){console.warn('submit',e);S.subErr=String(e&&(e.code||e.message)||e)}flushing=false;if(S.screen==='home')render()}
 setInterval(flush,30000);addEventListener('online',flush);
+/* 클로드 채점: 연결돼 있고 보호자가 AI 채점에 동의한 학생만 */
+const aiOn=()=>!!(window.QL_AI&&live()&&S.me&&S.me.ai===true);
+const aiSay=()=>`클로드가 채점해요${QL_AI.when?` (${esc(QL_AI.when)})`:''}. 점수와 한마디는 Teacher's Notes에 나와요.`;
 function queueSub(d){if(!live())return;S.outbox.push({book:BOOK,...d});save();flush()}
 const actName=a=>(ACTS.find(x=>x.id===a)||{}).name||a;
 /* 선생님 한마디: 지금 레슨 것 + 다른 레슨이라도 아직 안 읽은 것 · 다시 해 와야 하는 것 */
@@ -401,7 +404,7 @@ function studioView(it){const d=L().studio,D=draft(),dis=S.pick!==null?' disable
  ${S.pick===null?chips(d.links):''}<textarea id="stx" class="long" placeholder="연결어로 문장을 이어서 써 봐요"${dis}>${esc(D.text||'')}</textarea>
  <div class="card" style="margin-top:12px"><b style="font-size:14px">스스로 점검</b><ul class="chk" id="stl">${cwList(stChecks(d,D))}</ul></div>`;
  if(S.pick===null)h+=`<p class="hint" id="stmsg"></p><button class="main" id="chk">선생님께 보내기</button>`;
- else h+=`<div class="fb ok"><div>${live()?'선생님께 보냈어요!':'다 썼어요!'}<span>선생님이 읽고 확인해요.</span></div></div><div class="card model"><b>Model Answer · 예시 글</b><p>${esc(d.model)}</p><button class="speak" data-say="${esc(d.model)}">▶ 듣기</button><p class="hint">내 글과 비교하면서 더 좋은 표현을 찾아봐요.</p></div>`;
+ else h+=`<div class="fb ok"><div>${aiOn()?'잘 보냈어요!':live()?'선생님께 보냈어요!':'다 썼어요!'}<span>${aiOn()?aiSay():'선생님이 읽고 확인해요.'}</span></div></div><div class="card model"><b>Model Answer · 예시 글</b><p>${esc(d.model)}</p><button class="speak" data-say="${esc(d.model)}">▶ 듣기</button><p class="hint">내 글과 비교하면서 더 좋은 표현을 찾아봐요.</p></div>`;
  return h}
 function tkChecks(d,D){const t=(D.o||[]).filter(Boolean).join('. '),tw=twUsed(t,d.links),n=(D.o||[]).filter(x=>x&&x.trim()).length;return[[`다섯 장면을 모두 정리했어요 (${n}/${d.cards.length})`,n>=d.cards.length],[`연결어를 3개 이상 썼어요 (${tw.length}개)`,tw.length>=3],['빈칸(____)이 남아 있지 않아요',n>0&&!/_{2,}/.test(t)]]}
 function talkView(it){const d=L().talk,D=draft(),pres=d.kind==='pres';D.o=D.o||[];
@@ -444,7 +447,7 @@ function dots(){return`<div class="dots">${S.items.map((_,k)=>`<i class="${k<S.r
 function fb(){
  const it=S.items[S.i];if(S.pick===null)return'';
  const ok=S.res[S.i];
- if(it.t==='free')return`<div class="fb ok">${QL.on?'선생님께 보냈어요!':'선생님께 보낼 준비 완료!'}<span>예시: ${esc(it.ex)}</span></div>`;
+ if(it.t==='free')return`<div class="fb ok">${aiOn()?'잘 보냈어요!':QL.on?'선생님께 보냈어요!':'선생님께 보낼 준비 완료!'}<span>${aiOn()?aiSay()+'<br>':''}예시: ${esc(it.ex)}</span></div>`;
  return`<div class="fb ${ok?'ok':'no'}">${mascot(ok?'yay':'oops')}<div>${ok?'Great job!':"Nice try! Let's check."}${ok?'':`<span>정답: ${esc(it.ans)}</span>`}${it.note&&/[①②+~]/.test(it.note)?`<span>${esc(it.note)}</span>`:''}${it.why?`<span>${esc(it.why)}</span>`:''}</div></div>`;
 }
 function next(){return S.pick===null?'':`<button class="main" id="nx">${S.i+1<S.items.length?'다음':'결과 보기'}</button>`}
@@ -501,7 +504,7 @@ function item(){
   <textarea id="cw" placeholder="${esc(it.re?'내 문장을 써요':'... '+it.q+' ...')}"${S.pick!==null?' disabled':''}>${esc(v)}</textarea>
   <div class="card" style="margin-top:12px"><b style="font-size:14px">형식 자동 채점</b><ul class="chk" id="cwl">${cwList(C)}</ul></div>`;
   if(S.pick===null)h+=`<button class="main" id="chk">제출하기</button>`;
-  else h+=`${it.re?`<div class="card model"><b>예시 문장</b><p>${esc(it.ex)}</p></div>`:''}<div class="card"${it.re?' hidden':''}><b style="font-size:14px">AI 1차 채점</b><ul class="chk"><li class="wait">문법 · 채점 중</li><li class="wait">자연스러움 · 채점 중</li><li class="wait">청크를 알맞게 썼는지 · 채점 중</li></ul><p class="hint">AI가 먼저 채점하고 선생님이 확인하면 점수가 확정돼요. (시안이라 AI 연결 전이에요)</p></div><div class="fb ${S.res[S.i]?'ok':'no'}">${S.res[S.i]?'형식 통과!':'형식을 다시 확인해 봐요'}<span>선생님 확인 대기 중</span></div>`;
+  else h+=`${it.re?`<div class="card model"><b>예시 문장</b><p>${esc(it.ex)}</p></div>`:''}<div class="fb ${S.res[S.i]?'ok':'no'}">${S.res[S.i]?'형식 통과!':'형식을 다시 확인해 봐요'}<span>${aiOn()?aiSay():'선생님 확인 대기 중'}</span></div>`;
   return h+next();
  }
  if(it.t==='rec'||it.t==='talk'){
@@ -594,7 +597,7 @@ function answer(ok,pick){S.pick=pick;S.res[S.i]=ok;save();render()}
 function go(){
  S.rec=null;S.mt=null;S.i++;S.pick=null;S.used=[];S.typed=null;S.tries=0;
  if(S.i>=S.items.length){S.first=!S.done[key(S.act)];if(S.first)S.done[key(S.act)]={ok:S.res.filter(Boolean).length,n:S.res.length};
-  if(!['V','R','S','T'].includes(S.act)){const w=(S.texts||[]).length>0;queueSub({lesson:L().n,act:S.act,actName:actName(S.act),kind:w?'writing':'quiz',...score(),...(w?{texts:S.texts.slice(0,12)}:{}),status:w?'new':'auto',first:!!S.first,ai:{status:w&&window.QL_AI?'wait':'off'}})}S.zig=DSSpace.result(S.act,score().ok,score().n,S.first);S.gain=award();save();S.screen='result';if(S.gain)setTimeout(()=>pop(S.gain),300)}
+  if(!['V','R','S','T'].includes(S.act)){const w=(S.texts||[]).length>0;queueSub({lesson:L().n,act:S.act,actName:actName(S.act),kind:w?'writing':'quiz',...score(),...(w?{texts:S.texts.slice(0,12)}:{}),status:w?'new':'auto',first:!!S.first,ai:{status:w&&aiOn()?'wait':'off'}})}S.zig=DSSpace.result(S.act,score().ok,score().n,S.first);S.gain=award();save();S.screen='result';if(S.gain)setTimeout(()=>pop(S.gain),300)}
  render();
 }
 document.addEventListener('click',e=>{

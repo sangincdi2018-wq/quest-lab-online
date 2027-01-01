@@ -47,7 +47,7 @@ else {
     if (!S.staff) { gate(`<h2>등록되지 않은 계정이에요</h2><p class="muted">${esc(u.email)} 은 선생님 목록에 없어요. 관리자에게 이 주소를 추가해 달라고 해 주세요.</p>`); return }
     $('#navStaff').hidden = !S.staff.admin;
     gate('');
-    start(); renderContent();
+    start(); renderContent(); renderGrader();
   });
 }
 document.addEventListener('click', e => { if (e.target.id === 'in') QL.staffLogin().catch(er => toast('로그인하지 못했어요: ' + (er.code || er.message))); if (e.target.id === 'out') QL.auth.signOut() });
@@ -77,7 +77,7 @@ let drafts = {};
 function renderReview() {
   const el = $('#rList'); if (el.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON') return;
   const c = $('#rCls').value, l = +$('#rLes').value || 0, st = $('#rSt').value, k = $('#rKind').value;
-  const L = S.subs.filter(s => (k === 'quiz' ? s.kind === 'quiz' : (s.kind === 'audio' || s.kind === 'writing')) && (!c || s.cls === c) && (!l || s.lesson === l) && (k === 'quiz' || !st || (st === 'new' ? s.status !== 'done' : s.status === 'done')) && (!k || s.kind === k)).sort((a, b) => tsMs(a.at) - tsMs(b.at));
+  const L = S.subs.filter(s => (k === 'quiz' ? s.kind === 'quiz' : (s.kind === 'audio' || s.kind === 'writing')) && (!c || s.cls === c) && (!l || s.lesson === l) && (k === 'quiz' || !st || (st === 'new' ? s.status !== 'done' : st === 'ai' ? s.ai?.status === 'done' : s.status === 'done')) && (!k || s.kind === k)).sort((a, b) => tsMs(a.at) - tsMs(b.at));
   $('#rCount').textContent = `${L.length}건`;
   el.innerHTML = L.length ? L.map(card).join('') : '<p class="muted">조건에 맞는 제출물이 없어요.</p>';
   for (const a of el.querySelectorAll('audio[data-p]')) audioUrl(a.dataset.p).then(u => { a.src = u }, () => { a.replaceWith(Object.assign(document.createElement('p'), { className: 'no small', textContent: '녹음을 불러오지 못했어요' })) });
@@ -98,7 +98,7 @@ function card(s) {
   } else {
     h += (s.texts || []).map(t => `<div class="txt">${t.q ? `<div class="muted small">${esc(t.tag || (t.free ? '써 볼 말' : '청크'))}: ${esc(t.q)}${t.auto != null ? ` · 형식 ${t.auto ? '<span class="ok">통과</span>' : '<span class="no">확인 필요</span>'}` : ''}</div>` : ''}<div style="white-space:pre-wrap">${esc(t.a)}</div></div>`).join('') || '<p class="muted">글이 없어요</p>';
     if (s.act === 'M' && bookOf(s.cls) !== 'SD1-2') h += `<p class="muted small" style="margin:6px 0">볼 점: 형식에 맞는지 · 연결어로 문장이 이어지는지 · 이유나 예가 있는지 · 문법</p>`;
-    h += `<p class="muted small" style="margin:6px 0">AI 1차 채점: ${s.ai?.status === 'done' ? esc(s.ai.note || '완료') : window.QL_AI ? '기다리는 중' : '연결 전 (선생님이 직접 채점)'}</p>`;
+    h += `<p class="muted small" style="margin:6px 0">클로드 채점: ${s.ai?.status === 'done' ? `<b>${esc(s.ai.score)}점</b> ${esc(s.ai.note || '')}` : s.ai?.status === 'wait' ? `기다리는 중${window.QL_AI?.when ? ` (${esc(window.QL_AI.when)})` : ''}. 먼저 채점하셔도 돼요` : window.QL_AI ? 'AI 채점 동의가 없어서 선생님이 채점해요' : '연결 전 (선생님이 직접 채점)'}</p>`;
   }
   h += `<textarea data-f="fb" placeholder="학생에게 보이는 한마디 (선택)">${esc(d.fb ?? r.fb ?? '')}</textarea>
   <div class="row" style="margin:8px 0 0"><button class="sm${ok === true ? ' pri' : ''}" data-ok="1">승인</button><button class="sm${ok === false ? ' pri' : ''}" data-ok="0">다시 해 오기</button><button class="pri" data-save>저장</button>${r.by ? `<span class="muted small">${esc(r.by)} · ${esc(when(r.at))}</span>` : ''}</div></div>`;
@@ -204,7 +204,7 @@ function renderStudents() {
   const el = $('#sBody'); if (el.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON' && document.activeElement.type !== 'checkbox') return;
   const c = $('#sCls').value, q = $('#sQ').value.trim().toLowerCase();
   const L = S.students.filter(s => (!c || s.cls === c) && (!q || [s.id, s.name, s.eng].join(' ').toLowerCase().includes(q))).sort((a, b) => !!a.blocked - !!b.blocked || String(a.cls).localeCompare(String(b.cls)) || String(a.name).localeCompare(String(b.name), 'ko'));
-  el.innerHTML = L.map(s => `<tr><td><input type="checkbox" data-consent="${esc(s.id)}"${s.consent ? ' checked' : ''} aria-label="${esc(s.name)} 보호자 동의"></td><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.eng || '')}</td><td><input data-cls="${esc(s.id)}" value="${esc(s.cls || '')}" style="width:150px" aria-label="${esc(s.name)} 반"></td><td>${s.uid && !s.blocked ? `<code>${esc(s.pin || '')}</code>` : ''}</td><td>${s.blocked ? '<span class="chip">로그인 막음</span>' : s.uid ? '<span class="chip c-ok">있음</span>' : '<span class="chip">없음</span>'}</td><td>${s.uid && !s.blocked ? `<button class="sm" data-msg="${esc(s.id)}">한마디</button> ` : ''}${s.blocked ? `<button class="sm" data-unblock="${esc(s.id)}">로그인 다시 열기</button>` : s.uid ? `<button class="sm" data-reset="${esc(s.id)}">비밀번호 새로 만들기</button> <button class="sm" data-block="${esc(s.id)}">로그인 막기</button>` : `<button class="sm" data-del="${esc(s.id)}">명단에서 빼기</button>`}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">학생이 없어요. 아래 \'학생 추가\'로 넣어 주세요.</td></tr>';
+  el.innerHTML = L.map(s => `<tr><td><input type="checkbox" data-consent="${esc(s.id)}"${s.consent ? ' checked' : ''} aria-label="${esc(s.name)} 보호자 동의"></td><td><input type="checkbox" data-aiok="${esc(s.id)}"${s.ai ? ' checked' : ''} aria-label="${esc(s.name)} 쓰기 AI 채점 동의"></td><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.eng || '')}</td><td><input data-cls="${esc(s.id)}" value="${esc(s.cls || '')}" style="width:150px" aria-label="${esc(s.name)} 반"></td><td>${s.uid && !s.blocked ? `<code>${esc(s.pin || '')}</code>` : ''}</td><td>${s.blocked ? '<span class="chip">로그인 막음</span>' : s.uid ? '<span class="chip c-ok">있음</span>' : '<span class="chip">없음</span>'}</td><td>${s.uid && !s.blocked ? `<button class="sm" data-msg="${esc(s.id)}">한마디</button> ` : ''}${s.blocked ? `<button class="sm" data-unblock="${esc(s.id)}">로그인 다시 열기</button>` : s.uid ? `<button class="sm" data-reset="${esc(s.id)}">비밀번호 새로 만들기</button> <button class="sm" data-block="${esc(s.id)}">로그인 막기</button>` : `<button class="sm" data-del="${esc(s.id)}">명단에서 빼기</button>`}</td></tr>`).join('') || '<tr><td colspan="9" class="muted">학생이 없어요. 아래 \'학생 추가\'로 넣어 주세요.</td></tr>';
 }
 function parseLines(txt) { return txt.split(/\r?\n/).map(l => l.split(/\t|,/).map(x => x.trim())).filter(a => a[0] && a[1]).map(([id, name, eng, cls]) => ({ id: QL.cleanSid(id), name, eng: eng || '', cls: cls || '' })) }
 $('#sAdd').addEventListener('click', async () => {
@@ -215,19 +215,22 @@ $('#sAdd').addEventListener('click', async () => {
 document.addEventListener('change', async e => {
   const t = e.target;
   if (t.dataset?.consent) { try { await QL.fs.doc('students/' + t.dataset.consent).set({ consent: t.checked, consentAt: t.checked ? Date.now() : null }, { merge: true }) } catch (er) { toast('저장하지 못했어요') } }
+  if (t.dataset?.aiok) { const s = S.students.find(x => x.id === t.dataset.aiok), ai = t.checked; try { const b = QL.fs.batch(); b.set(QL.fs.doc('students/' + s.id), { ai, aiAt: ai ? Date.now() : null }, { merge: true }); if (s.uid && !s.blocked) b.set(QL.fs.doc('members/' + s.uid), { ai }, { merge: true }); await b.commit();
+    /* 동의를 거두면 아직 채점하지 않은 글도 클로드에게 보내지 않아요 */
+    if (!ai) for (const x of S.subs.filter(x => x.sid === s.id && x.status === 'new' && x.ai?.status === 'wait')) await QL.fs.doc('subs/' + x.id).update({ ai: { status: 'off' } }) } catch (er) { t.checked = !ai; toast('저장하지 못했어요') } }
   if (t.dataset?.cls) { const s = S.students.find(x => x.id === t.dataset.cls); const v = t.value.trim(); try { await QL.fs.doc('students/' + s.id).set({ cls: v }, { merge: true }); if (s.uid && !s.blocked) await QL.fs.doc('members/' + s.uid).set({ cls: v }, { merge: true }); toast('반을 바꿨어요') } catch (er) { toast('저장하지 못했어요') } }
 });
 /* 퇴원생 로그인 막기: members 문서가 없으면 보안 규칙이 레슨 내용과 제출을 모두 막아요. 제출물·성적은 그대로 남아요 */
 async function setBlocked(s, on) {
   const b = QL.fs.batch(), m = QL.fs.doc('members/' + s.uid);
-  if (on) b.delete(m); else b.set(m, { sid: s.id, name: s.name, eng: s.eng || '', cls: s.cls || '', msgs: s.msgs || [] });
+  if (on) b.delete(m); else b.set(m, { sid: s.id, name: s.name, eng: s.eng || '', cls: s.cls || '', msgs: s.msgs || [], ai: !!s.ai });
   b.set(QL.fs.doc('students/' + s.id), { blocked: on, blockedAt: on ? Date.now() : null }, { merge: true });
   await b.commit();
 }
 async function makeAccount(s, v) {
   const pin = QL.newPin(); const uid = await QL.createStudentAccount(s.id, pin, v);
   const b = QL.fs.batch();
-  b.set(QL.fs.doc('members/' + uid), { sid: s.id, name: s.name, eng: s.eng || '', cls: s.cls || '', msgs: s.msgs || [] });
+  b.set(QL.fs.doc('members/' + uid), { sid: s.id, name: s.name, eng: s.eng || '', cls: s.cls || '', msgs: s.msgs || [], ai: !!s.ai });
   b.set(QL.fs.doc('logins/' + s.id), { v });
   b.set(QL.fs.doc('students/' + s.id), { uid, pin, v, accAt: Date.now() }, { merge: true });
   if (s.uid && s.uid !== uid) b.delete(QL.fs.doc('members/' + s.uid));
@@ -298,6 +301,26 @@ $('#tAdd').addEventListener('click', async () => {
 });
 document.addEventListener('click', async e => { const id = e.target.dataset?.tdel; if (!id) return; if (e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = '한 번 더'; return } try { await QL.fs.doc('staff/' + id).delete() } catch (er) { toast('빼지 못했어요') } });
 
+/* ---------- 클로드 채점 계정 (관리자) ----------
+   새로 만들면 예전 계정은 graders 목록에서 빠져 바로 쓸 수 없게 돼요 */
+async function renderGrader() {
+  if (!S.staff?.admin) return; $('#aiBox').hidden = false;
+  try { const q = await QL.fs.collection('graders').get(); $('#aiMake').textContent = q.size ? '새로 만들기 (예전 것은 막아요)' : '채점 계정 만들기'; $('#aiMsg').textContent = q.size ? `${when(q.docs[0].data().at)}에 만든 계정이 있어요` : '아직 없어요' } catch (e) { $('#aiMsg').textContent = 'Firestore 규칙을 새로 게시하면 만들 수 있어요' }
+}
+$('#aiMake').addEventListener('click', async e => {
+  const b = e.target; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 만들어요'; return }
+  b.disabled = true; b.dataset.sure = '';
+  try {
+    const old = await QL.fs.collection('graders').get(), id = 'claude-grader-' + Date.now().toString(36);
+    const pw = [...crypto.getRandomValues(new Uint8Array(24))].map(x => x.toString(16).padStart(2, '0')).join('');
+    const uid = await QL.createStudentAccount(id, pw, 1), w = QL.fs.batch();
+    old.docs.forEach(d => w.delete(d.ref)); w.set(QL.fs.doc('graders/' + uid), { at: Date.now(), by: S.staff.email }); await w.commit();
+    $('#aiVal').value = QL.sidEmail(id, 1) + ':' + pw; $('#aiKey').hidden = false; toast('채점 계정을 만들었어요');
+  } catch (er) { toast('만들지 못했어요: ' + (er.code || er.message)) }
+  b.disabled = false; renderGrader();
+});
+$('#aiCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#aiVal').value); toast('복사했어요') } catch (e) { $('#aiVal').select(); toast('직접 복사해 주세요') } });
+
 /* ---------- 레슨 내용 올리기 (관리자) · 미리보기 ---------- */
 const COURSES = [['SP1-2', 'Sprout 1 · B트랙 2권']];
 async function renderContent() {
@@ -313,7 +336,7 @@ $('#cFile').addEventListener('change', async e => {
     m.textContent = '올리는 중…'; await QL.putContent(c); m.textContent = `${c.title} ${c.lessons.length}개 레슨을 올렸어요`; renderContent();
   } catch (er) { m.textContent = '올리지 못했어요: ' + (!/permission/.test(er.code || '') ? er.code || er.message : S.staff.admin !== true ? `내 계정의 관리자 값이 올바르지 않아요. Firestore 데이터의 staff → ${S.staff.email} 문서에서 admin 필드를 유형 boolean, 값 true로 바꾼 뒤 새로고침해 주세요 (지금 유형: ${typeof S.staff.admin})` : 'Firestore 규칙이 아직 적용되지 않았어요. 게시했다면 1~2분 뒤 새로고침하고 다시 올려 주세요') }
 });
-addEventListener('hashchange', () => { if (view() === 'staff') renderContent() });
+addEventListener('hashchange', () => { if (view() === 'staff') { renderContent(); renderGrader() } });
 
 route();
 }

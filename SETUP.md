@@ -60,5 +60,11 @@
 - 퇴원생: 선생님 화면 → 학생 계정 → '로그인 막기'. `members/{uid}`를 지워 로그인·레슨 내용·제출을 막고, 제출물과 성적은 남겨요. '로그인 다시 열기'를 누르면 쓰던 비밀번호로 다시 들어와요.
 - `firestore.rules`가 바뀌면 Firebase 콘솔에서 다시 게시해야 해요.
 
+## 클로드 쓰기 채점
+- 예약 작업이 하루 한 번 `subs` 중 `kind=writing`, `status=new`, `ai.status=wait` 인 글만 읽고 `review`·`ai`·`status`만 적어요. 선생님이 먼저 채점한 글은 규칙이 막아서 덮어쓰지 않아요.
+- 순서: `firestore.rules` 게시 → 검토 화면 '선생님 · 레슨 관리'의 '채점 계정 만들기' → 나온 한 줄을 프로젝트 환경 변수 `QL_GRADER`에 저장 → `js/firebase-config.js`의 `QL_AI`를 `{ when: '매일 밤' }`로 바꾸기.
+- 'AI' 동의를 체크한 학생의 글만 `ai.status=wait`로 들어와요. `QL_AI`가 `null`이면 모두 선생님이 채점해요.
+- `graders/{uid}`: 채점 계정 목록(관리자만). 이 저장소는 공개라서 계정 값은 여기에 절대 넣지 않아요.
+
 ## 로컬 시험 (개발용)
 `firebase emulators:start --project demo-questlab` 후 `http://127.0.0.1:8000/index.html?emu=1`, `teacher.html?emu=1` 로 열면 에뮬레이터에 붙어요.

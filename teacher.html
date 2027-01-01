@@ -41,7 +41,7 @@ td select{min-height:34px;padding:2px 6px}
 .grid2 input{width:100%}
 @media(max-width:600px){.grid2{grid-template-columns:1fr}}
 </style>
-<script src="js/firebase-config.js?v=d845d394"></script>
+<script src="js/firebase-config.js?v=a391a6aa"></script>
 <script>if(window.QL_FIREBASE||/[?&]emu=1/.test(location.search))['app','auth','firestore','storage'].forEach(n=>document.write('<script src="'+(window.QL_SDK||'https://cdn.jsdelivr.net/npm/firebase@13.4.0/')+'firebase-'+n+'-compat.js"><\/script>'))</script>
 <script src="js/cloud.js?v=65579b5a"></script>
 </head><body>
@@ -51,7 +51,7 @@ td select{min-height:34px;padding:2px 6px}
 <div id="gate" class="card gate"><p>불러오는 중…</p></div>
 
 <section id="v-review">
-<div class="row"><select id="rCls" aria-label="반"></select><select id="rLes" aria-label="레슨"></select><select id="rSt" aria-label="상태"><option value="new">검토 대기</option><option value="done">검토 완료</option><option value="">전체</option></select><select id="rKind" aria-label="종류"><option value="">녹음 + 쓰기</option><option value="audio">녹음만</option><option value="writing">쓰기만</option><option value="quiz">퀴즈 결과 보기</option></select><span class="muted" id="rCount"></span></div>
+<div class="row"><select id="rCls" aria-label="반"></select><select id="rLes" aria-label="레슨"></select><select id="rSt" aria-label="상태"><option value="new">검토 대기</option><option value="done">검토 완료</option><option value="ai">클로드가 채점한 글</option><option value="">전체</option></select><select id="rKind" aria-label="종류"><option value="">녹음 + 쓰기</option><option value="audio">녹음만</option><option value="writing">쓰기만</option><option value="quiz">퀴즈 결과 보기</option></select><span class="muted" id="rCount"></span></div>
 <div class="subs" id="rList"></div>
 </section>
 
@@ -64,12 +64,12 @@ td select{min-height:34px;padding:2px 6px}
 </section>
 
 <section id="v-students">
-<div class="card" style="border-color:var(--warn)"><b>보호자 동의를 받은 학생만 계정을 만들어요.</b> <span class="muted">동의서를 받으면 '동의' 칸을 체크한 뒤 계정을 만들어요. 동의 전에는 실제 학생 정보를 넣지 마세요.</span></div>
+<div class="card" style="border-color:var(--warn)"><b>보호자 동의를 받은 학생만 계정을 만들어요.</b> <span class="muted">동의서를 받으면 '동의' 칸을 체크한 뒤 계정을 만들어요. 동의 전에는 실제 학생 정보를 넣지 마세요. 'AI' 칸은 동의서에서 쓰기 AI 채점에도 동의한 학생만 체크해요. 체크하지 않은 학생의 글은 선생님이 채점해요.</span></div>
 <div class="row"><select id="sCls" aria-label="반"></select><input id="sQ" placeholder="이름·ID 검색" style="flex:1 1 200px"><button id="sMake" class="pri">동의한 학생 계정 만들기</button><button id="sSlip">로그인 안내 복사</button><button id="mAll">반 전체에 한마디</button></div>
 <div class="card" id="mBox" hidden><div class="row" style="justify-content:space-between"><b id="mTitle"></b><button class="sm" id="mClose">닫기</button></div>
 <textarea id="mText" maxlength="300" rows="3" aria-label="학생에게 한마디" placeholder="예: 내일까지 Lesson 3 녹음을 꼭 해 와요!"></textarea>
 <div class="row" style="margin-top:8px"><button class="pri" id="mSend">보내기</button><span class="muted small">학생 화면 '선생님 한마디'에 30일 동안 보여요. 300자까지 쓸 수 있어요.</span></div><div id="mList"></div></div>
-<div class="card scroll"><table><thead><tr><th>동의</th><th>학생 ID</th><th>이름</th><th>영어이름</th><th>반</th><th>비밀번호</th><th>계정</th><th></th></tr></thead><tbody id="sBody"></tbody></table></div>
+<div class="card scroll"><table><thead><tr><th>동의</th><th>AI</th><th>학생 ID</th><th>이름</th><th>영어이름</th><th>반</th><th>비밀번호</th><th>계정</th><th></th></tr></thead><tbody id="sBody"></tbody></table></div>
 <details class="card"><summary style="cursor:pointer;font-weight:600">학생 추가 · 여러 명 붙여넣기</summary>
 <p class="muted small">운영시스템 원생 ID를 그대로 써요. 한 줄에 한 명: <code>원생ID, 이름, 영어이름, 반</code> (엑셀에서 복사한 탭 구분도 돼요)</p>
 <textarea id="sPaste" placeholder="20260101, 홍길동, Gildong, SD1 315 TF"></textarea>
@@ -82,8 +82,10 @@ td select{min-height:34px;padding:2px 6px}
 <table><thead><tr><th>구글 계정</th><th>이름</th><th>관리자</th><th></th></tr></thead><tbody id="tBody"></tbody></table></div>
 <div class="card"><b>레슨 내용</b><p class="muted small" style="margin:4px 0 8px">교재 지문이 들어 있어서 로그인한 학생과 선생님만 볼 수 있는 곳에 저장해요. 새 파일을 올리면 이전 내용을 바꿔요.</p>
 <div id="cList"></div><div class="row" style="margin-top:8px"><label>레슨 내용 파일(.json) 올리기 <input type="file" id="cFile" accept=".json,application/json"></label><span class="muted small" id="cMsg"></span></div></div>
+<div class="card" id="aiBox" hidden><b>클로드 쓰기 채점</b><p class="muted small" style="margin:4px 0 8px">클로드가 쓰는 전용 계정이에요. AI 채점에 동의한 학생의 '채점 기다리는 글'만 읽고, 점수와 한마디만 적을 수 있어요.</p>
+<div class="row"><button id="aiMake">채점 계정 만들기</button><span class="muted small" id="aiMsg"></span></div><div id="aiKey" hidden><p class="small" style="margin:8px 0 4px">아래 한 줄을 복사해 프로젝트 설정의 환경 변수 <code>QL_GRADER</code>에 넣어요. 이 화면을 닫으면 다시 볼 수 없고, 채팅에는 붙여 넣지 마세요.</p><div class="row"><input id="aiVal" readonly style="flex:1 1 300px" aria-label="채점 계정 값"><button id="aiCopy" class="pri">복사</button></div></div></div>
 </section>
 </main>
 <div id="toast" role="status"></div>
-<script src="js/teacher.js?v=391a5be2"></script>
+<script src="js/teacher.js?v=dab3d5b2"></script>
 </body></html>
