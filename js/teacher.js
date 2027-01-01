@@ -67,7 +67,7 @@ function route() { for (const a of document.querySelectorAll('nav a')) a.classLi
 addEventListener('hashchange', route);
 function render() { if (!S.staff) return; const C = classes(); for (const id of ['#rCls', '#gCls', '#sCls']) fillSel($(id), C, id === '#gCls' ? '' : '전체 반'); if (!$('#gCls').value && C[0]) $('#gCls').value = C[0];
   fillSel($('#rLes'), LESSONS.map(n => [n, 'L' + n]), '전체 레슨'); fillSel($('#gLes'), LESSONS.map(n => [n, 'L' + n]));
-  try { renderReview() } catch (e) { console.warn(e) } try { renderGrades() } catch (e) { console.warn(e) } try { renderStudents() } catch (e) { console.warn(e) } }
+  try { renderReview() } catch (e) { console.warn(e) } try { renderGrades() } catch (e) { console.warn(e) } try { renderStudents() } catch (e) { console.warn(e) } try { renderMsg() } catch (e) { console.warn(e) } }
 document.addEventListener('change', e => { if (/^(rCls|rLes|rSt|rKind|gCls|gLes|sCls)$/.test(e.target.id)) render() });
 document.addEventListener('input', e => { if (e.target.id === 'sQ') renderStudents() });
 
@@ -204,12 +204,12 @@ function renderStudents() {
   const el = $('#sBody'); if (el.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON' && document.activeElement.type !== 'checkbox') return;
   const c = $('#sCls').value, q = $('#sQ').value.trim().toLowerCase();
   const L = S.students.filter(s => (!c || s.cls === c) && (!q || [s.id, s.name, s.eng].join(' ').toLowerCase().includes(q))).sort((a, b) => !!a.blocked - !!b.blocked || String(a.cls).localeCompare(String(b.cls)) || String(a.name).localeCompare(String(b.name), 'ko'));
-  el.innerHTML = L.map(s => `<tr><td><input type="checkbox" data-consent="${esc(s.id)}"${s.consent ? ' checked' : ''} aria-label="${esc(s.name)} 보호자 동의"></td><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.eng || '')}</td><td><input data-cls="${esc(s.id)}" value="${esc(s.cls || '')}" style="width:150px" aria-label="${esc(s.name)} 반"></td><td>${s.uid && !s.blocked ? `<code>${esc(s.pin || '')}</code>` : ''}</td><td>${s.blocked ? '<span class="chip">로그인 막음</span>' : s.uid ? '<span class="chip c-ok">있음</span>' : '<span class="chip">없음</span>'}</td><td>${s.blocked ? `<button class="sm" data-unblock="${esc(s.id)}">로그인 다시 열기</button>` : s.uid ? `<button class="sm" data-reset="${esc(s.id)}">비밀번호 새로 만들기</button> <button class="sm" data-block="${esc(s.id)}">로그인 막기</button>` : `<button class="sm" data-del="${esc(s.id)}">명단에서 빼기</button>`}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">학생이 없어요. 아래 \'학생 추가\'로 넣어 주세요.</td></tr>';
+  el.innerHTML = L.map(s => `<tr><td><input type="checkbox" data-consent="${esc(s.id)}"${s.consent ? ' checked' : ''} aria-label="${esc(s.name)} 보호자 동의"></td><td>${esc(s.id)}</td><td>${esc(s.name)}</td><td>${esc(s.eng || '')}</td><td><input data-cls="${esc(s.id)}" value="${esc(s.cls || '')}" style="width:150px" aria-label="${esc(s.name)} 반"></td><td>${s.uid && !s.blocked ? `<code>${esc(s.pin || '')}</code>` : ''}</td><td>${s.blocked ? '<span class="chip">로그인 막음</span>' : s.uid ? '<span class="chip c-ok">있음</span>' : '<span class="chip">없음</span>'}</td><td>${s.uid && !s.blocked ? `<button class="sm" data-msg="${esc(s.id)}">한마디</button> ` : ''}${s.blocked ? `<button class="sm" data-unblock="${esc(s.id)}">로그인 다시 열기</button>` : s.uid ? `<button class="sm" data-reset="${esc(s.id)}">비밀번호 새로 만들기</button> <button class="sm" data-block="${esc(s.id)}">로그인 막기</button>` : `<button class="sm" data-del="${esc(s.id)}">명단에서 빼기</button>`}</td></tr>`).join('') || '<tr><td colspan="8" class="muted">학생이 없어요. 아래 \'학생 추가\'로 넣어 주세요.</td></tr>';
 }
 function parseLines(txt) { return txt.split(/\r?\n/).map(l => l.split(/\t|,/).map(x => x.trim())).filter(a => a[0] && a[1]).map(([id, name, eng, cls]) => ({ id: QL.cleanSid(id), name, eng: eng || '', cls: cls || '' })) }
 $('#sAdd').addEventListener('click', async () => {
   const L = parseLines($('#sPaste').value); if (!L.length) { $('#sAddMsg').textContent = '형식을 확인해 주세요: 원생ID, 이름, 영어이름, 반'; return }
-  let n = 0; for (const s of L) { if (/[\/]/.test(s.id)) continue; const old = S.students.find(x => x.id === s.id); try { await QL.fs.doc('students/' + s.id).set({ name: s.name, eng: s.eng, cls: s.cls || old?.cls || '', at: Date.now() }, { merge: true }); if (old?.uid && !old.blocked) await QL.fs.doc('members/' + old.uid).set({ sid: s.id, name: s.name, eng: s.eng, cls: s.cls || old.cls || '' }); n++ } catch (e) { console.warn(e) } }
+  let n = 0; for (const s of L) { if (/[\/]/.test(s.id)) continue; const old = S.students.find(x => x.id === s.id); try { await QL.fs.doc('students/' + s.id).set({ name: s.name, eng: s.eng, cls: s.cls || old?.cls || '', at: Date.now() }, { merge: true }); if (old?.uid && !old.blocked) await QL.fs.doc('members/' + old.uid).set({ sid: s.id, name: s.name, eng: s.eng, cls: s.cls || old.cls || '' }, { merge: true }); n++ } catch (e) { console.warn(e) } }
   $('#sAddMsg').textContent = `${n}명 넣었어요`; $('#sPaste').value = '';
 });
 document.addEventListener('change', async e => {
@@ -220,14 +220,14 @@ document.addEventListener('change', async e => {
 /* 퇴원생 로그인 막기: members 문서가 없으면 보안 규칙이 레슨 내용과 제출을 모두 막아요. 제출물·성적은 그대로 남아요 */
 async function setBlocked(s, on) {
   const b = QL.fs.batch(), m = QL.fs.doc('members/' + s.uid);
-  if (on) b.delete(m); else b.set(m, { sid: s.id, name: s.name, eng: s.eng || '', cls: s.cls || '' });
+  if (on) b.delete(m); else b.set(m, { sid: s.id, name: s.name, eng: s.eng || '', cls: s.cls || '', msgs: s.msgs || [] });
   b.set(QL.fs.doc('students/' + s.id), { blocked: on, blockedAt: on ? Date.now() : null }, { merge: true });
   await b.commit();
 }
 async function makeAccount(s, v) {
   const pin = QL.newPin(); const uid = await QL.createStudentAccount(s.id, pin, v);
   const b = QL.fs.batch();
-  b.set(QL.fs.doc('members/' + uid), { sid: s.id, name: s.name, eng: s.eng || '', cls: s.cls || '' });
+  b.set(QL.fs.doc('members/' + uid), { sid: s.id, name: s.name, eng: s.eng || '', cls: s.cls || '', msgs: s.msgs || [] });
   b.set(QL.fs.doc('logins/' + s.id), { v });
   b.set(QL.fs.doc('students/' + s.id), { uid, pin, v, accAt: Date.now() }, { merge: true });
   if (s.uid && s.uid !== uid) b.delete(QL.fs.doc('members/' + s.uid));
@@ -252,6 +252,40 @@ $('#sSlip').addEventListener('click', async () => {
   const url = location.href.replace(/teacher\.html.*$/, '');
   const txt = L.map(s => `${s.name} (${s.cls})\n주소: ${url}\n학생 ID: ${s.id}\n비밀번호: ${s.pin}`).join('\n\n');
   try { await navigator.clipboard.writeText(txt); toast(`${L.length}명 로그인 안내를 복사했어요`) } catch (e) { toast('복사하지 못했어요') }
+});
+
+/* ---------- 학생에게 한마디 ----------
+   students/{sid}.msgs가 원본이고, 학생이 읽는 members/{uid}.msgs에도 같이 넣어요. 학생은 자기 members 문서만 읽을 수 있어요 */
+let msgTo = null; // { sid } 또는 { cls }
+const msgTargets = () => !msgTo ? [] : S.students.filter(s => s.uid && !s.blocked && (msgTo.sid ? s.id === msgTo.sid : s.cls === msgTo.cls));
+function renderMsg() {
+  const box = $('#mBox'); box.hidden = !msgTo; if (!msgTo) return;
+  const L = msgTargets(), s = msgTo.sid && S.students.find(x => x.id === msgTo.sid);
+  $('#mTitle').textContent = s ? `${s.name} (${s.cls || '반 없음'})에게 한마디` : `${msgTo.cls} 반 전체에게 한마디 · ${L.length}명`;
+  const M = new Map(); for (const x of L) for (const m of x.msgs || []) if (s || m.g) M.set(m.id, m);
+  $('#mList').innerHTML = [...M.values()].sort((a, b) => b.at - a.at).slice(0, 10).map(m => `<div class="row" style="margin:6px 0;align-items:flex-start"><div style="flex:1 1 200px"><div style="white-space:pre-line">${esc(m.t)}</div><span class="muted small">${esc(when(m.at))} · ${esc(m.by || '')}${m.g ? ' · 반 전체' : ''}</span></div><button class="sm" data-mdel="${esc(m.id)}">${s && m.g ? '이 학생에게서 지우기' : '지우기'}</button></div>`).join('') || '<p class="muted small" style="margin:6px 0">아직 보낸 말이 없어요.</p>';
+}
+async function writeMsgs(pairs, fn) {
+  for (let i = 0; i < pairs.length; i += 200) {
+    const b = QL.fs.batch();
+    for (const [s, m] of pairs.slice(i, i + 200)) { const d = { msgs: firebase.firestore.FieldValue[fn](m) }; b.set(QL.fs.doc('students/' + s.id), d, { merge: true }); b.set(QL.fs.doc('members/' + s.uid), d, { merge: true }) }
+    await b.commit();
+  }
+}
+function openMsg(to) { if (JSON.stringify(to) !== JSON.stringify(msgTo)) $('#mText').value = ''; msgTo = to; renderMsg(); $('#mBox').scrollIntoView({ block: 'nearest' }); $('#mText').focus() }
+$('#mAll').addEventListener('click', () => { const c = $('#sCls').value; if (!c) { toast('왼쪽에서 반을 먼저 골라 주세요'); return } openMsg({ cls: c }) });
+$('#sCls').addEventListener('change', () => { if (msgTo?.cls) { msgTo = null; $('#mText').value = ''; renderMsg() } });
+$('#mClose').addEventListener('click', () => { msgTo = null; $('#mText').value = ''; renderMsg() });
+$('#mSend').addEventListener('click', async e => {
+  const t = $('#mText').value.trim().slice(0, 300), L = msgTargets(); if (!t) { toast('보낼 말을 적어 주세요'); return } if (!L.length) { toast('로그인 계정이 있는 학생이 없어요'); return }
+  const m = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t, at: Date.now(), by: S.staff.name || '선생님', ...(msgTo.cls ? { g: msgTo.cls } : {}) };
+  e.target.disabled = true; try { await writeMsgs(L.map(s => [s, m]), 'arrayUnion'); $('#mText').value = ''; toast(`${L.length}명에게 보냈어요`) } catch (er) { toast('보내지 못했어요: ' + er.code) } e.target.disabled = false;
+});
+document.addEventListener('click', async e => {
+  const t = e.target; if (t.dataset?.msg) { openMsg({ sid: t.dataset.msg }); return }
+  const id = t.dataset?.mdel; if (!id) return; if (t.dataset.sure !== '1') { t.dataset.sure = '1'; t.textContent = '한 번 더 누르면 지워요'; return }
+  const P = msgTargets().flatMap(s => (s.msgs || []).filter(m => m.id === id).map(m => [s, m]));
+  t.disabled = true; try { await writeMsgs(P, 'arrayRemove'); toast('지웠어요. 학생 화면에서도 사라져요') } catch (er) { t.disabled = false; toast('지우지 못했어요: ' + er.code) }
 });
 
 /* ---------- 선생님 목록 (관리자) ---------- */

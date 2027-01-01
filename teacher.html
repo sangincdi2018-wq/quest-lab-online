@@ -65,7 +65,10 @@ td select{min-height:34px;padding:2px 6px}
 
 <section id="v-students">
 <div class="card" style="border-color:var(--warn)"><b>보호자 동의를 받은 학생만 계정을 만들어요.</b> <span class="muted">동의서를 받으면 '동의' 칸을 체크한 뒤 계정을 만들어요. 동의 전에는 실제 학생 정보를 넣지 마세요.</span></div>
-<div class="row"><select id="sCls" aria-label="반"></select><input id="sQ" placeholder="이름·ID 검색" style="flex:1 1 200px"><button id="sMake" class="pri">동의한 학생 계정 만들기</button><button id="sSlip">로그인 안내 복사</button></div>
+<div class="row"><select id="sCls" aria-label="반"></select><input id="sQ" placeholder="이름·ID 검색" style="flex:1 1 200px"><button id="sMake" class="pri">동의한 학생 계정 만들기</button><button id="sSlip">로그인 안내 복사</button><button id="mAll">반 전체에 한마디</button></div>
+<div class="card" id="mBox" hidden><div class="row" style="justify-content:space-between"><b id="mTitle"></b><button class="sm" id="mClose">닫기</button></div>
+<textarea id="mText" maxlength="300" rows="3" aria-label="학생에게 한마디" placeholder="예: 내일까지 Lesson 3 녹음을 꼭 해 와요!"></textarea>
+<div class="row" style="margin-top:8px"><button class="pri" id="mSend">보내기</button><span class="muted small">학생 화면 '선생님 한마디'에 30일 동안 보여요. 300자까지 쓸 수 있어요.</span></div><div id="mList"></div></div>
 <div class="card scroll"><table><thead><tr><th>동의</th><th>학생 ID</th><th>이름</th><th>영어이름</th><th>반</th><th>비밀번호</th><th>계정</th><th></th></tr></thead><tbody id="sBody"></tbody></table></div>
 <details class="card"><summary style="cursor:pointer;font-weight:600">학생 추가 · 여러 명 붙여넣기</summary>
 <p class="muted small">운영시스템 원생 ID를 그대로 써요. 한 줄에 한 명: <code>원생ID, 이름, 영어이름, 반</code> (엑셀에서 복사한 탭 구분도 돼요)</p>
