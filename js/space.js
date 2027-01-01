@@ -50,7 +50,7 @@ const rowScore=(n,g)=>{const X=[...g].filter(a=>!(a==='X'&&n===1)).map(a=>scr(n,
 function nowLesson(){const N=A.LESSONS,done=i=>full(A.BOOK,N[i].n,'pre')&&full(A.BOOK,N[i].n,'post');let c=-1,any=false;N.forEach((l,i)=>{const r=rev(l.n);if(r){any=true;if(!r.before)c=i}});
  if(any){if(c<0)return 0;return done(c)&&c+1<N.length?c+1:c}const i=N.findIndex((_,k)=>!done(k));return i<0?N.length-1:i}
 const rev=n=>window.DSSched&&A.S.me&&!A.S.me.preview?DSSched.review(A.S.me.cls,A.BOOK,n):null;
-const MON='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),md=d=>`${MON[d.getMonth()]} ${d.getDate()}`;
+const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
 function due(n){const r=rev(n);if(!r)return'Finish within 6 days after class';if(r.before)return`Your class is on ${md(r.date)}`;const e=new Date(r.date);e.setDate(e.getDate()+DSSched.REVIEW_DAYS);return r.left>0?`${r.left} day${r.left>1?'s':''} left. Finish by ${md(e)}`:r.left===0?'Finish today!':'The 6 days are over. You can still finish it!'}
 
 /* ---- 저장 ---- */
@@ -201,7 +201,7 @@ let sb=0,sl='en',st='',sg='';
 const GRP={월수목:'Mon, Wed, Thu',월목:'Mon, Thu',화금:'Tue, Fri'};
 const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),d0=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5;
 const bookId=b=>A.BOOK.replace(/\d+$/,b);
-function calView(){const ko=sl==='ko',S_=window.DSSched,own=S_.group(A.S.me&&!A.S.me.preview?A.S.me.cls:''),cur_=S_.termOf(),tm=S_.TERMS.find(x=>x.id===st)||cur_,now_=tm===cur_,G=S_.groups(tm),cls=own||(G.includes(sg)?sg:G.includes('화금')?'화금':G[0]),t=d0(new Date()),DAY=ko?'일월화수목금토':'Sun Mon Tue Wed Thu Fri Sat'.split(' '),f=d=>ko?`${d.getMonth()+1}/${d.getDate()} (${DAY[d.getDay()]})`:`${DAY[d.getDay()]}, ${md(d)}`;
+function calView(){const ko=sl==='ko',S_=window.DSSched,own=S_.group(A.S.me&&!A.S.me.preview?A.S.me.cls:''),cur_=S_.termOf(),tm=S_.TERMS.find(x=>x.id===st)||cur_,now_=tm===cur_,G=S_.groups(tm),cls=own||(G.includes(sg)?sg:G.includes('화금')?'화금':G[0]),t=d0(new Date()),f=md;
  const lang=seg('cl',[['en','English'],['ko','한국어']],sl,'Language'),T=(e,k)=>ko?k:e,all=[1,2,3].flatMap(b=>[1,2,3,4,5,6,7,8].map(n=>({b,n,d:S_.lessonDate(cls,bookId(b),n,tm)}))).filter(x=>x.d);
  const how=`<div class="flow"><div><img src="img/moki.png" alt=""><b>Before Class</b>${T('By the day before class','수업 전날까지')}</div><div><img src="img/qbot.png" alt=""><b>${T('Class','수업')}</b>${T('Learn with your teacher','선생님과 함께')}</div><div><img src="img/rosie.png" alt=""><b>After Class</b>${T('Within 6 days','수업 후 6일까지')}</div></div>`;
  const terms=seg('st',S_.TERMS.map(x=>[x.id,ko?x.ko:x.en+' term']),tm.id,'Term'),days=own?'':`<p class="stc">${T('Choose your class days','수업 요일을 골라 보세요')}</p>`+seg('sg',G.map(g=>[g,ko?g:GRP[g]]),cls,'Class days');
