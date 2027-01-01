@@ -188,6 +188,7 @@ textarea.long{min-height:260px;line-height:1.7}
 <script src="js/inapp.js"></script>
 <script src="js/firebase-config.js"></script>
 <script>if(window.QL_FIREBASE||/[?&]emu=1/.test(location.search))['app','auth','firestore','storage'].forEach(n=>document.write('<script src="'+(window.QL_SDK||'https://cdn.jsdelivr.net/npm/firebase@13.4.0/')+'firebase-'+n+'-compat.js"><\/script>'))</script>
+<script src="js/schedule.js"></script>
 <script src="js/cloud.js"></script>
 <script src="js/books.js"></script></head><body>
 <div class="app">
@@ -411,12 +412,15 @@ function header(){
  $('#lv').textContent=`${LEVELS[LV].name} ${LVN}`;
  document.body.dataset.s=S.screen;
 }
+/* 복습 권장 기간: 레슨 수업일부터 6일 뒤까지 */
+function dueTag(){const P=secStat('post');if(P.all&&P.done>=P.all)return'<span class="dday" style="background:var(--ok)">복습 완료</span>';const r=window.DSSched&&DSSched.review(S.me?.cls,BOOK,L().n),f=d=>`${d.getMonth()+1}월 ${d.getDate()}일`;
+ return`<span class="dday">${!r?'복습은 수업 후 6일까지':r.before?`수업 ${f(r.date)}`:r.left>0?`복습 D-${r.left}`:r.left===0?'복습 오늘까지':'복습 기간이 지났어요'}</span>`}
 function side(){
  const AV=avail(),n=AV.filter(a=>S.done[key(a.id)]).length;
  const li=a=>{const r=S.done[key(a.id)],lock=a.prev&&!LESSONS[S.lesson-1];return`<li><button data-act="${a.id}" class="${r?'done':''}${S.screen!=='home'&&S.act===a.id?' cur':''}"${lock?' disabled style="opacity:.45"':''}><span class="ck">${r?'✓':''}</span><span>${a.en}<small style="display:block;color:var(--sub);font-size:12px">${a.name}</small></span><span style="margin-left:auto;color:var(--sub);font-size:13px">${a.min}분</span></button></li>`};
  return`<div class="card cover">${cover()}<div class="tx"><p>${LEVELS[LV].name} ${LVN} · ${esc(BKN)}</p><h2>L${L().n} ${esc(L().title)}</h2>
  <div class="lessons">${LESSONS.map((l,i)=>`<button class="lt" data-l="${i}" aria-pressed="${i===S.lesson}">L${l.n}</button>`).join('')}</div></div></div>
- <div class="card"><div class="ring">${ring(n,AV.length)}<div><b>${n} / ${AV.length} Done</b>${isSP()?'':'<span class="dday">권장 기간 D-6</span>'}<p class="hint" style="margin-top:4px">예습 ${secMin('pre')}분 · 복습 ${secMin('post')}분</p></div></div>
+ <div class="card"><div class="ring">${ring(n,AV.length)}<div><b>${n} / ${AV.length} Done</b>${dueTag()}<p class="hint" style="margin-top:4px">예습 ${secMin('pre')}분 · 복습 ${secMin('post')}분</p></div></div>
  <div class="prule">${['pre','post'].map(sec=>{const st=secStat(sec),b=S.done[key('bonus-'+sec)];return`<div class="${b?'got':''}"><b>${sec==='pre'?'Before Class':'After Class'}</b><span>${b?`+${b.p} P 받음`:`${st.done}/${st.all} · 완료 50 P`}</span></div>`}).join('')}</div><p class="hint" style="margin:6px 2px 0">정답률 80% 이상이면 각 +10 P · 처음 푼 결과만 인정</p>
  <ul class="list"><h4>Before Class · 예습</h4>${ACTS.filter(a=>a.sec==='pre').map(li).join('')}<h4>After Class · 복습</h4>${ACTS.filter(a=>a.sec==='post').map(li).join('')}</ul></div>
  ${S.me?`<div class="who"><span>${esc(S.me.name||'')} · ${esc(S.me.cls||'')}${S.outbox.length?` · 보낼 결과 ${S.outbox.length}개 대기${S.subErr?` (${esc(S.subErr)})`:''}`:''}</span><button id="logout">로그아웃</button></div>`:''}
