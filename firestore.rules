@@ -43,6 +43,16 @@ service cloud.firestore {
       allow read, write: if isStaff();
     }
 
+    // 첫 화면 꾸미기(캐릭터, 모자, 산 물건): 본인 것만. 점수와 상관없는 값이에요.
+    match /space/{uid} {
+      allow get: if (signedIn() && request.auth.uid == uid) || isStaff();
+      allow create, update: if isStudent() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['own','out','hat','pal','gift','won','foe','at'])
+        && request.resource.data.own.size() <= 60 && request.resource.data.out.size() <= 60
+        && request.resource.data.gift.size() <= 10 && request.resource.data.won.size() <= 300;
+      allow delete: if isStaff();
+    }
+
     // 제출물
     match /subs/{id} {
       allow create: if isStudent()
