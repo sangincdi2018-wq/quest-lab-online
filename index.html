@@ -192,7 +192,7 @@ textarea.long{min-height:260px;line-height:1.7}
 <script src="js/firebase-config.js?v=0d0b100c"></script>
 <script>if(window.QL_FIREBASE||/[?&]emu=1/.test(location.search))['app','auth','firestore','storage'].forEach(n=>document.write('<script src="'+(window.QL_SDK||'https://cdn.jsdelivr.net/npm/firebase@13.4.0/')+'firebase-'+n+'-compat.js"><\/script>'))</script>
 <script src="js/schedule.js?v=fe2f5afe"></script>
-<script src="js/cloud.js?v=0b42ef47"></script>
+<script src="js/cloud.js?v=194b766f"></script>
 <script src="js/books.js?v=aa8b8db6"></script>
 <link rel="stylesheet" href="css/act.css?v=de2564ef"><script src="js/space.js?v=0f099fe3"></script><script src="js/act.js?v=8bd528dc"></script></head><body>
 <div id="space" hidden></div>
@@ -287,6 +287,12 @@ const say=(t,rate=.9,onend)=>{hush();const id=sayId,src=clipOf(t);
  if(src)csay(src,rate,()=>{if(id===sayId&&onend)onend()},()=>{if(id===sayId)dsay(t,rate,onend,id)});else dsay(t,rate,onend,id)};
 const hush=()=>{sayId++;try{CA.pause()}catch(e){}try{TT&&TT.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
 const L=()=>LESSONS[S.lesson];
+/* 지금 레슨의 음성 묶음을 미리 받아 둬요. 아직 없거나 못 받으면 기기 음성 */
+const vGot={};
+async function loadVoice(){if(!QL.on||!S.me||S.noCourse||!L())return;const id=`${BOOK}_L${L().n}`;if(vGot[id])return;vGot[id]=1;
+ try{const v=await QL.getVoice(id);if(v)window.QL_CLIPS=Object.assign(window.QL_CLIPS||{},v)}catch(e){console.warn('voice',e);setTimeout(()=>{vGot[id]=0},60000)}}
+/* 첫 화면(우주)에서 레슨을 바꾸면 render가 안 불려서, 누를 때마다 확인해요 */
+document.addEventListener('click',()=>setTimeout(loadVoice));
 const key=a=>`${BOOK==='SD1-2'?'':BOOK+':'}L${L().n}-${a}`;
 const paint=()=>{document.documentElement.style.setProperty('--brand',LEVELS[LV].c);document.documentElement.style.setProperty('--brand-d',LEVELS[LV].d);document.documentElement.style.setProperty('--brand-l',LV==='SP'?'light-dark(#e1f1fc,#1d3142)':'')};
 function useCourse(c){S.lesson=0;S.noCourse='';if(!c){LV='SD';LVN=1;BKN='2권';BOOK='SD1-2';LESSONS=SEED;ACTS=ACTS_SD}else{LV=c.level;LVN=c.lvn;BKN=c.track||c.book+'권';BOOK=c.id;LESSONS=c.lessons;ACTS=ACTS_SP;for(const l of LESSONS){Object.assign(PIC,l.pic||{});for(const f of l.studio?.fields||[])if(f[0]==='Stars (1-5)'){f[0]='My rating (1-5 stars)';f[2]='이 물건에 별점을 몇 점 줄지 1부터 5까지 숫자로 써요.'}}}window.QL_BOOK=BOOK;paint()}
@@ -582,7 +588,7 @@ function loginView(){
  <p class="err" id="lerr"></p><button class="main" id="lgo">들어가기</button></form><p class="hint" style="text-align:center"><a href="?demo=1">로그인 없이 둘러보기 (결과는 이 기기에만 남아요)</a></p></div>`;
 }
 const noCourse=()=>`<div class="card login">${crew('ollie')}<h2 class="jua" style="margin:6px 0 0">Sprout 1 학습을 준비하고 있어요</h2><p class="hint">선생님이 레슨 내용을 올리면 바로 열려요. 조금 뒤에 다시 들어와 주세요.</p>${S.me?`<div class="who"><span>${esc(S.me.name||'')} · ${esc(S.me.cls||'')}</span><button id="logout">로그아웃</button></div>`:''}</div>`;
-function render(){draw();try{DSAct.paint(APP)}catch(e){console.warn('act',e)}}
+function render(){draw();loadVoice();try{DSAct.paint(APP)}catch(e){console.warn('act',e)}}
 function draw(){
  if(QL.on&&!S.me){DSSpace.hide(true);$('#side').innerHTML='';$('#main').innerHTML=S.booting?'<p class="hint" style="text-align:center;margin-top:40px">불러오는 중…</p>':loginView();$('#back').hidden=true;$('#pts').textContent='';document.body.dataset.s='login';return}
  if(S.noCourse){DSSpace.hide();$('#side').innerHTML='';$('#main').innerHTML=noCourse();$('#back').hidden=true;$('#pts').textContent='';$('#lv').textContent='Sprout 1';document.body.dataset.s='login';return}

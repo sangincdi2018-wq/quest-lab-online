@@ -45,6 +45,41 @@
   QL.getContent = async id => { const d = await fs.doc('content/' + id).get(); return d.exists ? JSON.parse(d.data().json) : null };
   QL.putContent = async c => fs.doc('content/' + c.id).set({ title: c.title || c.id, v: c.v || '', n: c.lessons.length, json: JSON.stringify(c), at: Date.now(), by: auth.currentUser?.email || '' });
 
+  /* 레슨 음성 (미리 만든 mp3 묶음). content/voice_{과정}_L{레슨} = 목록, …_{버전}_{번호} = 소리 조각(문서 1MB 제한).
+     content 규칙을 그대로 써요: 로그인한 학생과 선생님만 읽고, 관리자만 올려요 */
+  const vdoc = id => fs.doc('content/voice_' + id);
+  const VC = 'ql-voice';
+  QL.getVoice = async id => {
+    const d = await vdoc(id).get(); if (!d.exists) return null;
+    const { v, n, idx } = d.data(), url = `${location.origin}/__voice/${encodeURIComponent(id)}?v=${encodeURIComponent(v)}`;
+    let c = null, b = null;
+    try { c = await caches.open(VC); const r = await c.match(url); if (r) b = await r.blob(); } catch (e) { }
+    if (!b) {
+      const P = await Promise.all([...Array(n).keys()].map(i => vdoc(`${id}_${v}_${i}`).get()));
+      if (P.some(x => !x.exists)) return null;
+      b = new Blob(P.map(x => x.data().b.toUint8Array()));
+      try { for (const k of await c.keys()) if (k.url.split('?')[0] === url.split('?')[0]) await c.delete(k); await c.put(url, new Response(b)); } catch (e) { }
+    }
+    const out = {};
+    for (const [k, [o, l]] of Object.entries(JSON.parse(idx))) out[k] = URL.createObjectURL(b.slice(o, o + l, 'audio/mpeg'));
+    return out;
+  };
+  /* 음성 파일 올리기 (관리자): 조각을 모두 올린 다음 목록을 바꿔서, 올리는 중에도 쓰던 음성이 끊기지 않아요 */
+  QL.putVoice = async (p, step) => {
+    const L = Object.entries(p.lessons), SZ = 900000; let done = 0;
+    for (const [n, x] of L) {
+      const id = `${p.id}_L${n}`, old = await vdoc(id).get(), o = old.exists ? old.data() : null;
+      if (!o || o.v !== x.v) {
+        const raw = atob(x.b64), u = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u[i] = raw.charCodeAt(i);
+        const k = Math.ceil(u.length / SZ);
+        for (let i = 0; i < k; i++) await vdoc(`${id}_${x.v}_${i}`).set({ b: firebase.firestore.Blob.fromUint8Array(u.slice(i * SZ, (i + 1) * SZ)) });
+        await vdoc(id).set({ v: x.v, n: k, idx: JSON.stringify(x.idx), size: u.length, clips: Object.keys(x.idx).length, at: Date.now(), by: auth.currentUser?.email || '' });
+        if (o) for (let i = 0; i < o.n; i++) await vdoc(`${id}_${o.v}_${i}`).delete().catch(() => { });
+      }
+      step && step(++done, L.length);
+    }
+  };
+
   /* 녹음 올리기 → 경로 */
   QL.uploadAudio = async (blob, act, lesson) => {
     const u = auth.currentUser; if (!u) throw new Error('로그인이 필요해요');
