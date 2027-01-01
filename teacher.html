@@ -57,8 +57,8 @@ td select{min-height:34px;padding:2px 6px}
 
 <section id="v-grades">
 <div class="card"><p style="margin:0">레슨마다 학생별 포인트북 등급을 정해요. 제출 기록으로 먼저 채워지고, 칸을 바꾸면 그 값이 저장돼요. 다 정했으면 <b>운영시스템으로 보낼 코드 복사</b>를 눌러 운영시스템 → 온라인 학습 탭에 붙여 넣어요.</p>
-<p class="muted small" style="margin:6px 0 0">자동 기준(퀴즈는 처음 푼 결과): 해당 활동을 다 했고(녹음·쓰기는 선생님 승인) 정답률 90% 이상 A+, 70% 이상 A, 그 밑은 B · 절반 이상만 했으면 B, 그보다 적으면 C, 하나도 안 했으면 F · 검토가 남아 있으면 '검토 대기'</p></div>
-<div class="row"><select id="gCls" aria-label="반"></select><select id="gLes" aria-label="레슨"></select><button class="pri" id="gCopy">운영시스템으로 보낼 코드 복사</button><span class="muted small" id="gInfo"></span></div>
+<p class="muted small" id="gHow" style="margin:6px 0 0">자동 기준(퀴즈는 처음 푼 결과): 해당 활동을 다 했고(녹음·쓰기는 선생님 승인) 정답률 90% 이상 A+, 70% 이상 A, 그 밑은 B · 절반 이상만 했으면 B, 그보다 적으면 C, 하나도 안 했으면 F · 검토가 남아 있으면 '검토 대기'</p></div>
+<div class="row"><select id="gCls" aria-label="반"></select><select id="gLes" aria-label="레슨"></select><select id="gMode" aria-label="보내는 방식"><option value="grade">등급 (2월까지)</option><option value="score">점수 (3월부터)</option></select><button class="pri" id="gCopy">운영시스템으로 보낼 코드 복사</button><span class="muted small" id="gInfo"></span></div>
 <div class="card scroll" id="gTable"></div>
 <textarea id="gCode" readonly hidden aria-label="보낼 코드"></textarea>
 </section>

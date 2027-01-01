@@ -136,17 +136,44 @@ function autoGrade(sid, les, acts, book) {
   if (done === A.length) { const acc = n ? ok / n : 1; return [acc >= .9 ? 'A+' : acc >= .7 ? 'A' : 'B', `정답률 ${Math.round(acc * 100)}%`] }
   return [done * 2 >= A.length ? 'B' : 'C', `${done}/${A.length} 완료${wait ? ` · 검토 대기 ${wait}` : ''}`];
 }
-function gradeRows() {
-  const c = $('#gCls').value, l = +$('#gLes').value || 1; const doc = S.grades[gKey(c, l)] || {}; const cells = doc.cells || {};
-  const ST = S.students.filter(s => s.cls === c).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
-  return { c, l, doc, ST: ST.map(s => ({ s, g: groupsOf(c).map(([row, acts]) => { const [ag, why] = autoGrade(s.id, l, acts, bookOf(c)); const set = cells[s.id]?.[row]; return { row, ag, why, g: set || ag, set: !!set } }) })) };
+/* 봄학기(2027-03-01)부터: 등급 대신 받은 점수를 그대로 보내요. 한 줄 50점 만점 = 그 줄 활동 점수의 평균.
+   퀴즈는 처음 푼 정답률, 녹음·쓰기는 승인하면 만점. 한 번도 안 낸 줄은 -50, 내고 승인받지 못하면 0 */
+const SCORE_FROM = new Date('2027-03-01T00:00:00+09:00').getTime();
+const scoreMode = () => $('#gMode').value === 'score';
+function autoScore(sid, les, acts, book) {
+  const A = acts.filter(a => !(a === 'X' && les === 1));
+  if (!A.length) return ['NA', ''];
+  let sent = 0, done = 0, wait = 0, sum = 0;
+  for (const a of A) {
+    const s = latest(sid, les, a, book); if (!s) continue; sent++;
+    if (NEEDS_REVIEW.has(a) && s.status !== 'auto') { if (s.status !== 'done') { wait++; continue } if (!s.review?.ok) continue; done++; sum++; continue }
+    done++; sum += s.n ? Math.min(1, (s.ok || 0) / s.n) : 1;
+  }
+  if (wait) return ['', `검토 대기 ${wait}`];
+  if (!sent) return [-50, '안 함'];
+  return [Math.round(sum / A.length * 50), `${done}/${A.length} 완료`];
 }
+function gradeRows() {
+  const c = $('#gCls').value, l = +$('#gLes').value || 1; const doc = S.grades[gKey(c, l)] || {}; const score = scoreMode(), cells = (score ? doc.pts : doc.cells) || {};
+  const ST = S.students.filter(s => s.cls === c).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
+  return { c, l, doc, ST: ST.map(s => ({ s, g: groupsOf(c).map(([row, acts]) => { const [ag, why] = (score ? autoScore : autoGrade)(s.id, l, acts, bookOf(c)); const v = cells[s.id]?.[row], set = v !== undefined && v !== ''; return { row, ag, why, g: set ? v : ag, set } }) })) };
+}
+const HOW = {
+  grade: $('#gHow').textContent,
+  score: '자동 기준: 그 줄 활동들의 평균을 50점 만점으로 계산해요. 퀴즈는 처음 푼 정답률, 녹음·쓰기는 승인하면 만점 · 일부만 하면 안 한 활동은 0점으로 평균에 들어가요 · 한 번도 안 낸 줄은 -50 · 검토가 남아 있으면 보내지 않아요',
+};
+$('#gMode').value = Date.now() >= SCORE_FROM ? 'score' : 'grade';
+$('#gMode').addEventListener('change', renderGrades);
 function renderGrades() {
   const el = $('#gTable'); if (el.contains(document.activeElement)) return;
   const { c, l, doc, ST } = gradeRows();
   if (!c) { el.innerHTML = '<p class="muted">학생 계정 탭에서 반과 학생을 먼저 넣어 주세요.</p>'; return }
-  el.innerHTML = `<table><thead><tr><th>학생</th>${groupsOf(c).map(([r, a]) => `<th title="${esc(a.map(x => ACT[x]).join(', '))}">${esc(r.replace('[Online] ', ''))}<div class="small" style="font-weight:400">${esc(a.join('·'))}</div></th>`).join('')}</tr></thead><tbody>${ST.map(({ s, g }) => `<tr><td><b>${esc(s.name)}</b> <span class="muted small">${esc(s.eng || '')}</span></td>${g.map(x => `<td><select data-g="${esc(s.id)}" data-row="${esc(x.row)}" aria-label="${esc(s.name)} ${esc(x.row)}"${x.set ? ' style="border-color:var(--acc);border-width:2px"' : ''}><option value="">${x.ag ? '자동 ' + esc(x.ag) : '검토 대기'}</option>${GRADES.map(v => `<option${x.set && x.g === v ? ' selected' : ''}>${v}</option>`).join('')}</select><div class="muted small">${esc(x.why)}</div></td>`).join('')}</tr>`).join('') || `<tr><td colspan="${GROUPS.length + 1}" class="muted">이 반에 학생이 없어요</td></tr>`}</tbody></table>`;
-  $('#gInfo').textContent = (doc.sentAt ? `마지막으로 코드 복사 ${when(doc.sentAt)} · ` : '') + `괄호 안 점수는 에이프릴 i-L 기준 (A+ 50 · A 30 · B -20 · C -40 · F -50). 실제 점수는 운영시스템 기준으로 바뀌어요.`;
+  const score = scoreMode(), st = x => x.set ? ' style="border-color:var(--acc);border-width:2px"' : '';
+  const box = (s, x) => score ? `<input type="number" min="-50" max="50" step="1" data-p="${esc(s.id)}" data-row="${esc(x.row)}" value="${x.set ? esc(x.g) : ''}" placeholder="${x.ag === '' ? '대기' : esc(x.ag)}" aria-label="${esc(s.name)} ${esc(x.row)} 점수"${x.set ? ' style="width:84px;border-color:var(--acc);border-width:2px"' : ' style="width:84px"'}>` : `<select data-g="${esc(s.id)}" data-row="${esc(x.row)}" aria-label="${esc(s.name)} ${esc(x.row)}"${st(x)}><option value="">${x.ag ? '자동 ' + esc(x.ag) : '검토 대기'}</option>${GRADES.map(v => `<option${x.set && x.g === v ? ' selected' : ''}>${v}</option>`).join('')}</select>`;
+  const tot = g => { const n = g.map(x => x.g).filter(v => typeof v === 'number'); return n.length ? n.reduce((a, b) => a + b, 0) : '' };
+  el.innerHTML = `<table><thead><tr><th>학생</th>${groupsOf(c).map(([r, a]) => `<th title="${esc(a.map(x => ACT[x]).join(', '))}">${esc(r.replace('[Online] ', ''))}<div class="small" style="font-weight:400">${esc(a.join('·'))}</div></th>`).join('')}${score ? '<th>합계</th>' : ''}</tr></thead><tbody>${ST.map(({ s, g }) => `<tr><td><b>${esc(s.name)}</b> <span class="muted small">${esc(s.eng || '')}</span></td>${g.map(x => `<td>${box(s, x)}<div class="muted small">${esc(x.why)}</div></td>`).join('')}${score ? `<td><b>${tot(g)}</b></td>` : ''}</tr>`).join('') || `<tr><td colspan="${GROUPS.length + 2}" class="muted">이 반에 학생이 없어요</td></tr>`}</tbody></table>`;
+  $('#gInfo').textContent = (doc.sentAt ? `마지막으로 코드 복사 ${when(doc.sentAt)} · ` : '') + (score ? '한 줄 50점 만점. 점수가 그대로 포인트가 돼요. 칸을 비우면 자동 점수(흐린 숫자)를 써요.' : `괄호 안 점수는 에이프릴 i-L 기준 (A+ 50 · A 30 · B -20 · C -40 · F -50). 실제 점수는 운영시스템 기준으로 바뀌어요.`);
+  $('#gHow').textContent = score ? HOW.score : HOW.grade;
 }
 document.addEventListener('change', async e => {
   const t = e.target; if (!t.dataset?.g) return;
@@ -155,10 +182,18 @@ document.addEventListener('change', async e => {
   if (t.value) cur[t.dataset.row] = t.value; else delete cur[t.dataset.row];
   try { await QL.fs.doc('grades/' + k).set({ cls: c, lesson: l, cells: { [t.dataset.g]: cur }, at: Date.now(), by: S.staff.email }, { mergeFields: [path, 'cls', 'lesson', 'at', 'by'] }); t.style.borderColor = t.value ? 'var(--acc)' : ''; } catch (er) { toast('저장하지 못했어요: ' + er.code) }
 });
+document.addEventListener('change', async e => {
+  const t = e.target; if (!t.dataset?.p || !t.dataset.row) return;
+  const c = $('#gCls').value, l = +$('#gLes').value || 1, k = gKey(c, l), raw = t.value.trim(), v = Math.round(+raw);
+  if (raw && !(v >= -50 && v <= 50)) { toast('-50부터 50까지 넣을 수 있어요'); t.value = S.grades[k]?.pts?.[t.dataset.p]?.[t.dataset.row] ?? ''; return }
+  const cur = { ...(S.grades[k]?.pts?.[t.dataset.p] || {}) }; if (raw) cur[t.dataset.row] = v; else delete cur[t.dataset.row];
+  try { await QL.fs.doc('grades/' + k).set({ cls: c, lesson: l, pts: { [t.dataset.p]: cur }, at: Date.now(), by: S.staff.email }, { mergeFields: [`pts.${t.dataset.p}`, 'cls', 'lesson', 'at', 'by'] }); } catch (er) { toast('저장하지 못했어요: ' + er.code) }
+});
 $('#gCopy').addEventListener('click', async () => {
+  const score = scoreMode(); if (score && Date.now() < SCORE_FROM) { toast('점수로 보내기는 3월 1일부터 할 수 있어요. 지금은 등급으로 보내 주세요'); return }
   const { c, l, ST } = gradeRows(); if (!c || !ST.length) { toast('반을 먼저 골라 주세요'); return }
-  const pend = ST.flatMap(x => x.g.filter(y => !y.g)).length;
-  const code = JSON.stringify({ t: 'questlab-pb', v: 1, book: bookOf(c), cls: c, lesson: l, at: Date.now(), rows: ST.map(({ s, g }) => ({ sid: s.id, name: s.name, eng: s.eng || '', cells: Object.fromEntries(g.filter(x => x.g).map(x => [x.row, x.g])) })) });
+  const pend = ST.flatMap(x => x.g.filter(y => y.g === '')).length;
+  const code = JSON.stringify({ t: 'questlab-pb', v: score ? 2 : 1, ...(score ? { mode: 'score' } : {}), book: bookOf(c), cls: c, lesson: l, at: Date.now(), rows: ST.map(({ s, g }) => ({ sid: s.id, name: s.name, eng: s.eng || '', cells: Object.fromEntries(g.filter(x => x.g !== '').map(x => [x.row, x.g])) })) });
   const ta = $('#gCode'); ta.value = code; ta.hidden = false;
   try { await navigator.clipboard.writeText(code); toast(pend ? `복사했어요 · 검토 대기 ${pend}칸은 빠졌어요` : '복사했어요. 운영시스템 → 온라인 학습 탭에 붙여 넣어요') } catch (e) { ta.select(); toast('아래 칸의 코드를 직접 복사해 주세요') }
   try { await QL.fs.doc('grades/' + gKey(c, l)).set({ cls: c, lesson: l, sentAt: Date.now() }, { merge: true }) } catch (e) { }
