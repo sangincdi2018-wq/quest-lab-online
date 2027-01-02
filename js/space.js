@@ -80,7 +80,7 @@ function foeSync(){if(A.S.me&&!A.S.me.preview&&!A.S.subsReady)return;if(foeIn||d
  if(beat){foeBye(m[1]);setTimeout(()=>{if(shown&&P.foe===id&&f)foeCome(f)},2200)}else if(f)foeCome(f);else{setFoe(null);draw()}}
 function foeCome(f){if(dlgOpen()){setFoe(f);draw();return}cancelAnimationFrame(anim);anim=0;goal='';setFoe(f);foeIn=true;zigOn=false;clearTimeout(foeT);clearTimeout(zigT);$('#foe').className='';void $('#foe').offsetWidth;
  if(foe==='zig')zigT=setTimeout(()=>{zigOn=true;$('#foe').hidden=true;if(shown)paint(face1,0,0)},calm()?0:2850);draw();foeTrail();foeT=setTimeout(foeEnd,6200)}
-function foeEnd(){foeIn=false;zigOn=foe==='zig';$('#foe').classList.remove('in');document.querySelectorAll('.yell').forEach(y=>y.remove());const p=document.querySelector('.place.in');p&&p.classList.remove('in')}
+function foeEnd(){foeIn=false;zigOn=foe==='zig';$('#foe').classList.remove('in');document.querySelectorAll('.yell').forEach(y=>y.remove());const p=document.querySelector('.place.in');p&&p.classList.remove('in');fbPop()}
 function foeBye(t){clearTimeout(foeT);clearTimeout(zigT);const e=$('#foe');setFoe(null);foe=t;if(t==='zig'){foeIn=true;zigOn=false;draw();foeDraw();e.className='zig'}else{draw();foeDraw()}const css=e.style.cssText,h=e.innerHTML;foeIn=false;foe='';draw();e.innerHTML=h;e.style.cssText=css;e.className=t;e.hidden=false;void e.offsetWidth;e.classList.add('bye');confetti(50);toast(FOE[t].bye());setTimeout(()=>{if(!foe)e.hidden=true},calm()?0:1700)}
 const headAt=()=>{const p=PAL[P.pal],w=shipW(),ph=w*SZ.pod[1]/SZ.pod[0],H=w*RH,h=ph*.5+H;return[pos[0]*BOX.W,pos[1]*BOX.H-h/2+H*p[4]]};
 function foeDraw(){const e=$('#foe');if(!foe||foe==='zig'&&(!foeIn||zigOn)){e.hidden=true;return}
@@ -104,7 +104,7 @@ function hud(){const b=bank(),g=giftReady().length;$('#stars').innerHTML=STAR()+
 
 /* ---- 화면 그리기와 날기 ---- */
 const booksNow=()=>window.DSBooks?DSBooks.BOOKS.filter(b=>b.lv===A.BOOK&&b.lesson===L().n):[];
-const notesNew=()=>A.msgList().filter(A.msgNew).length+A.fbList().filter(A.fbNew).length;
+const fbNews=()=>A.fbAll().filter(A.fbNew).sort((a,b)=>(b.review.at||0)-(a.review.at||0)),notesNew=()=>A.msgList().filter(A.msgNew).length+fbNews().length;
 const SUB={before:()=>cnt(A.BOOK,L().n,'pre').join(' of ')+' done',after:()=>{const r=rev(L().n),t=cnt(A.BOOK,L().n,'post').join(' of ')+' done';return r&&!r.before&&r.left>=0&&!full(A.BOOK,L().n,'post')?t+(r.left?`, D-${r.left}`:', today'):t},library:()=>booksNow().length?'1 book this week':'No book this week',words:()=>'Tap to listen',points:()=>'Your online scores',notes:()=>{const n=notesNew();return n?`${n} new note${n>1?'s':''}`:'No new notes'}};
 function draw(){
  const W=document.documentElement.clientWidth,H=Math.max(innerHeight-76-Math.round($('#space').getBoundingClientRect().top+scrollY),420),tall=W<H*1.1,P=SPOT[tall?'tall':'wide'],u=tall?Math.min(W*.0238,H*.0140):Math.min(W*.0116,H*.0236);
@@ -163,7 +163,15 @@ function scoreView(){const N=A.LESSONS.map(l=>l.n),R=ROWS(),G=N.map(n=>R.map(r=>
  const tb=f=>{const I=[0,1,2,3].map(i=>f+i);return`<table><thead><tr><th scope="col">Week ${f/2+1} and ${f/2+2}</th>${I.map(i=>`<th scope="col">L${i+1}</th>`).join('')}</tr></thead><tbody>${R.map((r,k)=>`<tr><th scope="row">${r[0]}</th>${I.map(i=>`<td>${G[i]?cell(G[i][k]):cell(null)}</td>`).join('')}</tr>`).join('')}<tr class="tot"><th scope="row">Lesson score</th>${I.map(i=>`<td>${cell(tot[i]??null)}</td>`).join('')}</tr></tbody></table>`};
  return`<div class="sum"><p><strong>${T.reduce((a,b)=>a+b,0)}</strong><span>online score in Book ${bn(A.BOOK)}</span></p><p><strong>${Math.round(T.reduce((a,b)=>a+b,0)/T.length)}</strong><span>average lesson score out of 250</span></p></div><div class="skl"><p class="wk">By skill</p>${sk.map(([t,v])=>`<p><span>${t}</span><i><u style="width:${v||0}%"></u></i><b>${v===null?'–':v}</b></p>`).join('')}</div><p class="wk">By lesson</p>${tb(0)}${N.length>4?tb(4):''}<p class="cr">Skill scores are out of 100. Each row in the table is worth up to 50. “…” means your teacher is checking your work. A row you never start becomes −50 in your Point Book.</p>`}
 function noteView(){const M=A.msgList(),F=A.fbList(),d=t=>md(new Date(t));if(!M.length&&!F.length)return'<p class="empty">No notes yet. Your teacher\'s messages will land here.</p>';
- return M.map(m=>`<div class="nt">${A.msgNew(m)?'<u>New</u>':''}<b>${esc(m.by||'Teacher')}</b><small>${d(m.at)}</small><p>${esc(m.t)}</p>${A.msgNew(m)?`<button data-msgok="${esc(m.id)}">Got it</button>`:''}</div>`).join('')+F.map(x=>`<div class="nt">${A.fbNew(x)?'<u>New</u>':''}<b>Lesson ${x.lesson}, ${esc(actEn(x))}</b> ${x.review.ok===false?'<em class="no">Try again</em>':'<em>Checked</em>'}${x.review.score!=null?`<small>${esc(x.review.score)} / 100 · ${esc(x.review.by||'')}</small>`:''}${x.review.wcpm?`<small>${esc(x.review.wcpm)} words per minute</small>`:''}${x.review.fb?`<p>${esc(x.review.fb)}</p>`:''}${A.fbNew(x)?`<button data-fbok="${esc(x.id)}">Got it</button>`:''}</div>`).join('')}
+ return M.map(m=>`<div class="nt">${A.msgNew(m)?'<u>New</u>':''}<b>${esc(m.by||'Teacher')}</b><small>${d(m.at)}</small><p>${esc(m.t)}</p>${A.msgNew(m)?`<button data-msgok="${esc(m.id)}">Got it</button>`:''}</div>`).join('')+F.map(x=>`<div class="nt">${A.fbNew(x)?'<u>New</u>':''}<b>Lesson ${x.lesson}, ${esc(actEn(x))}</b> ${x.review.ok===false?'<em class="no">Try again</em>':'<em>Checked</em>'}${x.review.score!=null?`<small>${esc(x.review.score)} / 100</small>`:''}${x.review.wcpm?`<small>${esc(x.review.wcpm)} words per minute</small>`:''}${x.review.fb?`<p>${esc(x.review.fb)}</p>`:''}<button class="see" data-fb="${esc(x.id)}">See my work</button></div>`).join('')}
+/* 새 평가 알림: 로그인했을 때와 새 평가가 들어왔을 때 한 번. 닫아도 Teacher's Notes에 새 글로 남아요 */
+let fbId='';const popped=new Set();
+function fbPop(){if(!shown||foeIn||anim||dlgOpen())return false;const N=fbNews();if(!N.some(x=>!popped.has(A.fbKey(x))))return false;N.forEach(x=>popped.add(A.fbKey(x)));open('fbnew');return true}
+function fbNewView(){const N=fbNews();return`<div class="fbn"><ul>${N.slice(0,4).map(x=>`<li><b>Lesson ${esc(x.lesson)}</b>, ${esc(actEn(x))}</li>`).join('')}${N.length>4?`<li>and ${N.length-4} more</li>`:''}</ul><div class="fbb">${N.length?`<button data-fb="${esc(N[0].id)}">See my feedback</button>`:''}<button class="sub" data-fbx="1">Later</button></div></div>`}
+const fbSub=()=>A.fbAll().find(x=>x.id===fbId);
+function fbView(){const x=fbSub();if(!x)return'<p class="empty">This feedback is not here any more.</p>';const nx=fbNews().filter(y=>y.id!==x.id),bk=x.act==='E'?(window.DSBooks?DSBooks.BOOKS:[]).find(b=>b.lv===A.BOOK&&b.lesson===x.lesson):null,can=A.fbRedo(x)&&(bk||lesIdx(x.lesson)>=0&&A.ACTS.some(a=>a.id===x.act));
+ return DSFb.verdict(x)+DSFb.work(x)+(x.review.ok===false&&!A.fbRedo(x)?'<p class="cr">You already sent new work for this activity.</p>':'')+`<div class="fbb">${can?(bk?`<button data-book="${esc(bk.id)}">Do it again</button>`:`<button data-redo="${esc(x.act)}" data-n="${esc(x.lesson)}">Do it again</button>`):''}${nx.length?`<button class="${can?'sub':''}" data-fb="${esc(nx[0].id)}">Next feedback (${nx.length} more)</button>`:`<button class="${can?'sub':''}" data-fbx="1">Got it</button>`}</div>`}
+function fbOpen(id){fbId=id;open('fb');DSFb.audio(dlg,A.QL);const x=fbSub();if(x&&A.fbNew(x)){A.fbSee(x);draw()}}
 const actEn=x=>{const a=A.ACTS.find(a=>a.id===x.act);return a?a.en:x.actName||''};
 function libView(){const B=booksNow();return B.length?B.map(b=>`<button class="book" data-book="${b.id}"><img src="books/${b.dir}/1.${b.ext}" alt=""><span><b>${esc(b.title)}</b><small>Listen, read and answer questions.</small><small lang="ko">${esc(b.ko)}</small></span></button>`).join(''):'<p class="empty">There is no book for this lesson.</p>'}
 /* 레슨 지도: 지금 배우는 권의 레슨 8개 */
@@ -225,14 +233,15 @@ const VIEW={
  after:()=>['After Class',`Lesson ${L().n}. ${due(L().n)}`,bar('post')+prog('post')+rows('post')+HOWB+RULE],
  library:()=>['Library','Book of the week',libView()],words:()=>['Key Words','Tap a word to hear it',wordView()],
  points:()=>['My Progress',`${LVL()}, Book ${bn(A.BOOK)} online scores`,scoreView()],notes:()=>["Teacher's Notes",'Messages and feedback from your teacher',noteView()],
+ fbnew:()=>["You've got feedback!",'Your teacher checked your work',fbNewView()],fb:()=>{const x=fbSub();return[x?esc(actEn(x)):'Feedback',x?`Lesson ${esc(x.lesson)}, sent ${md(new Date(A.tsOf(x.at)))}`:'',fbView()]},
  lesson:()=>['Star Map',`${LVL()}, Book ${bn(A.BOOK)}`,lessonView()],deco:()=>['My Space','Use your stars to decorate',decoView()],guide:()=>['Guide',gl==='en'?'How online learning works':'온라인 학습, 이렇게 해요',guideView()],cal:()=>['Schedule',sl==='ko'?'언제 예습하고 언제 복습할까요?':'When is Before Class? When is After Class?',calView()],pal:()=>['My Friend','Pick who flies with you',palView()]};
 const MENU={lesson:'rocket',deco:'station',pal:'ufo',guide:'satellite',cal:'comet'};let dlg,last='';
 const dlgOpen=()=>dlg&&dlg.open;
-function open(k){last=k;const[t,p,b]=VIEW[k]();
+function open(k){last=k;const[t,p,b]=VIEW[k]();if(k==='fb'||k==='fbnew')k='notes';
  dlg.innerHTML=`<div class="hero">${NAME[k]?`${k==='after'&&foe?`<img class="fo" src="img/space/f-${foe}.webp" alt="">`:''}<img src="img/space/p-${k}.webp" alt="">`:`<img class="sm" src="img/space/t-${MENU[k]}.webp" alt="">`}</div><button class="x" aria-label="Back to space">✕</button><div class="hd">${MENU[k]?`<img src="img/${P.pal}.png" alt="">`:face(k)}<div><h2 id="dh">${t}</h2><p>${p}</p></div></div><div class="bd">${b}</div>`;
  if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
 /* 창을 연 채로 내용만 새로: 스크롤과 쓰던 이름, 펼친 가이드는 그대로 */
-function again(){if(!dlgOpen())return;const y=dlg.scrollTop,nm=$('#nm'),v=nm&&nm.value;if(nm&&document.activeElement===nm)return;if(last==='guide'&&gt==='act')return;open(last);dlg.scrollTop=y;if(v&&$('#nm'))$('#nm').value=v}
+function again(){if(!dlgOpen())return;const y=dlg.scrollTop,nm=$('#nm'),v=nm&&nm.value;if(nm&&document.activeElement===nm)return;if(last==='fb'||last==='guide'&&gt==='act')return;open(last);dlg.scrollTop=y;if(v&&$('#nm'))$('#nm').value=v}
 let tt;function toast(m){const e=$('#toast');(dlgOpen()?dlg:$('#space')).append(e);e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{e.classList.remove('on')},2800)}
 function put(k,m){if(!isOut(k))P.out.push(k);fresh=k;pup=null;keep();dlg.close();draw();confetti();toast(m)}
 function act(d){const y=dlg.scrollTop,re=q=>{keep();draw();open(last);dlg.scrollTop=y;const b=q&&document.querySelector(q);b&&b.focus({preventScroll:true})};
@@ -250,12 +259,15 @@ function click(e){if(!shown)return;if(e.target===dlg){dlg.close();return}const b
  else if(d.sl!==undefined){pick(+d.sl);dlg.close();draw();const n=!full(A.BOOK,L().n,'pre')?'before':!full(A.BOOK,L().n,'post')?'after':'';if(n)visit(n)}
  else if(d.go!==undefined){pick(+d.go);draw();open('after')}
  else if(d.race){if(foeA&&foeA.act){pick(lesIdx(foeA.n));A.start(foeA.act)}}
+ else if(d.fb)fbOpen(d.fb)
+ else if(d.fbx)dlg.close()
+ else if(d.redo){pick(lesIdx(+d.n));A.start(d.redo)}
  else if(d.act){touched=true}
  else if(d.book){dlg.close();hide()}
  else if(d.kw||d.gl||d.gt||d.sb||d.cl||d.st||d.sg){const[a,v]=Object.entries(d)[0],y=dlg.scrollTop;if(a==='gl')gl=v;else if(a==='gt')gt=v;else if(a==='sb')sb=+v;else if(a==='cl')sl=v;else if(a==='st'){st=v;sb=0}else if(a==='sg'){sg=v;sb=0}else kw=v;open(last);dlg.scrollTop=y;document.querySelector(`[data-${a}='${v}']`).focus({preventScroll:true})}}
 function build(){const s=$('#space');s.innerHTML=STAGE;dlg=$('#dlg');
  $('#sky').addEventListener('click',e=>{const r=$('#stage').getBoundingClientRect(),q=shipW();fly('',[Math.min(BOX.W-q*.6,Math.max(q*.6,e.clientX-r.left))/BOX.W,Math.min(BOX.H-q*.6,Math.max(q,e.clientY-r.top))/BOX.H])});
- dlg.addEventListener('close',()=>{if(!shown)return;const b=document.querySelector(`#space [data-k="${last}"]`);b&&b.focus({preventScroll:true});setTimeout(()=>{if(shown)foeSync()},250)});
+ dlg.addEventListener('close',()=>{if(!shown)return;const b=document.querySelector(`#space [data-k="${last}"]`);b&&b.focus({preventScroll:true});setTimeout(()=>{if(shown&&!dlgOpen()&&!fbPop())foeSync()},250)});
  document.addEventListener('click',click);let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(shown)draw()},100)});document.fonts&&document.fonts.ready.then(()=>{if(shown)draw()})}
 const skin=on=>{$('#css-sp').media=on?'all':'not all';$('#css-app').media=on?'not all':'all';$('#space').hidden=!on;$('#app').hidden=on};
 function hide(out){if(out)uid=null;if(!shown)return;shown=false;cancelAnimationFrame(anim);if(anim){anim=0;goal=''}if(foeIn)foeEnd();if(dlg&&dlg.open)dlg.close();skin(0)}
@@ -267,8 +279,8 @@ function show(app){A=app;if(!dlg)build();user();
  draw();again();
  const e=earned(),up=lastEarned!==null&&retSec&&e>lastEarned?e-lastEarned:0;lastEarned=e;
  if(!was&&retSec){const sec=retSec,k=sec==='pre'?'before':'after';retSec='';at=k;draw();if(up){confetti(60);toast(`You earned ${up===1?'a star':up+' stars'}! You have ${bank()} now.`)}
-  const f=findFoe();if(!full(A.BOOK,L().n,sec)&&(f?f.id:'')===P.foe){open(k);return}if(up){setTimeout(()=>{if(shown)foeSync()},1600);return}}
- foeSync()}
+  const f=findFoe();if(!full(A.BOOK,L().n,sec)&&(f?f.id:'')===P.foe){open(k);return}if(up){setTimeout(()=>{if(shown&&!fbPop())foeSync()},1600);return}}
+ if(!fbPop())foeSync()}
 /* 활동을 시작하고 끝낼 때 index.html이 알려 줘요 */
 function started(a){const x=A&&A.ACTS.find(y=>y.id===a);if(x){retSec=x.sec;touched=true}}
 function result(a,ok,n,first){if(!A||!A.S.me)return false;const f=findFoe();if(first||!f||f.t!=='zig'||f.n!==L().n||f.act!==a||!n||ok/n<=f.now+1e-9)return false;P.won.push(f.id);keep();return true}

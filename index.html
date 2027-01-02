@@ -198,7 +198,7 @@ textarea.long{min-height:260px;line-height:1.7}
 <script src="js/schedule.js?v=fe2f5afe"></script>
 <script src="js/cloud.js?v=8806da00"></script>
 <script src="js/books.js?v=1578cfb4"></script>
-<link rel="stylesheet" href="css/act.css?v=de2564ef"><script src="js/space.js?v=33bbc26f"></script><script src="js/act.js?v=8bd528dc"></script></head><body>
+<link rel="stylesheet" href="css/act.css?v=2a77ef80"><script src="js/feedback.js?v=1acbb912"></script><script src="js/space.js?v=ada769e5"></script><script src="js/act.js?v=8bd528dc"></script></head><body>
 <div id="space" hidden></div>
 <div class="app" id="app">
 <header class="topbar"><div class="in"><button class="back" id="back" aria-label="첫 화면으로" hidden>‹</button><span class="logo" id="logo"></span><span class="lv" id="lv">Seed 1</span><span class="pts" id="pts">0 P</span></div></header>
@@ -272,6 +272,10 @@ const QL=window.QL||{on:false};
 const LSK=()=>'sic-learn-v2'+(S.me?':'+S.me.sid:'');
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(LSK())||'null');Object.assign(S,{name:v?.name||'',points:v?.points||0,done:v?.done||{},outbox:v?.outbox||[],fbSeen:v?.fbSeen||{},drafts:v?.drafts||{}})}catch(e){}};
 if(!QL.on)load();
+/* ?demo=1&fb=1: 로그인 없이 평가 화면을 볼 수 있게 가상 평가를 넣어요 */
+if(!QL.on&&/[?&]fb=1/.test(location.search)){const t=Date.now();S.mySubs=[
+ {id:'demo1',book:'SD1-2',lesson:1,act:'D',kind:'writing',status:'done',at:t-864e5,texts:[{q:'예시',a:'I want to join the soccer club.'},{q:'예시',a:'She practice every day.'}],review:{ok:false,score:60,fb:'Your first sentence is great! In the second one, "she" needs "practices". Fix it and send it again.',by:'Claude',at:t}},
+ {id:'demo2',book:'SD1-2',lesson:1,act:'R',kind:'audio',status:'done',at:t-864e5,audio:{path:''},sec:42,review:{ok:true,wcpm:88,fb:'Clear voice and good speed. Well done!',by:'Teacher',at:t-1}}]}
 const save=()=>{try{localStorage.setItem(LSK(),JSON.stringify({name:S.name,points:S.points,done:S.done,outbox:S.outbox,fbSeen:S.fbSeen||{},drafts:S.drafts||{}}))}catch(e){}};
 /* 선생님께 보내기 (Firebase): 글·퀴즈 결과는 보낼 때까지 이 기기에 줄 세워 둬요 */
 const live=()=>QL.on&&S.me&&!S.me.preview;
@@ -287,12 +291,18 @@ function queueSub(d){if(!live())return;S.outbox.push({book:BOOK,...d});save();fl
 const actName=a=>(ACTS.find(x=>x.id===a)||{}).name||a;
 /* 선생님 한마디: 지금 레슨 것 + 다른 레슨이라도 아직 안 읽은 것 · 다시 해 와야 하는 것 */
 const tsOf=t=>t&&t.toMillis?t.toMillis():(+t||0);
-const fbNew=x=>!(S.fbSeen||{})[x.id+':'+(x.review.at||0)];
+const fbKey=x=>x.id+':'+(x.review.at||0);
+/* 한마디 없이 확인만 된 것은 2주 안의 것만 새 평가로 알려요 */
+const fbNew=x=>!(S.fbSeen||{})[fbKey(x)]&&!!(x.review.fb||x.review.ok===false||x.review.wcpm||Date.now()-(x.review.at||0)<14*864e5);
+const fbSee=x=>{(S.fbSeen=S.fbSeen||{})[fbKey(x)]=1;save()};
+const fbAll=()=>(S.mySubs||[]).filter(x=>(x.book||'SD1-2')===BOOK&&x.status==='done'&&x.review);
+/* 이 활동에서 가장 최근에 받은 평가와, 그 뒤에 새로 낸 것이 있는지 */
+function fbOf(act){const X=(S.mySubs||[]).filter(x=>(x.book||'SD1-2')===BOOK&&x.lesson===L().n&&x.act===act),x=fbAll().filter(y=>X.includes(y)).sort((a,b)=>tsOf(b.at)-tsOf(a.at))[0];return x?{x,sent:X.some(y=>y.status==='new'&&(tsOf(y.at)||Infinity)>tsOf(x.at))}:null}
 const fbRedo=x=>x.review.ok===false&&!(S.mySubs||[]).some(y=>(y.book||'')===(x.book||'')&&y.lesson===x.lesson&&y.act===x.act&&tsOf(y.at)>tsOf(x.at));
 /* 선생님이 제출물과 상관없이 보낸 한마디: 30일 안의 것, 새 것 먼저 */
 const msgNew=m=>!(S.fbSeen||{})['m:'+m.id];
 function msgList(){return (S.msgs||[]).filter(m=>m&&m.t&&Date.now()-m.at<30*864e5).sort((a,b)=>(msgNew(b)-msgNew(a))||(b.at-a.at)).filter((m,i)=>msgNew(m)||i<3).slice(0,8)}
-function fbList(){const cur=L().n;return (S.mySubs||[]).filter(x=>(x.book||'SD1-2')===BOOK&&x.status==='done'&&x.review&&(x.review.fb||x.review.ok===false||x.review.wcpm)).filter(x=>x.lesson===cur||fbNew(x)||fbRedo(x)).sort((a,b)=>(fbRedo(b)-fbRedo(a))||(fbNew(b)-fbNew(a))||((b.review.at||0)-(a.review.at||0))).slice(0,6)}
+function fbList(){const cur=L().n;return fbAll().filter(x=>x.lesson===cur||fbNew(x)||fbRedo(x)).sort((a,b)=>(fbRedo(b)-fbRedo(a))||(fbNew(b)-fbNew(a))||((b.review.at||0)-(a.review.at||0))).filter((x,i)=>fbNew(x)||fbRedo(x)||i<12)}
 let voice=null;
 const pickVoice=()=>{try{const vs=speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));voice=vs.find(v=>/US/.test(v.lang)&&/female|samantha|google|aria|jenny/i.test(v.name))||vs.find(v=>/US/.test(v.lang))||vs[0]||null}catch(e){}};
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
@@ -635,10 +645,14 @@ function draw(){
  DSSpace.hide();header();
  $('#side').innerHTML=side();
  $('#main').innerHTML=S.screen==='result'?result():qhead()+`<div class="qcard">${crew(({V:'juno',R:'juno',S:'juno',D:'rosie',M:'qbot',W:'rosie',K:'ollie',C:'ollie',P:'moki',X:'ollie',N:'qbot',G:'ollie',T:'juno'})[S.act]||'moki','helper')}${item()}</div>`;
+ fbPanel();
  window.scrollTo(0,0);
 }
+/* 활동을 다시 열면 첫 문제 위에 그 활동의 평가를 보여 줘요 */
+function fbPanel(){if(S.screen!=='item'||S.i||S.pick!==null)return;const f=fbOf(S.act),q=f&&$('#main .qcard');if(!q)return;q.insertAdjacentHTML('beforebegin',DSFb.panel(f.x,f.sent,S.fbOpen));if(fbNew(f.x))fbSee(f.x);
+ const d=$('#main .fbk .mine'),go=()=>{if(d.open&&!d.dataset.on){d.dataset.on=1;DSFb.audio(d,QL)}};d.addEventListener('toggle',()=>{S.fbOpen=d.open;go()});go()}
 /* 첫 화면에 넘겨 주는 것 */
-const APP={S,QL,L,LEVELS,ACTS_SD,ACTS_SP,get LESSONS(){return LESSONS},get ACTS(){return ACTS},get BOOK(){return BOOK},get LV(){return LV},get LVN(){return LVN},live,tsOf,msgList,fbList,msgNew,fbNew,start,secStat};
+const APP={S,QL,L,LEVELS,ACTS_SD,ACTS_SP,get LESSONS(){return LESSONS},get ACTS(){return ACTS},get BOOK(){return BOOK},get LV(){return LV},get LVN(){return LVN},live,tsOf,msgList,fbList,msgNew,fbNew,fbRedo,fbSee,fbKey,fbAll,start,secStat};
 function pop(n){if(DSAct.on)return;const p=$('#pts');p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump');const r=p.getBoundingClientRect(),f=document.createElement('div');f.className='float';f.textContent='+'+n;f.style.left=r.left+'px';f.style.top=(r.bottom+4)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1100)}
 /* 포인트: 예습·복습을 다 끝내면 각 50, 그 구역 정답률 80% 이상이면 +10. 처음 푼 결과만 인정 */
 function secStat(sec){const A=avail().filter(a=>a.sec===sec),D=A.map(a=>S.done[key(a.id)]).filter(Boolean);const ok=D.reduce((s,r)=>s+r.ok,0),n=D.reduce((s,r)=>s+r.n,0);return{all:A.length,done:D.length,rate:n?ok/n:0}}
@@ -646,7 +660,7 @@ function secStat(sec){const A=avail().filter(a=>a.sec===sec),D=A.map(a=>S.done[k
 function mergeSubs(){let add=0;for(const s of [...S.mySubs].sort((a,b)=>(tsOf(a.at)||Infinity)-(tsOf(b.at)||Infinity))){const B=s.book||'SD1-2',k=`${B==='SD1-2'?'':B+':'}L${s.lesson}-${s.act}`;if(!/^[A-DF-Z]$/.test(s.act||'')||S.done[k])continue;S.done[k]=s.n?{ok:s.ok||0,n:s.n}:{ok:1,n:1};add++}
  if(!add)return;const keep=S.lesson;LESSONS.forEach((_,i)=>{S.lesson=i;award()});S.lesson=keep;save()}
 function award(){let g=0;for(const sec of['pre','post']){const st=secStat(sec),k=key('bonus-'+sec);if(st.done===st.all&&!S.done[k]){const p=50+(st.rate>=.8?10:0);S.done[k]={p,rate:Math.round(st.rate*100)};S.points+=p;g+=p}}return g}
-function start(a){DSSpace.started(a);S.rt=null;S.recing=false;S.tm=null;S.best=0;clearInterval(S.tick);S.rec=null;S.mt=null;S.act=a;S.items=buildItems(a);S.i=0;S.res=[];S.pick=null;S.gain=0;S.used=[];S.typed=null;S.tries=0;S.f1=S.f2='';S.texts=[];S.sendErr='';S.sending=false;S.screen='item';if(['read','rule'].includes(S.items[0].t))S.res=[];render()}
+function start(a){DSSpace.started(a);S.fbOpen=false;S.rt=null;S.recing=false;S.tm=null;S.best=0;clearInterval(S.tick);S.rec=null;S.mt=null;S.act=a;S.items=buildItems(a);S.i=0;S.res=[];S.pick=null;S.gain=0;S.used=[];S.typed=null;S.tries=0;S.f1=S.f2='';S.texts=[];S.sendErr='';S.sending=false;S.screen='item';if(['read','rule'].includes(S.items[0].t))S.res=[];render()}
 function answer(ok,pick){S.pick=pick;S.res[S.i]=ok;save();render()}
 function go(){
  S.rec=null;S.mt=null;S.i++;S.pick=null;S.used=[];S.typed=null;S.tries=0;
@@ -657,7 +671,6 @@ function go(){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.msgok){(S.fbSeen=S.fbSeen||{})['m:'+b.dataset.msgok]=1;save();render();return}
- if(b.dataset.fbok){const x=(S.mySubs||[]).find(y=>y.id===b.dataset.fbok);if(x){(S.fbSeen=S.fbSeen||{})[x.id+':'+(x.review.at||0)]=1;save();render()}return}
  if(b.id==='logout'){S.unFb&&S.unFb();S.unMsg&&S.unMsg();S.mySubs=[];S.msgs=[];S.subsReady=false;QL.auth.signOut();return}
  if(b.id==='back'||b.id==='home'){hush();S.screen='home';render();return}
  if(b.id==='again'){start(S.act);return}

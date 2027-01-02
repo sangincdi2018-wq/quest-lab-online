@@ -54,3 +54,12 @@ body.sp::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-g
 .sp .qcard:has(>.patt)>*{grid-column:2}.sp .qcard:has(>.patt)>.speak{justify-self:start}.sp .qcard>.patt{grid-column:1;grid-row:1/span 30;margin:0;align-self:start}
 .sp .main{max-width:420px;margin-inline:auto}.sp .ghost{max-width:420px;margin-inline:auto}}
 @media(max-width:600px){.sp .topbar{padding:10px 10px 0}.sp .topbar .in{gap:7px}.sp .back{width:48px;padding:0;text-align:center;font-size:24px}.sp .back span{display:none}.sp .lv{font-size:16px;padding-right:14px}.sp .pts{padding:0 12px}.sp .shell{padding:12px 10px 32px}.ahead{gap:10px}.sp .atitle{font-size:27px}.sp .asub{font-size:14px}.sp .qcard{padding:18px 16px}.segs{gap:4px}.sp .patt{padding:14px 16px}.sp .patt .pp{font-size:23px}}
+/* 평가 보기: js/feedback.js (첫 화면 창과 활동 화면에서 함께 써요) */
+.fbk{background:#fffdf8;color:#22304a;border-radius:20px;padding:14px 18px;margin:0 0 14px;text-align:left}
+.fbv{background:#e4f2e6;color:#22304a;border-radius:16px;padding:13px 16px}.fbv.no{background:#fdebe5}
+.fbv p{margin:0}.fbv .st{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;font-size:16px}.fbv .st b{font-size:19px;color:#2f5a3a}.fbv.no .st b{color:#b0341f}.fbv strong{font-size:26px;line-height:1.1}
+.fbv .fbms{margin-top:7px;font-size:17px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}.fbv small,.fbw small{color:#5b6577;font-size:14px}.fbv small{display:block;margin-top:5px}
+.fbw .h{font-weight:600;font-size:17px;margin:16px 0 8px}.fbw audio{width:100%;display:block;margin-bottom:8px}.fbw .fbtx{margin:2px 0 0;font-size:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.fbw .fbt,.fbw details{border-top:1px solid #e6e1d5;padding:10px 0}.fbk summary,.fbw summary{cursor:pointer;font-weight:600;min-height:44px;line-height:44px}.fbk .mine .h{display:none}.fbk .sent{margin:10px 0 0;font-size:15px;color:#5b6577}
+.fbb{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.fbb button,.nt button.see{min-height:48px;padding:0 22px;border-radius:24px;background:#1d2f4f;color:#fff;font-weight:600;font-size:17px}.fbb button.sub{background:#e9e6fb;color:#1d2f4f}
+.fbn{text-align:center;padding:6px 0 4px}.fbn ul{list-style:none;margin:0 0 4px;padding:0}.fbn li{padding:8px 0;font-size:17px}.fbn li b{font-weight:600}.fbn .fbb{justify-content:center}.fbn .fbb button{min-height:54px;font-size:19px;padding:0 30px}
