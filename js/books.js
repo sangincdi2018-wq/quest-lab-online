@@ -1,5 +1,6 @@
 /* 이번 주 책 (이북 읽기) — 읽기 화면과 책 내용이 모두 이 파일에 있어요.
-   학생 화면(index.html)은 DSBooks.card(QL_BOOK 값, 레슨 번호, 학생ID)로 카드를 넣고, DSBooks.open(책, ctx)로 열어요.
+   학생 화면(js/space.js)의 Library는 DSBooks.ebooks(권, 레슨)을 '이번 레슨 책'으로, BOOKS를 '더 읽기'로 보여 주고 DSBooks.open(책, ctx)로 열어요.
+   이번 레슨 책(April 전자책)은 ebooks/{sp2-b2-l1}/에 index.html, voice.js(녹음 음성), cover.webp가 한 벌씩 있고, 제목은 아래 EB에 있어요.
    책 추가: BOOKS에 한 권을 넣고 그림을 books/{dir}/1.. 순서로 둬요. 포인트와 레슨 완료 수에는 들어가지 않아요. */
 (function () {
   const FKB = 'https://freekidsbooks.org/wp-content/uploads/';
@@ -587,8 +588,63 @@
         ["In his third idea, who is the sun like?", ["Father", "Mother", "a teacher"], 0],
         ["According to the books, why do we have night?", ["The sun gets tired.", "The moon covers the sun.", "Our part of the earth turns away from the sun."], 2]] }];
 
+  /* April 전자책: 레슨 1~8 순서로 [제목, 소개]. 책 안에 녹음 음성, 단어, 문법, 퀴즈, 게임이 들어 있어요 */
+  /* EB 시작 */
+  const EB = {
+    'SD1-2': [
+      ["The Rain Band", "Six friends. No plan. Then it starts to rain!"],
+      ["Who Is Singing?", "“La, la, la!” Max hears a song. Who can it be?"],
+      ["The Penguin Spin", "Pogo can’t dance. Or can he?"],
+      ["Hic! at the Concert", "Finn is a loud fan. Can he listen quietly?"],
+      ["The Empty Store", "Ruby’s street has almost everything. What is missing?"],
+      ["Hello, Up There!", "Dot says hello to everyone. Why doesn’t George say hello back?"],
+      ["Where Is the Picnic?", "Finn’s map has one road and one big X. Uh-oh!"],
+      ["Coco’s Magic Class", "The hat is empty. Will the trick ever work?"]],
+    'SD2-2': [
+      ["The Box Under the Oak Tree", "“Come with me,” says Grandpa. What is hiding under the old tree?"],
+      ["The Sleepy Tulip", "A million tulips are open. One little tulip is not. Why?"],
+      ["Dusty’s Long Trip", "A little piece of dust wants to see his cousin. But the city turns yellow!"],
+      ["Coco’s Birthday Cake", "Coco wants a strawberry cake in the fall. Uh-oh!"],
+      ["Pogo and the Red Kite", "Pogo can’t fly. But maybe his kite can!"],
+      ["The Little Red Square", "Little Red is flat and quiet. But he wants to move!"],
+      ["Bo’s Big Breath", "Bo blows and blows. “Pffft!” says the trombone."],
+      ["Light for Dot’s Island", "The island is dark at night. Can the wind help?"]],
+    'SP1-2': [
+      ["The Extra-Long Scarf", "One giraffe. One cold neck. One smart idea."],
+      ["The Case of the Missing Money", "Ten dollars are gone. Who took them?"],
+      ["Eight Weeks to the Sky", "Pogo is a penguin with a very big dream."],
+      ["Ruby’s Tiny Hat Shop", "The shop is small. The idea is big!"],
+      ["Who Ate the Sun?", "It is eleven in the morning. Why is it dark?"],
+      ["The Sunshine Ice Cream Truck", "Puff, puff! This truck needs a bright idea."],
+      ["The Firefly Moon", "Boom! The lights are out, and the show is tonight."],
+      ["The Old Lamp’s Story", "One street. Many nights. One old lamp remembers."]],
+    'SP2-2': [
+      ["The Dino Sticker Rush", "Everyone wants dino stickers. Can Max keep them in stock?"],
+      ["The $3 Market", "One price for everything. What could go wrong?"],
+      ["Pogo’s Strange Smoothie", "Seaweed? Onion? Will anyone take a second sip?"],
+      ["The Robot Nobody Wanted", "It is old and broken. But wait until you press the red button!"],
+      ["The Last Racer", "Clack! Clack! Finn’s bike won’t move. Who will stop to help?"],
+      ["Taxi Driver Pogo", "Ten umbrellas in a taxi? What a silly rule!"],
+      ["The Lost Snowplow", "So much snow, and no snowplow. Only Biscuit knows where it is!"],
+      ["Gigi and the Quiet Train", "Chugga-chugga! Toot! Can two magnets help Gigi sleep?"]],
+    'SP3-2': [
+      ["Dinner in the Dark", "The lights go out. The guests are hungry. Who can save dinner?"],
+      ["The Light Across the River", "The phones are dead. A light is flashing. What does it say?"],
+      ["Grandma’s Old Radio", "A hall full of new machines, and one old radio. Which one will save the day?"],
+      ["Follow That Bee!", "One small bee finds a big secret. How will she tell her friends?"],
+      ["Who Took the Moon?", "Max is painting the moon, but the moon will not sit still!"],
+      ["The Moon Club", "Three friends. Three ways to see the moon. Which one is the best?"],
+      ["The Shadow at the Cabin", "A full moon. A dark cabin. Who is scratching at the door?"],
+      ["The Dragon Who Ate the Sun", "It is only a play, until the dragon really swallows the sun!"]] };
+  /* EB 끝 */
+  const EBOOKS = Object.entries(EB).flatMap(([lv, L]) => L.map(([title, sub], i) => {
+    const dir = `ebooks/${lv.toLowerCase().replace('-', '-b')}-l${i + 1}`;
+    return { eb: true, id: `eb-${lv}-${i + 1}`, lv, lesson: i + 1, title, sub, url: `${dir}/index.html`, cover: `${dir}/cover.webp` };
+  }));
+  const ebooks = (lv, lesson) => EBOOKS.filter(b => b.lv === lv && b.lesson === lesson);
+
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const byId = id => BOOKS.find(b => b.id === id);
+  const byId = id => BOOKS.find(b => b.id === id) || EBOOKS.find(b => b.id === id);
   const img = (b, i) => `books/${b.dir}/${i + 1}.${b.ext}`;
   const words = b => b.pages.flat().join(' ').split(/\s+/).length;
   const STEPS = [['First', '처음에 무슨 일이 있었나요?'], ['Next', '그다음에는요?'], ['Then', '그러고 나서 어떻게 됐나요?'], ['Finally', '마지막에는 어떻게 끝났나요?']];
@@ -616,28 +672,25 @@
 .dsb .th{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px}.dsb .th button{border:3px solid var(--line);border-radius:16px;overflow:hidden;padding:0;background:var(--card);font-size:14px}.dsb .th img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.dsb .th [aria-pressed=true]{border-color:var(--sun);background:#ffc83d55}
 .dsb .st4{display:grid;gap:10px;margin-top:12px}.dsb .st4 div{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:10px 14px}.dsb .st4 b{font:400 22px Jua,sans-serif;margin-right:8px}.dsb .st4 textarea{display:block;width:100%;margin-top:6px;border:2px solid var(--line);border-radius:12px;background:var(--bg,#fff9ef);color:inherit;padding:8px 12px;font:inherit;font-size:18px;line-height:1.4;min-height:46px;resize:none;field-sizing:content;max-height:120px}.dsb .st4 textarea[readonly]{border-style:dashed}
 .dsb .cr{font-size:13px;color:var(--sub);margin-top:18px;border-top:2px solid var(--line);padding-top:12px;overflow-wrap:anywhere}.dsb .cr a{color:inherit}
+.dsbe{display:flex;flex-direction:column;overflow:hidden}.dsbe .hd{margin:0;padding:6px 12px}.dsbe .x{width:44px;height:44px}.dsbe iframe{flex:1;width:100%;border:0;min-height:0;background:#fff}.dsbe .ld{text-align:center;padding:24px;color:var(--sub)}
 .bkcard{display:flex;gap:16px;align-items:center;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
 .bkcard img{width:132px;aspect-ratio:4/3;object-fit:cover;border-radius:14px;flex:none}.bkcard b{display:block;font:400 21px/1.2 Jua,sans-serif}.bkcard small{color:var(--sub);font-size:14px;display:block;margin-top:2px}.bkcard .go{color:var(--brand);font-weight:700;font-size:15px;margin-top:6px;display:block}
 @media(max-width:480px){.bkcard img{width:104px}.dsb .nav{flex-wrap:wrap}.dsb .nav .speak{order:-1;width:100%;justify-content:center}}`;
   const addCss = () => { if (document.getElementById('dsb-css')) return; const s = document.createElement('style'); s.id = 'dsb-css'; s.textContent = css; document.head.appendChild(s) };
 
+  const isRead = (id, sid) => !!(recs(sid)[id] || {}).read;
   function cardOf(b, sid) {
     const r = recs(sid)[b.id] || {};
+    if (b.eb) return `<button class="bkcard" data-book="${b.id}"><img src="${b.cover}" alt="" loading="lazy"><span><b>${esc(b.title)}</b><small>${esc(b.sub)}</small><span class="go">${r.read ? '✓ 다 읽었어요 · 다시 읽기' : '읽기 시작'}</span></span></button>`;
     const st = r.sent ? '✓ 다 했어요 · 다시 읽기' : r.quiz ? `퀴즈 ${r.quiz[0]}/${r.quiz[1]} · 녹음이 남았어요` : r.read ? '다 읽었어요 · 퀴즈가 남았어요' : '읽기 시작';
     return `<button class="bkcard" data-book="${b.id}"><img src="${img(b, 0)}" alt="" loading="lazy"><span><b>${esc(b.title)}</b><small>${esc(b.ko)}</small><small>${b.pages.length}쪽 · ${words(b)}단어</small><span class="go">${st}</span></span></button>`;
   }
-  function card(lv, lesson, sid) {
-    const L = BOOKS.filter(b => b.lv === lv && b.lesson === lesson);
-    if (!L.length) return '';
-    addCss();
-    return `<p class="sec">Book of the Week <span>이번 주 책 · 선택 활동</span></p>${L.map(b => cardOf(b, sid)).join('')}`;
-  }
-
   let V = null;
   const TT = () => V.ctx.say ? V.ctx : TTS;
   const hush = () => { V && V.run++; try { TT().hush() } catch (e) { } };
   function open(id, ctx) {
     const b = byId(id); if (!b) return;
+    if (b.eb) return openE(b, ctx || {});
     close(true); addCss();
     const el = document.createElement('div'); el.className = 'dsb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', b.title);
     V = { b, ctx: ctx || {}, el, step: 'read', p: 0, run: 0, q: 0, pick: null, ok: 0, rec: null, page: null, last: document.activeElement };
@@ -650,6 +703,25 @@
     el.addEventListener('touchend', e => { if (!x0 || !V || V.step !== 'read') return; const t = e.changedTouches[0], dx = t.clientX - x0[0], dy = t.clientY - x0[1]; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) turn(dx < 0 ? 1 : -1) });
     document.body.appendChild(el); V.ov = document.body.style.overflow; document.body.style.overflow = 'hidden';
     draw();
+  }
+  /* April 전자책은 책 파일을 그대로 전체 화면에 띄워요. 책 안의 코드는 앱의 로그인이나 저장 내용에 닿지 못하게 따로 가둬요(sandbox) */
+  let E = null;
+  function openE(b, ctx) {
+    close(true); closeE(true); addCss(); const sid = ctx.me ? ctx.me.sid : '';
+    const el = document.createElement('div'); el.className = 'dsb dsbe'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', b.title);
+    el.innerHTML = `<div class="hd"><button class="x" aria-label="닫기">✕</button><b>${esc(b.title)}</b></div><p class="ld">책을 여는 중이에요…</p><iframe src="${b.url}" title="${esc(b.title)}" sandbox="allow-scripts" allow="autoplay"></iframe>`;
+    const f = el.querySelector('iframe'); f.onload = () => { const p = el.querySelector('.ld'); p && p.remove(); f.focus() };
+    el.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('.x')) closeE() });
+    const msg = e => { if (e.source !== f.contentWindow || !e.data) return; if (e.data.dsbook === 'read') mark(sid, b.id, { read: 1 }); if (e.data.dsbook === 'close') closeE() };
+    const key = e => { e.stopPropagation(); if (e.key === 'Escape') closeE() };
+    addEventListener('message', msg); document.addEventListener('keydown', key, true);
+    E = { el, ctx, msg, key, ov: document.body.style.overflow, last: document.activeElement };
+    document.body.appendChild(el); document.body.style.overflow = 'hidden'; el.querySelector('.x').focus();
+  }
+  function closeE(quiet) {
+    if (!E) return; const v = E; E = null;
+    removeEventListener('message', v.msg); document.removeEventListener('keydown', v.key, true); document.body.style.overflow = v.ov || ''; v.el.remove();
+    if (!quiet) { v.ctx.onClose && v.ctx.onClose(); try { v.last && v.last.isConnected && v.last.focus() } catch (e) { } }
   }
   function close(quiet) {
     if (!V) return; hush(); const v = V;
@@ -719,7 +791,7 @@
       case 'qnext': if (v.q + 1 < v.b.quiz.length) { v.q++; v.pick = null } else {
         const first = !(recs(v.sid)[v.b.id] || {}).quiz, n = v.b.quiz.length;
         if (first) mark(v.sid, v.b.id, { quiz: [v.ok, n] });
-        if (v.ctx.me && v.ctx.queueSub) v.ctx.queueSub({ lesson: v.b.lesson, act: 'E', actName: `이번 주 책 · ${v.b.title}`, kind: 'quiz', ok: v.ok, n, status: 'auto', first, ai: { status: 'off' } });
+        if (v.ctx.me && v.ctx.queueSub) v.ctx.queueSub({ lesson: v.b.lesson, act: 'E', actName: `Library 책 · ${v.b.title}`, kind: 'quiz', ok: v.ok, n, status: 'auto', first, ai: { status: 'off' } });
         v.step = 'rec'
       } draw(); break;
       case 'rec': startRec(); break;
@@ -745,17 +817,18 @@
     v.sending = true; v.err = ''; draw();
     const Q = v.ctx.QL, what = b.task === 'page' ? `${v.page + 1}쪽 읽기` : '줄거리 말하기', ai = !!(window.QL_AI && QL_AI.rec && v.ctx.me.ai === true);
     const texts = ai ? [b.task === 'page' ? { tag: '읽을 글', q: '', a: b.pages[v.page].join(' ').slice(0, 2500) } : { tag: '책 내용', q: b.title, a: b.pages.map(p => p.join(' ')).join('\n').slice(0, 8000) }] : undefined;
-    Q.uploadAudio(v.rec.blob, 'E', b.lesson, ai).then(audio => Q.submit(v.ctx.me, { lesson: b.lesson, act: 'E', actName: `이번 주 책 · ${b.title} · ${what}`, kind: 'audio', audio, sec: Math.round((v.rec.sec || 0) * 10) / 10, texts, status: 'new', ai: { status: ai ? 'wait' : 'off' } })).then(ok, e => {
+    Q.uploadAudio(v.rec.blob, 'E', b.lesson, ai).then(audio => Q.submit(v.ctx.me, { lesson: b.lesson, act: 'E', actName: `Library 책 · ${b.title} · ${what}`, kind: 'audio', audio, sec: Math.round((v.rec.sec || 0) * 10) / 10, texts, status: 'new', ai: { status: ai ? 'wait' : 'off' } })).then(ok, e => {
       console.warn(e); if (V !== v) return; v.sending = false; const c = String(e && e.code || '');
       v.err = !navigator.onLine || /network|retry-limit/.test(c) ? '보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.' : `보내지 못했어요. 선생님께 이 문구를 알려 주세요: ${c || 'unknown'}`; draw() });
   }
 
-  window.DSBooks = { BOOKS, card, open, close };
+  window.DSBooks = { BOOKS, EBOOKS, ebooks, isRead, open, close };
 
   /* 선생님 미리보기: 주소 끝에 ?books=1 을 붙이면 로그인 없이 책을 모두 볼 수 있어요 (제출 안 됨) */
   if (new URLSearchParams(location.search).get('books') === '1') addEventListener('DOMContentLoaded', () => {
     addCss(); const el = document.createElement('div'); el.className = 'dsb'; el.style.zIndex = 15;
-    const list = () => { el.innerHTML = `<div class="w"><p class="atitle">이번 주 책 미리보기</p><p class="asub">선생님 확인용이에요. 녹음과 퀴즈는 보내지지 않아요.</p>${BOOKS.map(b => `<p class="sec">${b.lv.replace("-2", " 2권")} L${b.lesson}</p>${cardOf(b, '')}`).join('')}</div>` };
+    const KEY = [...new Set([...EBOOKS, ...BOOKS].map(b => `${b.lv}|${b.lesson}`))].sort();
+    const list = () => { el.innerHTML = `<div class="w"><p class="atitle">Library 책 미리보기</p><p class="asub">선생님 확인용이에요. 녹음과 퀴즈는 보내지지 않아요.</p>${KEY.map(k => { const [lv, n] = k.split('|'), A = ebooks(lv, +n), B = BOOKS.filter(b => b.lv === lv && b.lesson === +n); return `<p class="sec">${lv.replace('-', ' ')}권 L${n} <span>${A.length ? '이번 레슨 책' : ''}</span></p>${A.map(b => cardOf(b, '')).join('')}${B.length ? `<p class="sec"><span>더 읽기</span></p>${B.map(b => cardOf(b, '')).join('')}` : ''}` }).join('')}</div>` };
     list(); el.addEventListener('click', e => { e.stopPropagation(); const t = e.target.closest('[data-book]'); if (t) open(t.dataset.book, { onClose: list }) }); document.body.appendChild(el);
   });
 })();
