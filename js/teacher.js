@@ -356,10 +356,21 @@ $('#aiCopy').addEventListener('click', async () => { try { await navigator.clipb
 
 /* ---------- 레슨 내용 올리기 (관리자) · 미리보기 ---------- */
 const COURSES = [['SD1', 'Seed 1'], ['SP1', 'Sprout 1'], ['SP2', 'Sprout 2'], ['SP3', 'Sprout 3']].flatMap(([k, t]) => [1, 2, 3].map(b => [`${k}-${b}`, `${t} · B트랙 ${b}권${k + b === 'SD12' ? ' (레슨 3~8)' : ''}`]));
+/* 레슨 번호 줄여 쓰기: [1,2,3,5] → 1~3, 5 */
+const runs = a => a.reduce((o, n) => { const l = o.at(-1); if (l && n === l[1] + 1) l[1] = n; else o.push([n, n]); return o }, []).map(([x, y]) => x === y ? x : `${x}~${y}`).join(', ');
+/* 음성이 올라갔는지: 레슨 수와 올린 때. 올린 때가 10분 넘게 다르면 레슨별로 나눠 적고, 내용은 있는데 음성이 없는 레슨도 알려 줘요 */
+function voiceLine(V, d, id) {
+  if (!V) return '<span class="no">음성 상태를 읽지 못했어요</span>';
+  let need = []; try { need = d ? [...(id === 'SD1-2' ? [1, 2] : []), ...JSON.parse(d.json).lessons.map(l => +l.n)] : [] /* SD1 2권 레슨 1·2는 앱에 들어 있어요 */ } catch (e) { }
+  if (!V.length) return d ? '<span class="chip c-warn">음성 아직 없음</span>' : '';
+  const G = []; for (const [n, at] of [...V].sort((a, b) => b[1] - a[1])) { const g = G.at(-1); if (g && g.last - at < 6e5) { g.ns.push(n); g.last = at } else G.push({ at, last: at, ns: [n] }) }
+  const miss = need.filter(n => !V.some(v => v[0] === n)).sort((a, b) => a - b);
+  return `<span class="chip c-ok">음성 ${V.length}개 레슨</span> <span class="muted small">${G.map(g => `${G.length > 1 ? `레슨 ${runs(g.ns.sort((a, b) => a - b))}: ` : ''}${esc(when(g.at))} 올림`).join(' · ')}</span>${miss.length ? ` <span class="chip c-warn">레슨 ${runs(miss)} 음성 없음</span>` : ''}`;
+}
 async function renderContent() {
   const el = $('#cList'); if (!el || !S.staff) return;
-  const R = await Promise.all(COURSES.map(async ([id, t]) => { try { const d = await QL.fs.doc('content/' + id).get(); return [id, t, d.exists ? d.data() : null] } catch (e) { return [id, t, null, e.code] } }));
-  el.innerHTML = R.map(([id, t, d, er]) => `<p style="margin:6px 0"><b>${esc(t)}</b> ${er ? `<span class="no">읽지 못했어요 (${esc(er)}). Firestore 규칙을 새로 게시했는지 확인해 주세요.</span>` : d ? `<span class="chip c-ok">${esc(d.n)}개 레슨</span> <span class="muted small">${esc(when(d.at))} 올림</span> <a href="index.html?preview=${esc(id)}" target="_blank" rel="noopener">학생 화면 미리보기</a>` : '<span class="chip c-warn">아직 없음</span>'}</p>`).join('');
+  const [VL, R] = await Promise.all([QL.listVoice().catch(() => null), Promise.all(COURSES.map(async ([id, t]) => { try { const d = await QL.fs.doc('content/' + id).get(); return [id, t, d.exists ? d.data() : null] } catch (e) { return [id, t, null, e.code] } }))]);
+  el.innerHTML = R.map(([id, t, d, er]) => `<p style="margin:6px 0"><b>${esc(t)}</b> ${er ? `<span class="no">읽지 못했어요 (${esc(er)}). Firestore 규칙을 새로 게시했는지 확인해 주세요.</span>` : d ? `<span class="chip c-ok">${esc(d.n)}개 레슨</span> <span class="muted small">${esc(when(d.at))} 올림</span> <a href="index.html?preview=${esc(id)}" target="_blank" rel="noopener">학생 화면 미리보기</a>` : '<span class="chip c-warn">아직 없음</span>'}${er ? '' : (v => v && `<br>${v}`)(voiceLine(VL && (VL[id] || []), d, id))}</p>`).join('');
 }
 $('#cFile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; const m = $('#cMsg');
@@ -372,7 +383,7 @@ $('#cFile').addEventListener('change', async e => {
     }
     if (!COURSES.some(x => x[0] === c.id) || !Array.isArray(c.lessons) || !c.lessons.length || !c.lessons.every(l => l.n && l.words && l.passage && (c.level === 'SD' ? l.writing && l.dialog && l.wcpm && l.gram : l.studio && l.talk))) throw new Error('레슨 내용 파일이 아니에요');
     m.textContent = '올리는 중…'; await QL.putContent(c); m.textContent = `${c.title} ${c.lessons.length}개 레슨을 올렸어요`; renderContent();
-  } catch (er) { m.textContent = '올리지 못했어요: ' + (!/permission/.test(er.code || '') ? er.code || er.message : S.staff.admin !== true ? `내 계정의 관리자 값이 올바르지 않아요. Firestore 데이터의 staff → ${S.staff.email} 문서에서 admin 필드를 유형 boolean, 값 true로 바꾼 뒤 새로고침해 주세요 (지금 유형: ${typeof S.staff.admin})` : 'Firestore 규칙이 아직 적용되지 않았어요. 게시했다면 1~2분 뒤 새로고침하고 다시 올려 주세요') }
+  } catch (er) { renderContent(); m.textContent = '올리지 못했어요: ' + (!/permission/.test(er.code || '') ? er.code || er.message : S.staff.admin !== true ? `내 계정의 관리자 값이 올바르지 않아요. Firestore 데이터의 staff → ${S.staff.email} 문서에서 admin 필드를 유형 boolean, 값 true로 바꾼 뒤 새로고침해 주세요 (지금 유형: ${typeof S.staff.admin})` : 'Firestore 규칙이 아직 적용되지 않았어요. 게시했다면 1~2분 뒤 새로고침하고 다시 올려 주세요') }
 });
 addEventListener('hashchange', () => { if (view() === 'staff') { renderContent(); renderGrader() } });
 

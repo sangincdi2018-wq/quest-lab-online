@@ -70,18 +70,26 @@
     for (const [k, [o, l, marks]] of Object.entries(JSON.parse(idx))) { if (MISREAD[v]?.includes(k)) continue; const src = URL.createObjectURL(b.slice(o, o + l, 'audio/mpeg')); out[k] = marks ? { src, marks } : src; }
     return out;
   };
-  /* 음성 파일 올리기 (관리자): 조각을 모두 올린 다음 목록을 바꿔서, 올리는 중에도 쓰던 음성이 끊기지 않아요 */
+  /* 올린 음성 목록 (선생님) → {과정: [[레슨, 올린 때], …]}. clips가 있는 문서만 골라서 무거운 소리 조각은 읽지 않아요 */
+  QL.listVoice = async () => {
+    const q = await fs.collection('content').where('clips', '>', 0).get(), out = {};
+    for (const d of q.docs) { const m = /^voice_(.+)_L(\d+)$/.exec(d.id); if (m) (out[m[1]] ||= []).push([+m[2], d.data().at]) }
+    for (const k in out) out[k].sort((a, b) => a[0] - b[0]);
+    return out;
+  };
+  /* 음성 파일 올리기 (관리자): 조각을 모두 올린 다음 목록을 바꿔서, 올리는 중에도 쓰던 음성이 끊기지 않아요.
+     이미 같은 음성이 있는 레슨은 올린 때만 새로 적어요. 한 번에 올린 레슨은 올린 때가 모두 같아요 */
   QL.putVoice = async (p, step) => {
-    const L = Object.entries(p.lessons), SZ = 900000; let done = 0;
+    const L = Object.entries(p.lessons), SZ = 900000, at = Date.now(); let done = 0;
     for (const [n, x] of L) {
       const id = `${p.id}_L${n}`, old = await vdoc(id).get(), o = old.exists ? old.data() : null;
       if (!o || o.v !== x.v) {
         const raw = atob(x.b64), u = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u[i] = raw.charCodeAt(i);
         const k = Math.ceil(u.length / SZ);
         for (let i = 0; i < k; i++) await vdoc(`${id}_${x.v}_${i}`).set({ b: firebase.firestore.Blob.fromUint8Array(u.slice(i * SZ, (i + 1) * SZ)) });
-        await vdoc(id).set({ v: x.v, n: k, idx: JSON.stringify(x.idx), size: u.length, clips: Object.keys(x.idx).length, at: Date.now(), by: auth.currentUser?.email || '' });
+        await vdoc(id).set({ v: x.v, n: k, idx: JSON.stringify(x.idx), size: u.length, clips: Object.keys(x.idx).length, at, by: auth.currentUser?.email || '' });
         if (o) for (let i = 0; i < o.n; i++) await vdoc(`${id}_${o.v}_${i}`).delete().catch(() => { });
-      }
+      } else await vdoc(id).update({ at, by: auth.currentUser?.email || '' });
       step && step(++done, L.length);
     }
   };
