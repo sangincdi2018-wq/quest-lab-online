@@ -36,8 +36,22 @@
   /* 남은 날짜: 아직 수업 전이면 before, 기간 안이면 left(0이면 오늘까지), 지나면 음수. 학기 기간이 아니면 null */
   function review(cls, book, n, now = new Date()) {
     const term = termOf(now), d = lessonDate(cls, book, n, term), t = day(now);
+    const prev = TERMS[TERMS.indexOf(term) - 1], p = prev && lessonDate(cls, book, n, prev);
+    if (p && t >= day(at(term.from)) && t <= day(p) + REVIEW_DAYS) return { date: p, before: false, left: day(p) + REVIEW_DAYS - t }; // 학기가 바뀌어도 남은 복습 기간
     if (!d || t < day(at(term.from)) || t > day(at(term.to)) + REVIEW_DAYS) return null;
     return { date: d, before: t < day(d), left: day(d) + REVIEW_DAYS - t };
   }
-  window.DSSched = { TERMS, termOf, groups, group, lessonDate, review, REVIEW_DAYS };
+  /* 오늘 배우는 권. 새 권은 첫 수업 3일 전부터 먼저 보여 주고(now), 앞 권의 마지막 수업 다음 날부터 골라서 볼 수 있어요(open).
+     수업일을 모르는 반은 null */
+  const LEAD = 3;
+  function books(cls, now = new Date()) {
+    const term = termOf(now), t = day(now), R = [], prev = TERMS[TERMS.indexOf(term) - 1];
+    for (let b = 1; b <= 3; b++) { const D = [1, 2, 3, 4, 5, 6, 7, 8].map(n => lessonDate(cls, 'x-' + b, n, term)).filter(Boolean).map(day); if (D.length) R.push({ b, a: D[0], z: D[D.length - 1] }) }
+    if (!R.length) return null;
+    const on = R.filter(x => t >= x.a - LEAD), cur = on[on.length - 1] || R[0];
+    const open = R.filter((x, i) => x.b <= cur.b || (i && t > R[i - 1].z)).map(x => x.b), last = prev && lessonDate(cls, 'x-3', 8, prev);
+    if (last && t <= day(last) + REVIEW_DAYS && !open.includes(3)) open.push(3); // 지난 학기 마지막 권은 복습 기간이 끝날 때까지
+    return { now: cur.b, open };
+  }
+  window.DSSched = { TERMS, termOf, groups, group, lessonDate, review, books, REVIEW_DAYS };
 })();

@@ -43,7 +43,8 @@ td select{min-height:34px;padding:2px 6px}
 </style>
 <script src="js/firebase-config.js?v=958000e0"></script>
 <script>if(window.QL_FIREBASE||/[?&]emu=1/.test(location.search))['app','auth','firestore','storage'].forEach(n=>document.write('<script src="'+(window.QL_SDK||'https://cdn.jsdelivr.net/npm/firebase@13.4.0/')+'firebase-'+n+'-compat.js"><\/script>'))</script>
-<script src="js/cloud.js?v=58c68fc9"></script>
+<script src="js/schedule.js?v=6378041d"></script>
+<script src="js/cloud.js?v=8ac0fd2a"></script>
 </head><body>
 <header><h1>DS 선생님 검토</h1><span class="me" id="me"></span><button class="sm" id="out" hidden>로그아웃</button></header>
 <nav id="nav" hidden><a href="#review" class="on">검토할 제출물</a><a href="#grades">레슨 성적 · 포인트북</a><a href="#students">학생 계정</a><a href="#staff" id="navStaff" hidden>선생님 · 레슨 관리</a></nav>
@@ -58,7 +59,7 @@ td select{min-height:34px;padding:2px 6px}
 <section id="v-grades">
 <div class="card"><p style="margin:0">레슨마다 학생별 포인트북 등급을 정해요. 제출 기록으로 먼저 채워지고, 칸을 바꾸면 그 값이 저장돼요. 다 정했으면 <b>운영시스템으로 보낼 코드 복사</b>를 눌러 운영시스템 → 온라인 학습 탭에 붙여 넣어요.</p>
 <p class="muted small" id="gHow" style="margin:6px 0 0">자동 기준(퀴즈는 처음 푼 결과): 해당 활동을 다 했고(녹음·쓰기는 선생님 승인) 정답률 90% 이상 A+, 70% 이상 A, 그 밑은 B · 절반 이상만 했으면 B, 그보다 적으면 C, 하나도 안 했으면 F · 검토가 남아 있으면 '검토 대기'</p></div>
-<div class="row"><select id="gCls" aria-label="반"></select><select id="gLes" aria-label="레슨"></select><select id="gMode" aria-label="보내는 방식"><option value="grade">등급 (2월까지)</option><option value="score">점수 (3월부터)</option></select><button class="pri" id="gCopy">운영시스템으로 보낼 코드 복사</button><span class="muted small" id="gInfo"></span></div>
+<div class="row"><select id="gCls" aria-label="반"></select><select id="gBook" aria-label="권"></select><select id="gLes" aria-label="레슨"></select><select id="gMode" aria-label="보내는 방식"><option value="grade">등급 (2월까지)</option><option value="score">점수 (3월부터)</option></select><button class="pri" id="gCopy">운영시스템으로 보낼 코드 복사</button><span class="muted small" id="gInfo"></span></div>
 <div class="card scroll" id="gTable"></div>
 <textarea id="gCode" readonly hidden aria-label="보낼 코드"></textarea>
 </section>
@@ -87,5 +88,5 @@ td select{min-height:34px;padding:2px 6px}
 </section>
 </main>
 <div id="toast" role="status"></div>
-<script src="js/teacher.js?v=a55a2458"></script>
+<script src="js/teacher.js?v=dab468bf"></script>
 </body></html>

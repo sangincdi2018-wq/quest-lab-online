@@ -195,10 +195,10 @@ textarea.long{min-height:260px;line-height:1.7}
 <script src="js/inapp.js?v=e7e09de0"></script>
 <script src="js/firebase-config.js?v=958000e0"></script>
 <script>if(window.QL_FIREBASE||/[?&]emu=1/.test(location.search))['app','auth','firestore','storage'].forEach(n=>document.write('<script src="'+(window.QL_SDK||'https://cdn.jsdelivr.net/npm/firebase@13.4.0/')+'firebase-'+n+'-compat.js"><\/script>'))</script>
-<script src="js/schedule.js?v=fe2f5afe"></script>
-<script src="js/cloud.js?v=58c68fc9"></script>
+<script src="js/schedule.js?v=6378041d"></script>
+<script src="js/cloud.js?v=8ac0fd2a"></script>
 <script src="js/books.js?v=8d73452f"></script>
-<link rel="stylesheet" href="css/act.css?v=105ec261"><script src="js/feedback.js?v=1acbb912"></script><script src="js/space.js?v=13b8f6f3"></script><script src="js/act.js?v=0ec69f3e"></script></head><body>
+<link rel="stylesheet" href="css/act.css?v=105ec261"><script src="js/feedback.js?v=1acbb912"></script><script src="js/space.js?v=5a5e11ea"></script><script src="js/act.js?v=0ec69f3e"></script></head><body>
 <div id="space" hidden></div>
 <div class="app" id="app">
 <header class="topbar"><div class="in"><button class="back" id="back" aria-label="첫 화면으로" hidden>‹</button><span class="logo" id="logo"></span><span class="lv" id="lv">Seed 1</span><span class="pts" id="pts">0 P</span></div></header>
@@ -231,7 +231,7 @@ const FRAMES={
  "need you to dance":[["We need you to dance at the ______.", "우리는 네가 ___에서 춤을 춰 주면 좋겠어.", "party / concert / show"], ["I need you to dance with ______.", "나는 네가 ___와(과) 함께 춤을 춰 주면 좋겠어.", "me / us / my sister"]]};
 const PIC={classmate:'🧑‍🤝‍🧑',concert:'🎤',dance:'💃',group:'👥',join:'🤝',kid:'🧒',perform:'🎭',practice:'🎼',represent:'🏫',start:'🏁',actually:'💡',answer:'🙋',ask:'❓',door:'🚪',fun:'🎉',guitar:'🎸','hear [heard]':'👂',knock:'✊',play:'🎶',say:'💬'};
 const LEVELS={SB:{name:'Seedbed',c:'#6bb33a',d:'#4c8a22'},SD:{name:'Seed',c:'#2f9a5f',d:'#1f6e43'},SP:{name:'Sprout',c:'#2b8fd6',d:'#1c6aa3'},SAP:{name:'Sapling',c:'#8a5cd6',d:'#6640a8'},JM:{name:'Junior',c:'#e0743a',d:'#b55522'}};
-/* 과정: 학생 반 이름으로 정해요. SD1은 레슨 1, 2만 이 파일 안에 있고, 레슨 3~8과 그 밖의 과정은 로그인한 사람만 읽는 저장소(content/과정id)에서 불러와요 */
+/* 과정: 학생 반 이름과 날짜로 정해요(js/cloud.js의 booksOf). SD1은 레슨 1, 2만 이 파일 안에 있고, 레슨 3~8과 그 밖의 과정은 로그인한 사람만 읽는 저장소(content/과정id)에서 불러와요 */
 let LV='SD',LVN=1,BKN='2권',BOOK='SD1-2',LESSONS=SEED;
 const STK={A:'⭐',V:'🎙️',W:'✏️',K:'👂',B:'🧩',C:'📖',P:'🃏',X:'🔁',D:'🏗️',M:'💬',R:'📣',S:'🎧',N:'🧱',G:'📐',T:'🎬'};
 const $=s=>document.querySelector(s);
@@ -338,9 +338,21 @@ async function loadVoice(){if(!QL.on||!S.me||S.noCourse||!L())return;const id=`$
 document.addEventListener('click',()=>setTimeout(loadVoice));
 const key=a=>`${BOOK==='SD1-2'?'':BOOK+':'}L${L().n}-${a}`;
 const paint=()=>{document.documentElement.style.setProperty('--brand',LEVELS[LV].c);document.documentElement.style.setProperty('--brand-d',LEVELS[LV].d);document.documentElement.style.setProperty('--brand-l',LV==='SP'?'light-dark(#e1f1fc,#1d3142)':'')};
-function useCourse(c){S.lesson=0;S.noCourse='';if(!c){LV='SD';LVN=1;BKN='2권';BOOK='SD1-2';LESSONS=SEED;ACTS=ACTS_SD}else if(c.level==='SD'){LV='SD';LVN=c.lvn;BKN='2권';BOOK=c.id;ACTS=ACTS_SD;const N=c.lessons.map(l=>l.n);LESSONS=[...SEED.filter(l=>!N.includes(l.n)),...c.lessons].sort((a,b)=>a.n-b.n);Object.assign(FRAMES,c.frames||{});for(const l of c.lessons)Object.assign(PIC,l.pic||{})}else{LV=c.level;LVN=c.lvn;BKN=c.track||c.book+'권';BOOK=c.id;LESSONS=c.lessons;ACTS=ACTS_SP;for(const l of LESSONS){Object.assign(PIC,l.pic||{});for(const f of l.studio?.fields||[])if(f[0]==='Stars (1-5)'){f[0]='My rating (1-5 stars)';f[2]='이 물건에 별점을 몇 점 줄지 1부터 5까지 숫자로 써요.'}}}window.QL_BOOK=BOOK;paint()}
-async function pickCourse(id){if(id==='SD1-2'){useCourse(null);try{const c=await QL.getContent(id);if(c)useCourse(c)}catch(e){console.warn('content',e)}return}
- try{const c=await QL.getContent(id);if(!c)throw new Error('empty');useCourse(c)}catch(e){console.warn('content',e);useCourse(null);LV='SP';paint();S.noCourse=/permission/.test(String(e&&e.code))?'권한':'준비'}}
+function useCourse(c){S.lesson=0;S.noCourse='';if(!c){LV='SD';LVN=1;BKN='2권';BOOK='SD1-2';LESSONS=SEED;ACTS=ACTS_SD}else if(c.level==='SD'){LV='SD';LVN=c.lvn;BKN=c.book+'권';BOOK=c.id;ACTS=ACTS_SD;const N=c.lessons.map(l=>l.n);LESSONS=[...(c.id==='SD1-2'?SEED.filter(l=>!N.includes(l.n)):[]),...c.lessons].sort((a,b)=>a.n-b.n);Object.assign(FRAMES,c.frames||{});for(const l of c.lessons)Object.assign(PIC,l.pic||{})}else{LV=c.level;LVN=c.lvn;BKN=c.track||c.book+'권';BOOK=c.id;LESSONS=c.lessons;ACTS=ACTS_SP;for(const l of LESSONS){Object.assign(PIC,l.pic||{});for(const f of l.studio?.fields||[])if(f[0]==='Stars (1-5)'){f[0]='My rating (1-5 stars)';f[2]='이 물건에 별점을 몇 점 줄지 1부터 5까지 숫자로 써요.'}}}window.QL_BOOK=BOOK;paint()}
+/* 권 내용 받기. 한 번 받은 것은 다시 안 받아요. 없는 권은 null (SD1-2는 레슨 1, 2가 이 파일 안에 있어서 늘 열려요) */
+const CO={};
+async function getCourse(id){if(CO[id])return CO[id];let c=null;try{c=await QL.getContent(id)}catch(e){if(id!=='SD1-2')throw e;console.warn('content',e)}if(c||id==='SD1-2')CO[id]=c||'seed';return CO[id]||null}
+const openCourse=c=>useCourse(c==='seed'?null:c);
+/* 지금 배우는 권을 열어요. 아직 안 올린 권이면 가까운 권을 대신 열어요 */
+async function pickCourse(id,cls){S.books=[];const lv=id.replace(/-\d+$/,''),n=+id.split('-').pop();
+ try{for(const k of cls===undefined?[n]:[n,n-1,n+1,n-2,n+2])if(k>=1&&k<=3){const c=await getCourse(`${lv}-${k}`);if(c){openCourse(c);S.books=[BOOK];return}}throw new Error('empty')}
+ catch(e){console.warn('content',e);useCourse(null);LV=lv.slice(0,2);LVN=+lv.slice(2);paint();S.noCourse=/permission/.test(String(e&&e.code))?'권한':'준비'}}
+/* 고를 수 있는 다른 권도 받아 둬요: 지난 권 복습, 다음 권 예습 */
+async function moreBooks(cls){for(const id of QL.booksOf(cls).open){if(S.books.includes(id))continue;try{if(await getCourse(id))S.books=[...S.books,id].sort()}catch(e){console.warn('content',e)}}if(S.screen==='home')render()}
+function setBook(id){if(!CO[id]||id===BOOK)return;hush();openCourse(CO[id]);save();loadVoice()}
+const hasLesson=(id,n)=>id===BOOK?LESSONS.some(l=>l.n===n):!!S.books&&S.books.includes(id)&&!!CO[id]&&(CO[id]==='seed'?SEED:id==='SD1-2'?[...SEED,...CO[id].lessons]:CO[id].lessons).some(l=>l.n===n);
+/* 다른 권에 새로 온 평가 수 */
+const fbIn=id=>(S.mySubs||[]).filter(x=>(x.book||'SD1-2')===id&&x.status==='done'&&x.review&&fbNew(x)).length;
 
 /* Q-Crew 캐릭터 */
 const CREW={moki:'Moki',ollie:'Ollie',rosie:'Rosie',juno:'Juno',qbot:'Q-Bot'};
@@ -360,12 +372,13 @@ function cover(){
 function ring(n,t){const r=30,c=2*Math.PI*r,f=t?n/t:0;return`<svg viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="38" cy="38" r="${r}" fill="none" stroke="var(--sun)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c*f} ${c}" transform="rotate(-90 38 38)"/><text x="38" y="44" text-anchor="middle" font-size="18" font-family="Jua" fill="currentColor">${Math.round(f*100)}%</text></svg>`}
 /* 문제 만들기 */
 /* hear [heard] 처럼 과거형이 붙은 단어는 앞 단어만 써요 (소리도 앞 단어만 나와요) */
+const capHint=w=>/[A-Z]/.test(w)?'. 이름은 첫 글자를 대문자로 써요':'';
 const bare=w=>w.replace(/\s*\[.*?\]/g,'');
 function buildItems(act){
  const d=L();
  if(isSP()||act==='G'){const it=buildSP(act,d);if(it)return it}
  if(act==='K'){
-  const ws=shuffle(d.key).slice(0,5).map(k=>({t:'type',mode:'letter',kind:'듣고 받아쓰기 · 단어',q:'잘 듣고 써요',say:k,ans:bare(k),mean:d.words.find(x=>x[0]===k)[1],hint:'▶ 듣기를 여러 번 눌러도 돼요',dict:true}));
+  const ws=shuffle(d.key).slice(0,5).map(k=>({t:'type',mode:'letter',kind:'듣고 받아쓰기 · 단어',q:'잘 듣고 써요',say:k,ans:bare(k),mean:d.words.find(x=>x[0]===k)[1],hint:'▶ 듣기를 여러 번 눌러도 돼요'+capHint(bare(k)),dict:true}));
   const cs=shuffle(d.coll.filter(c=>c[0].split(' ').length<=4)).slice(0,3).map(c=>({t:'type',mode:'word',kind:'듣고 받아쓰기 · 청크',q:'잘 듣고 써요',say:c[0],ans:c[0],mean:c[1],loose:true,hint:'한 칸에 한 단어씩 써요. 문장 부호는 채점하지 않아요',dict:true}));
   return[...ws,...cs];
  }
@@ -382,7 +395,7 @@ function buildItems(act){
   const all=[...new Set(d.words.map(w=>w[1]))];
   return shuffle(d.key).map(k=>{const w=d.words.find(x=>x[0]===k);const wrong=shuffle(all.filter(m=>m!==w[1])).slice(0,2);return{t:'mc',kind:'이 단어의 뜻은?',q:w[0],say:w[0],pic:PIC[w[0]],opts:shuffle([w[1],...wrong]),ans:w[1]}});
  }
- if(act==='W')return shuffle(d.key).map(k=>{const w=d.words.find(x=>x[0]===k);return{t:'type',mode:'letter',kind:'뜻을 보고, 듣고, 영어 단어를 써요',q:w[1],pic:PIC[w[0]],say:w[0],ans:bare(w[0]),hint:'한 칸에 한 글자씩 써요'}});
+ if(act==='W')return shuffle(d.key).map(k=>{const w=d.words.find(x=>x[0]===k);return{t:'type',mode:'letter',kind:'뜻을 보고, 듣고, 영어 단어를 써요',q:w[1],pic:PIC[w[0]],say:w[0],ans:bare(w[0]),hint:'한 칸에 한 글자씩 써요'+capHint(bare(w[0]))}});
  if(act==='B'){
   const pool=[...d.coll,...d.chunks];
   return shuffle(pool).slice(0,6).map(c=>{const wrong=shuffle(pool.filter(x=>x!==c)).slice(0,2).map(x=>x[0]);return{t:'mc',kind:'우리말에 맞는 표현을 골라요',q:c[1],small:true,opts:shuffle([c[0],...wrong]),ans:c[0],sayAns:true}});
@@ -451,7 +464,7 @@ const sc=t=>(String(t).match(/[.!?]+["”')]*(?=\s|$)/g)||[]).length;
 const draft=()=>{S.drafts=S.drafts||{};const k=key(S.act);return S.drafts[k]=S.drafts[k]||{}};
 const chips=links=>`<div class="twords"><b>연결어 예시 (골라서 직접 써 봐요)</b>${links.map(w=>`<span class="tw lk">${esc(w)}</span>`).join('')}</div>`;
 /* 문장 첫 글자, I, 이름(지문에서 문장 중간에도 대문자인 말), 요일·달·나라를 소문자로 쓴 곳 */
-const PN='monday tuesday wednesday thursday friday saturday sunday january february april june july august september october november december mondays tuesdays wednesdays thursdays fridays saturdays sundays korea korean english corrie daniel randy tim minji joe josh maggie romeo lisa desiree morgan paul jane jin tane naoko noah'.split(' '),NOPN=['new','dad','mom','earth','mr','mrs','ms'];
+const PN='monday tuesday wednesday thursday friday saturday sunday january february april june july august september october november december mondays tuesdays wednesdays thursdays fridays saturdays sundays korea korean english corrie daniel randy tim minji joe josh maggie romeo lisa desiree morgan paul jane jin tane naoko noah'.split(' '),NOPN=['day','children','show','tell','diary','internet','new','dad','mom','earth','mr','mrs','ms'];
 const names=()=>{const s=[L().passage,L().dialog,L().wcpm].join(' '),lo=new Set(s.match(/\b[a-z]+\b/g)||[]);return new Set([...PN,...[...s.matchAll(/(?<=[a-z],? )[A-Z][a-z]+/g)].map(m=>m[0].toLowerCase()).filter(w=>!lo.has(w)&&!NOPN.includes(w))])};
 const capMiss=t=>{const N=names(),out=[];for(const m of String(t).matchAll(/[A-Za-z][A-Za-z'’]*/g)){const w=m[0],pre=t.slice(0,m.index),b=w.replace(/['’].*$/,'');if(/^[a-z]/.test(w)&&(b==='i'||N.has(b)||/^[\s"'“(]*$/.test(pre)||(/[.!?]["'”’)]*\s+["'“(]*$/.test(pre)&&!/\b(Mr|Mrs|Ms|Dr|a\.m|p\.m)\.\s*$/i.test(pre))))out.push(w)}return[...new Set(out)]};
 const capRow=t=>{const M=capMiss(t);return[`문장 첫 글자와 이름을 대문자로 썼어요${M.length?` (고칠 곳: ${M.slice(0,4).join(', ')})`:''}`,/[A-Za-z]/.test(t)&&!M.length]};
@@ -638,11 +651,11 @@ function loginView(){
  <label for="lpin">비밀번호</label><input id="lpin" type="password" inputmode="numeric" autocomplete="current-password" required>
  <p class="err" id="lerr"></p><button class="main" id="lgo">들어가기</button></form><p class="hint" style="text-align:center"><a href="?demo=1">로그인 없이 둘러보기 (결과는 이 기기에만 남아요)</a></p></div>`;
 }
-const noCourse=()=>`<div class="card login">${crew('ollie')}<h2 class="jua" style="margin:6px 0 0">Sprout 1 학습을 준비하고 있어요</h2><p class="hint">선생님이 레슨 내용을 올리면 바로 열려요. 조금 뒤에 다시 들어와 주세요.</p>${S.me?`<div class="who"><span>${esc(S.me.name||'')} · ${esc(S.me.cls||'')}</span><button id="logout">로그아웃</button></div>`:''}</div>`;
+const noCourse=()=>`<div class="card login">${crew('ollie')}<h2 class="jua" style="margin:6px 0 0">${LEVELS[LV].name} ${LVN} 학습을 준비하고 있어요</h2><p class="hint">선생님이 레슨 내용을 올리면 바로 열려요. 조금 뒤에 다시 들어와 주세요.</p>${S.me?`<div class="who"><span>${esc(S.me.name||'')} · ${esc(S.me.cls||'')}</span><button id="logout">로그아웃</button></div>`:''}</div>`;
 function render(){draw();loadVoice();try{DSAct.paint(APP)}catch(e){console.warn('act',e)}}
 function draw(){
  if(QL.on&&!S.me){DSSpace.hide(true);$('#side').innerHTML='';$('#main').innerHTML=S.booting?'<p class="hint" style="text-align:center;margin-top:40px">불러오는 중…</p>':loginView();$('#back').hidden=true;$('#pts').textContent='';document.body.dataset.s='login';return}
- if(S.noCourse){DSSpace.hide();$('#side').innerHTML='';$('#main').innerHTML=noCourse();$('#back').hidden=true;$('#pts').textContent='';$('#lv').textContent='Sprout 1';document.body.dataset.s='login';return}
+ if(S.noCourse){DSSpace.hide();$('#side').innerHTML='';$('#main').innerHTML=noCourse();$('#back').hidden=true;$('#pts').textContent='';$('#lv').textContent=`${LEVELS[LV].name} ${LVN}`;document.body.dataset.s='login';return}
  if(S.screen==='home'){document.body.dataset.s='home';DSSpace.show(APP);return}
  DSSpace.hide();header();
  $('#side').innerHTML=side();
@@ -654,7 +667,7 @@ function draw(){
 function fbPanel(){if(S.screen!=='item'||S.i||S.pick!==null)return;const f=fbOf(S.act),q=f&&$('#main .qcard');if(!q)return;q.insertAdjacentHTML('beforebegin',DSFb.panel(f.x,f.sent,S.fbOpen));if(fbNew(f.x))fbSee(f.x);
  const d=$('#main .fbk .mine'),go=()=>{if(d.open&&!d.dataset.on){d.dataset.on=1;DSFb.audio(d,QL)}};d.addEventListener('toggle',()=>{S.fbOpen=d.open;go()});go()}
 /* 첫 화면에 넘겨 주는 것 */
-const APP={S,QL,L,LEVELS,ACTS_SD,ACTS_SP,get LESSONS(){return LESSONS},get ACTS(){return ACTS},get BOOK(){return BOOK},get LV(){return LV},get LVN(){return LVN},live,tsOf,msgList,fbList,msgNew,fbNew,fbRedo,fbSee,fbKey,fbAll,start,secStat};
+const APP={S,QL,L,LEVELS,ACTS_SD,ACTS_SP,get LESSONS(){return LESSONS},get ACTS(){return ACTS},get BOOK(){return BOOK},get LV(){return LV},get LVN(){return LVN},live,tsOf,msgList,fbList,msgNew,fbNew,fbRedo,fbSee,fbKey,fbAll,start,secStat,setBook,hasLesson,fbIn,get BOOKS(){return S.books&&S.books.includes(BOOK)?S.books:[BOOK]}};
 function pop(n){if(DSAct.on)return;const p=$('#pts');p.classList.remove('bump');void p.offsetWidth;p.classList.add('bump');const r=p.getBoundingClientRect(),f=document.createElement('div');f.className='float';f.textContent='+'+n;f.style.left=r.left+'px';f.style.top=(r.bottom+4)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1100)}
 /* 포인트: 예습·복습을 다 끝내면 각 50, 그 구역 정답률 80% 이상이면 +10. 처음 푼 결과만 인정 */
 function secStat(sec){const A=avail().filter(a=>a.sec===sec),D=A.map(a=>S.done[key(a.id)]).filter(Boolean);const ok=D.reduce((s,r)=>s+r.ok,0),n=D.reduce((s,r)=>s+r.n,0);return{all:A.length,done:D.length,rate:n?ok/n:0}}
@@ -733,7 +746,7 @@ $('#logo').innerHTML='<span class="ds" aria-label="DS, Daegu Sangin">DS<i></i></
 const boot=d=>{if(d&&d.screen)Object.assign(S,d);
  if(QL.on){S.booting=true;S.me=null;QL.auth.onAuthStateChanged(async u=>{S.booting=false;if(!u){S.me=null;S.screen='home';render();return}try{let m=await QL.member();const pv=new URLSearchParams(location.search).get('preview');
    if(!m&&pv&&await QL.staffDoc())m={uid:u.uid,sid:'preview-'+pv,name:'선생님',eng:'Teacher',cls:pv+' 미리보기',preview:pv};
-   if(!m){S.me=null;render();return}await pickCourse(m.preview||QL.bookOf(m.cls));S.me=m;load();S.name=m.eng||m.name||'';S.screen='home';save();render();flush();if(m.preview)return;
+   if(!m){S.me=null;render();return}await (m.preview?pickCourse(m.preview):pickCourse(QL.bookOf(m.cls),m.cls));S.me=m;load();if(!LESSONS[S.lesson])S.lesson=0;S.name=m.eng||m.name||'';S.screen='home';save();render();flush();if(m.preview)return;if(!S.noCourse)moreBooks(m.cls);
    try{S.unMsg&&S.unMsg();S.msgs=[];S.unMsg=QL.fs.doc('members/'+u.uid).onSnapshot(d=>{S.msgs=d.data()?.msgs||[];if(S.screen==='home')render()},e=>console.warn(e))}catch(e){}
    try{S.unFb&&S.unFb();S.unFb=QL.fs.collection('subs').where('uid','==',u.uid).onSnapshot(q=>{S.mySubs=q.docs.map(d=>({id:d.id,...d.data()}));mergeSubs();if(!q.metadata.fromCache)S.subsReady=true;if(S.screen==='home')render()},e=>console.warn(e))}catch(e){}}catch(e){console.warn(e);S.me=null;render()}})}
  render()};

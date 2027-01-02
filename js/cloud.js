@@ -4,8 +4,11 @@
   const Q = new URLSearchParams(location.search);
   const EMU = Q.get('emu') === '1' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const QL = window.QL = { on: false, emu: EMU };
-  /* 반 이름 → 과정. 새 과정을 열 때 여기에 한 줄 더해요 */
-  QL.bookOf = cls => /(^|[^a-z])(SP|Sprout)\s*-?\s*1(?!\d)/i.test(String(cls || '')) ? 'SP1-2' : 'SD1-2';
+  /* 반 이름 → 과정(SD1, SD2, SP1~SP3). 모르는 이름은 SD1 */
+  QL.levelOf = cls => { const m = /(?:^|[^a-z])(SD|Seed|SP|Sprout)\s*-?\s*([1-3])(?!\d)/i.exec(String(cls || '')); return m ? (/^s(d|e)/i.test(m[1]) ? 'SD' : 'SP') + m[2] : 'SD1' };
+  /* 반 이름과 날짜 → 지금 배우는 권(예: SD1-3). 수업일을 모르는 반은 2권 */
+  QL.booksOf = (cls, now) => { const r = window.DSSched && DSSched.books(cls, now), lv = QL.levelOf(cls); return { now: `${lv}-${r ? r.now : 2}`, open: (r ? r.open : [1, 2, 3]).map(b => `${lv}-${b}`) } };
+  QL.bookOf = (cls, now) => QL.booksOf(cls, now).now;
   /* 검토한 제출물이 받는 몫(0~1): 승인하지 않으면 0, 쓰기는 채점 점수만큼, 점수 없이 승인하면(녹음 포함) 1. 학생 화면과 선생님 화면이 함께 써요 */
   QL.part = s => { const r = (s && s.review) || {}; return !r.ok ? 0 : s.kind === 'writing' && typeof r.score === 'number' ? Math.max(0, Math.min(1, r.score / 100)) : 1 };
   /* ?demo=1 이면 Firebase 없이 시험 모드 (이 기기에만 저장) */

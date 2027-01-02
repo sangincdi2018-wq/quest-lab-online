@@ -83,9 +83,10 @@ const view = () => VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(
 function route() { for (const a of document.querySelectorAll('nav a')) a.classList.toggle('on', a.getAttribute('href') === '#' + view()); if (!$('#nav').hidden) for (const s of document.querySelectorAll('section')) s.classList.toggle('on', s.id === 'v-' + view()); render() }
 addEventListener('hashchange', route);
 function render() { if (!S.staff) return; const C = classes(); for (const id of ['#rCls', '#gCls', '#sCls']) fillSel($(id), C, id === '#gCls' ? '' : '전체 반'); if (!$('#gCls').value && C[0]) $('#gCls').value = C[0];
+  { const c = $('#gCls').value, n = bookOf(c).split('-').pop(); fillSel($('#gBook'), [1, 2, 3].map(b => [b, b + '권']), `지금 배우는 권 (${n}권)`) }
   fillSel($('#rLes'), LESSONS.map(n => [n, 'L' + n]), '전체 레슨'); fillSel($('#gLes'), LESSONS.map(n => [n, 'L' + n]));
   try { renderReview() } catch (e) { console.warn(e) } try { renderGrades() } catch (e) { console.warn(e) } try { renderStudents() } catch (e) { console.warn(e) } try { renderMsg() } catch (e) { console.warn(e) } }
-document.addEventListener('change', e => { if (/^(rCls|rLes|rSt|rKind|gCls|gLes|sCls)$/.test(e.target.id)) render() });
+document.addEventListener('change', e => { if (/^(rCls|rLes|rSt|rKind|gCls|gBook|gLes|sCls)$/.test(e.target.id)) render() });
 document.addEventListener('input', e => { if (e.target.id === 'sQ') renderStudents() });
 
 /* ---------- 검토할 제출물 ---------- */
@@ -105,9 +106,9 @@ function renderReview() {
 function card(s) {
   const r = s.review || {}, d = drafts[s.id] || {};
   const ok = d.ok ?? r.ok;
-  if (s.kind === 'quiz') return `<div class="card"><h3 style="margin:0 0 4px;font-size:17px">${esc(s.name)} <span class="muted" style="font-weight:400">${esc(s.eng || '')}</span></h3><div class="muted small">${esc(s.cls)} · L${esc(s.lesson)} · ${esc(s.actName || ACT[s.act] || s.act)} · ${esc(when(s.at))}${s.first ? '' : ' · 다시 풀기'}</div><p style="margin:6px 0 0"><b>${esc(s.ok)} / ${esc(s.n)}</b> 정답</p></div>`;
+  if (s.kind === 'quiz') return `<div class="card"><h3 style="margin:0 0 4px;font-size:17px">${esc(s.name)} <span class="muted" style="font-weight:400">${esc(s.eng || '')}</span></h3><div class="muted small">${esc(s.cls)} · ${esc(String(s.book || 'SD1-2').split('-').pop())}권 L${esc(s.lesson)} · ${esc(s.actName || ACT[s.act] || s.act)} · ${esc(when(s.at))}${s.first ? '' : ' · 다시 풀기'}</div><p style="margin:6px 0 0"><b>${esc(s.ok)} / ${esc(s.n)}</b> 정답</p></div>`;
   let h = `<div class="card sub" data-id="${esc(s.id)}"><h3>${esc(s.name)} <span class="muted" style="font-weight:400">${esc(s.eng || '')}</span></h3>
-  <div class="muted small">${esc(s.cls)} · L${esc(s.lesson)} · ${esc(s.actName || ACT[s.act] || s.act)} · ${esc(when(s.at))} ${s.status === 'done' ? `<span class="chip ${r.ok ? 'c-ok' : 'c-no'}">${r.ok ? '승인' : '다시'}</span>` : '<span class="chip c-warn">검토 대기</span>'}</div>`;
+  <div class="muted small">${esc(s.cls)} · ${esc(String(s.book || 'SD1-2').split('-').pop())}권 L${esc(s.lesson)} · ${esc(s.actName || ACT[s.act] || s.act)} · ${esc(when(s.at))} ${s.status === 'done' ? `<span class="chip ${r.ok ? 'c-ok' : 'c-no'}">${r.ok ? '승인' : '다시'}</span>` : '<span class="chip c-warn">검토 대기</span>'}</div>`;
   if (s.kind === 'audio') {
     h += `<audio controls preload="none" data-p="${esc(s.audio?.path || '')}"></audio><div class="muted small">녹음 ${esc(s.sec || '?')}초${s.words ? ` · 지문 ${esc(s.words)}단어` : ''}${s.wcpm ? ` · 학생이 잰 속도 ${esc(s.wcpm)} WCPM` : ''}</div>`;
     if (s.act === 'T') h += (s.texts || []).map(t => `<details class="txt"><summary class="small" style="cursor:pointer">${esc(t.tag || '')}: ${esc(t.q)}</summary><div style="white-space:pre-wrap">${esc(t.a)}</div></details>`).join('') + '<p class="muted small" style="margin:6px 0">볼 점: 장면마다 내용이 있는지 · 연결어로 이어 말하는지 · 목소리와 발음 · 나만의 결말이나 예</p>';
@@ -118,7 +119,7 @@ function card(s) {
     if (window.QL_AI?.rec || (s.ai && s.ai.status !== 'off')) h += aiLine(s);
   } else {
     h += (s.texts || []).map(t => `<div class="txt">${t.q ? `<div class="muted small">${esc(t.tag || (t.free ? '써 볼 말' : '청크'))}: ${esc(t.q)}${t.auto != null ? ` · 형식 ${t.auto ? '<span class="ok">통과</span>' : '<span class="no">확인 필요</span>'}` : ''}</div>` : ''}<div style="white-space:pre-wrap">${esc(t.a)}</div></div>`).join('') || '<p class="muted">글이 없어요</p>';
-    if (s.act === 'M' && bookOf(s.cls) !== 'SD1-2') h += `<p class="muted small" style="margin:6px 0">볼 점: 형식에 맞는지 · 연결어로 문장이 이어지는지 · 이유나 예가 있는지 · 문법</p>`;
+    if (s.act === 'M' && (s.book || bookOf(s.cls)).startsWith('SP')) h += `<p class="muted small" style="margin:6px 0">볼 점: 형식에 맞는지 · 연결어로 문장이 이어지는지 · 이유나 예가 있는지 · 문법</p>`;
     h += aiLine(s);
   }
   if (s.kind === 'writing') h += `<label class="small">점수 (100점 만점, 비우면 승인할 때 만점)<input type="number" min="0" max="100" step="1" data-f="score" value="${esc(d.score ?? r.score ?? '')}"></label>`;
@@ -148,7 +149,9 @@ async function saveReview(s, review) {
 }
 
 /* ---------- 레슨 성적 ---------- */
-const gKey = (c, l) => (c + (bookOf(c) === 'SD1-2' ? '' : '_' + bookOf(c)) + '_L' + l).replace(/[\/\s]+/g, '_');
+/* 성적을 볼 권: 고르지 않으면 그 반이 지금 배우는 권 */
+const gBook = c => { const b = $('#gBook').value, lv = QL.levelOf ? QL.levelOf(c) : 'SD1'; return b ? `${lv}-${b}` : bookOf(c) };
+const gKey = (c, l) => (c + (gBook(c) === 'SD1-2' ? '' : '_' + gBook(c)) + '_L' + l).replace(/[\/\s]+/g, '_');
 /* 퀴즈는 처음 푼 결과만, 녹음·쓰기는 마지막 제출을 봐요 */
 function latest(sid, les, act, book) { const L = S.subs.filter(s => (s.book || 'SD1-2') === book && s.sid === sid && s.lesson === les && s.act === act).sort((a, b) => tsMs(b.at) - tsMs(a.at)); return NEEDS_REVIEW.has(act) ? L[0] : L[L.length - 1] }
 function autoGrade(sid, les, acts, book) {
@@ -185,7 +188,7 @@ function autoScore(sid, les, acts, book) {
 function gradeRows() {
   const c = $('#gCls').value, l = +$('#gLes').value || 1; const doc = S.grades[gKey(c, l)] || {}; const score = scoreMode(), cells = (score ? doc.pts : doc.cells) || {};
   const ST = S.students.filter(s => s.cls === c).sort((a, b) => String(a.name).localeCompare(String(b.name), 'ko'));
-  return { c, l, doc, ST: ST.map(s => ({ s, g: groupsOf(c).map(([row, acts]) => { const [ag, why] = (score ? autoScore : autoGrade)(s.id, l, acts, bookOf(c)); const v = cells[s.id]?.[row], set = v !== undefined && v !== ''; return { row, ag, why, g: set ? v : ag, set } }) })) };
+  return { c, l, doc, ST: ST.map(s => ({ s, g: groupsOf(c).map(([row, acts]) => { const [ag, why] = (score ? autoScore : autoGrade)(s.id, l, acts, gBook(c)); const v = cells[s.id]?.[row], set = v !== undefined && v !== ''; return { row, ag, why, g: set ? v : ag, set } }) })) };
 }
 const HOW = {
   grade: $('#gHow').textContent,
@@ -222,7 +225,7 @@ $('#gCopy').addEventListener('click', async () => {
   const score = scoreMode(); if (score && Date.now() < SCORE_FROM) { toast('점수로 보내기는 3월 1일부터 할 수 있어요. 지금은 등급으로 보내 주세요'); return }
   const { c, l, ST } = gradeRows(); if (!c || !ST.length) { toast('반을 먼저 골라 주세요'); return }
   const pend = ST.flatMap(x => x.g.filter(y => y.g === '')).length;
-  const code = JSON.stringify({ t: 'questlab-pb', v: score ? 2 : 1, ...(score ? { mode: 'score' } : {}), book: bookOf(c), cls: c, lesson: l, at: Date.now(), rows: ST.map(({ s, g }) => ({ sid: s.id, name: s.name, eng: s.eng || '', cells: Object.fromEntries(g.filter(x => x.g !== '').map(x => [x.row, x.g])) })) });
+  const code = JSON.stringify({ t: 'questlab-pb', v: score ? 2 : 1, ...(score ? { mode: 'score' } : {}), book: gBook(c), cls: c, lesson: l, at: Date.now(), rows: ST.map(({ s, g }) => ({ sid: s.id, name: s.name, eng: s.eng || '', cells: Object.fromEntries(g.filter(x => x.g !== '').map(x => [x.row, x.g])) })) });
   const ta = $('#gCode'); ta.value = code; ta.hidden = false;
   try { await navigator.clipboard.writeText(code); toast(pend ? `복사했어요 · 검토 대기 ${pend}칸은 빠졌어요` : '복사했어요. 운영시스템 → 온라인 학습 탭에 붙여 넣어요') } catch (e) { ta.select(); toast('아래 칸의 코드를 직접 복사해 주세요') }
   try { await QL.fs.doc('grades/' + gKey(c, l)).set({ cls: c, lesson: l, sentAt: Date.now() }, { merge: true }) } catch (e) { }
@@ -352,7 +355,7 @@ $('#aiMake').addEventListener('click', async e => {
 $('#aiCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#aiVal').value); toast('복사했어요') } catch (e) { $('#aiVal').select(); toast('직접 복사해 주세요') } });
 
 /* ---------- 레슨 내용 올리기 (관리자) · 미리보기 ---------- */
-const COURSES = [['SD1-2', 'Seed 1 · B트랙 2권 (레슨 3~8)'], ['SP1-2', 'Sprout 1 · B트랙 2권']];
+const COURSES = [['SD1', 'Seed 1'], ['SP1', 'Sprout 1'], ['SP2', 'Sprout 2'], ['SP3', 'Sprout 3']].flatMap(([k, t]) => [1, 2, 3].map(b => [`${k}-${b}`, `${t} · B트랙 ${b}권${k + b === 'SD12' ? ' (레슨 3~8)' : ''}`]));
 async function renderContent() {
   const el = $('#cList'); if (!el || !S.staff) return;
   const R = await Promise.all(COURSES.map(async ([id, t]) => { try { const d = await QL.fs.doc('content/' + id).get(); return [id, t, d.exists ? d.data() : null] } catch (e) { return [id, t, null, e.code] } }));
