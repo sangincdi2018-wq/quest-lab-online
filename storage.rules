@@ -14,6 +14,9 @@ service firebase.storage {
         && request.resource.size < 8 * 1024 * 1024
         && request.resource.contentType.matches('audio/.*');
       allow read: if (request.auth != null && request.auth.uid == uid) || isStaff();
+      // 클로드 채점 계정: AI 채점에 동의한 학생의 녹음(ai 표시)만 들어요.
+      allow get: if request.auth != null && resource.metadata.ai == '1'
+        && firestore.exists(/databases/(default)/documents/graders/$(request.auth.uid));
       allow delete: if isStaff();
     }
   }
