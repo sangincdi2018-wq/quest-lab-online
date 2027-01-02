@@ -49,6 +49,9 @@
      content 규칙을 그대로 써요: 로그인한 학생과 선생님만 읽고, 관리자만 올려요 */
   const vdoc = id => fs.doc('content/voice_' + id);
   const VC = 'ql-voice';
+  /* 글과 다르게 읽은 음성(should join을 You should join으로 읽는 등)은 빼고 기기 음성으로 읽어요. 묶음 버전별로 적어서, 새로 만든 묶음을 올리면 저절로 안 쓰여요 */
+  const MISREAD = {}, SJ = 'should join', ND = 'need you to dance', SM = 'am saving up for a smartphone', SI = 'show many items', BT = 'better', NR = 'need the right lights';
+  for (const [vs, ks] of [['6bb9f014 fa737615', [SJ]], ['f31b1a69 4fac67c5', [SJ, ND]], ['c5f65d88 fb1136ca', [SM]], ['d481ac26 4de97543', [SM, SI, BT]], ['5a0508ac 66c3f5dd', [SI, BT]], ['70ee5256 ada3d3c5 335cf66e eb86725c', [NR]]]) for (const v of vs.split(' ')) MISREAD[v] = ks;
   QL.getVoice = async id => {
     const d = await vdoc(id).get(); if (!d.exists) return null;
     const { v, n, idx } = d.data(), url = `${location.origin}/__voice/${encodeURIComponent(id)}?v=${encodeURIComponent(v)}`;
@@ -61,7 +64,7 @@
       try { for (const k of await c.keys()) if (k.url.split('?')[0] === url.split('?')[0]) await c.delete(k); await c.put(url, new Response(b)); } catch (e) { }
     }
     const out = {};
-    for (const [k, [o, l, marks]] of Object.entries(JSON.parse(idx))) { const src = URL.createObjectURL(b.slice(o, o + l, 'audio/mpeg')); out[k] = marks ? { src, marks } : src; }
+    for (const [k, [o, l, marks]] of Object.entries(JSON.parse(idx))) { if (MISREAD[v]?.includes(k)) continue; const src = URL.createObjectURL(b.slice(o, o + l, 'audio/mpeg')); out[k] = marks ? { src, marks } : src; }
     return out;
   };
   /* 음성 파일 올리기 (관리자): 조각을 모두 올린 다음 목록을 바꿔서, 올리는 중에도 쓰던 음성이 끊기지 않아요 */
