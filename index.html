@@ -192,7 +192,7 @@ textarea.long{min-height:260px;line-height:1.7}
 <script src="js/firebase-config.js?v=958000e0"></script>
 <script>if(window.QL_FIREBASE||/[?&]emu=1/.test(location.search))['app','auth','firestore','storage'].forEach(n=>document.write('<script src="'+(window.QL_SDK||'https://cdn.jsdelivr.net/npm/firebase@13.4.0/')+'firebase-'+n+'-compat.js"><\/script>'))</script>
 <script src="js/schedule.js?v=fe2f5afe"></script>
-<script src="js/cloud.js?v=cc3c385f"></script>
+<script src="js/cloud.js?v=9c7ce9ba"></script>
 <script src="js/books.js?v=1578cfb4"></script>
 <link rel="stylesheet" href="css/act.css?v=de2564ef"><script src="js/space.js?v=0f099fe3"></script><script src="js/act.js?v=8bd528dc"></script></head><body>
 <div id="space" hidden></div>
@@ -287,12 +287,16 @@ const dsay=(t,rate,onend,id)=>{const end=()=>{if(id===sayId&&onend)onend()};
  bsay(t,rate,end)};
 const say=(t,rate=.9,onend)=>{hush();const id=sayId,src=clipOf(t);
  if(src)csay(src,rate,()=>{if(id===sayId&&onend)onend()},()=>{if(id===sayId)dsay(t,rate,onend,id)});else dsay(t,rate,onend,id)};
-const hush=()=>{sayId++;try{CA.pause()}catch(e){}try{TT&&TT.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
+const hush=()=>{sayId++;CA.ontimeupdate=null;try{CA.pause()}catch(e){}try{TT&&TT.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
 const L=()=>LESSONS[S.lesson];
 /* 지금 레슨의 음성 묶음을 미리 받아 둬요. 아직 없거나 못 받으면 기기 음성 */
-const vGot={};
+const vGot={},PSG={};
+/* 지문을 한 번에 이어 읽은 음성: marks = 문장마다 시작하는 시간(초). 읽는 문장을 표시해요 */
+const hlSent=k=>document.querySelectorAll('.passage p').forEach((p,i)=>p.classList.toggle('hl',i===k));
+const sayPassage=(P,rate,fail)=>{hush();const id=sayId;let cur=-1;csay(P.src,rate,()=>{if(id===sayId)hlSent(-1)},()=>{if(id===sayId)fail()});
+ CA.ontimeupdate=()=>{if(id!==sayId)return;let k=0;while(k<P.marks.length-1&&P.marks[k+1]<=CA.currentTime+.1)k++;if(k!==cur)hlSent(cur=k)}};
 async function loadVoice(){if(!QL.on||!S.me||S.noCourse||!L())return;const id=`${BOOK}_L${L().n}`;if(vGot[id])return;vGot[id]=1;
- try{const v=await QL.getVoice(id);if(v)window.QL_CLIPS=Object.assign(window.QL_CLIPS||{},v)}catch(e){console.warn('voice',e);setTimeout(()=>{vGot[id]=0},60000)}}
+ try{const v=await QL.getVoice(id);if(v){if(v['¶']){PSG[id]=v['¶'];delete v['¶']}window.QL_CLIPS=Object.assign(window.QL_CLIPS||{},v)}}catch(e){console.warn('voice',e);setTimeout(()=>{vGot[id]=0},60000)}}
 /* 첫 화면(우주)에서 레슨을 바꾸면 render가 안 불려서, 누를 때마다 확인해요 */
 document.addEventListener('click',()=>setTimeout(loadVoice));
 const key=a=>`${BOOK==='SD1-2'?'':BOOK+':'}L${L().n}-${a}`;
@@ -632,7 +636,7 @@ document.addEventListener('click',e=>{
  const it=S.items&&S.items[S.i];
  if(b.id==='playall'||b.id==='slow'){
   const r=b.id==='slow'?.7:.9;let k=0;
-  const step=()=>{document.querySelectorAll('.passage p').forEach(p=>p.classList.remove('hl'));if(k>=S.sents.length)return;const p=$('#ps'+k);p&&p.classList.add('hl');say(S.sents[k],r,()=>{k++;step()})};step();return}
+  const step=()=>{document.querySelectorAll('.passage p').forEach(p=>p.classList.remove('hl'));if(k>=S.sents.length)return;const p=$('#ps'+k);p&&p.classList.add('hl');say(S.sents[k],r,()=>{k++;step()})};const P=PSG[`${BOOK}_L${L().n}`];if(P&&P.marks.length===S.sents.length)sayPassage(P,r,step);else step();return}
  if(b.id==='stnext'){const D=draft();if(it.t==='talk'){const n=(D.o||[]).filter(x=>x&&x.trim()).length;if(n<3){$('#stmsg').textContent='세 장면 이상 적은 다음 녹음해요.';return}}D.step=1;save();render();return}
  if(b.id==='stback'){draft().step=0;save();render();return}
  if(b.id==='tkhide'){const D=draft();D.hide=!D.hide;render();return}

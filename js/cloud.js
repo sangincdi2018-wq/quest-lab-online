@@ -61,7 +61,7 @@
       try { for (const k of await c.keys()) if (k.url.split('?')[0] === url.split('?')[0]) await c.delete(k); await c.put(url, new Response(b)); } catch (e) { }
     }
     const out = {};
-    for (const [k, [o, l]] of Object.entries(JSON.parse(idx))) out[k] = URL.createObjectURL(b.slice(o, o + l, 'audio/mpeg'));
+    for (const [k, [o, l, marks]] of Object.entries(JSON.parse(idx))) { const src = URL.createObjectURL(b.slice(o, o + l, 'audio/mpeg')); out[k] = marks ? { src, marks } : src; }
     return out;
   };
   /* 음성 파일 올리기 (관리자): 조각을 모두 올린 다음 목록을 바꿔서, 올리는 중에도 쓰던 음성이 끊기지 않아요 */
