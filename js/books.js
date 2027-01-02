@@ -93,7 +93,7 @@
   const words = b => b.pages.flat().join(' ').split(/\s+/).length;
   const STEPS = [['First', '처음에 무슨 일이 있었나요?'], ['Next', '그다음에는요?'], ['Then', '그러고 나서 어떻게 됐나요?'], ['Finally', '마지막에는 어떻게 끝났나요?']];
 
-  /* 기록: 이 기기에만 남겨요 (읽음, 퀴즈 처음 결과, 녹음 보냄) */
+  /* 기록: 이 기기에만 남겨요 (읽음, 퀴즈 처음 결과, 녹음 보냄, 줄거리 메모) */
   const lsk = sid => 'ds-books' + (sid ? ':' + sid : '');
   const recs = sid => { try { return JSON.parse(localStorage.getItem(lsk(sid)) || '{}') || {} } catch (e) { return {} } };
   const mark = (sid, id, v) => { try { const r = recs(sid); r[id] = { ...r[id], ...v }; localStorage.setItem(lsk(sid), JSON.stringify(r)) } catch (e) { } };
@@ -114,7 +114,7 @@
 .dsb .nav{display:flex;gap:10px;align-items:center;margin-top:14px}.dsb .nav .main,.dsb .nav .ghost{margin:0;flex:1}.dsb .nav .speak{margin:0;flex:none}
 .dsb .main:disabled{opacity:.4}
 .dsb .th{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin-top:12px}.dsb .th button{border:3px solid var(--line);border-radius:16px;overflow:hidden;padding:0;background:var(--card);font-size:14px}.dsb .th img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.dsb .th [aria-pressed=true]{border-color:var(--sun);background:#ffc83d55}
-.dsb .st4{display:grid;gap:10px;margin-top:12px}.dsb .st4 div{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:10px 14px}.dsb .st4 b{font:400 22px Jua,sans-serif;margin-right:8px}
+.dsb .st4{display:grid;gap:10px;margin-top:12px}.dsb .st4 div{border:2px solid var(--line);border-radius:16px;background:var(--card);padding:10px 14px}.dsb .st4 b{font:400 22px Jua,sans-serif;margin-right:8px}.dsb .st4 textarea{display:block;width:100%;margin-top:6px;border:2px solid var(--line);border-radius:12px;background:var(--bg,#fff9ef);color:inherit;padding:8px 12px;font:inherit;font-size:18px;line-height:1.4;min-height:46px;resize:none;field-sizing:content;max-height:120px}.dsb .st4 textarea[readonly]{border-style:dashed}
 .dsb .cr{font-size:13px;color:var(--sub);margin-top:18px;border-top:2px solid var(--line);padding-top:12px;overflow-wrap:anywhere}.dsb .cr a{color:inherit}
 .bkcard{display:flex;gap:16px;align-items:center;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
 .bkcard img{width:132px;aspect-ratio:4/3;object-fit:cover;border-radius:14px;flex:none}.bkcard b{display:block;font:400 21px/1.2 Jua,sans-serif}.bkcard small{color:var(--sub);font-size:14px;display:block;margin-top:2px}.bkcard .go{color:var(--brand);font-weight:700;font-size:15px;margin-top:6px;display:block}
@@ -142,8 +142,9 @@
     const el = document.createElement('div'); el.className = 'dsb'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', b.title);
     V = { b, ctx: ctx || {}, el, step: 'read', p: 0, run: 0, q: 0, pick: null, ok: 0, rec: null, page: null, last: document.activeElement };
     V.sid = V.ctx.me ? V.ctx.me.sid : '';
+    V.note = [...((recs(V.sid)[id] || {}).note || [])];
     /* 학생 화면의 전역 클릭·키 처리와 섞이지 않게 여기서 멈춰요 */
-    for (const t of ['click', 'keydown', 'input', 'change', 'submit']) el.addEventListener(t, e => { e.stopPropagation(); if (t === 'click') onClick(e); if (t === 'change') onFile(e) });
+    for (const t of ['click', 'keydown', 'input', 'change', 'submit']) el.addEventListener(t, e => { e.stopPropagation(); if (t === 'click') onClick(e); if (t === 'change') onFile(e); if (t === 'input') onNote(e) });
     document.addEventListener('keydown', onKey);
     let x0 = null; el.addEventListener('touchstart', e => { x0 = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null }, { passive: true });
     el.addEventListener('touchend', e => { if (!x0 || !V || V.step !== 'read') return; const t = e.changedTouches[0], dx = t.clientX - x0[0], dy = t.clientY - x0[1]; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) turn(dx < 0 ? 1 : -1) });
@@ -182,7 +183,7 @@
       if (b.task === 'page') h = `<p class="atitle">Read My Favorite Page</p><p class="asub">마음에 드는 쪽을 고르고, 소리 내어 읽어 녹음해요</p>` + (V.page === null
         ? `<div class="th">${b.pages.map((_, i) => `<button data-pg="${i}"><img src="${img(b, i)}" alt="" loading="lazy">${i + 1}쪽</button>`).join('')}</div>`
         : `<img class="im" style="max-height:34vh" src="${img(b, V.page)}" alt=""><div class="tx" lang="en">${b.pages[V.page].map((s, i) => `<button class="sn" data-s="${i}">${esc(s)}</button>`).join('')}</div>${V.recing || V.sending || V.done ? '' : '<button class="ghost" data-a="repick">다른 쪽 고르기</button>'}`);
-      else h = `<p class="atitle">Tell the Story</p><p class="asub">책을 보지 않고, 네 문장 이상으로 줄거리를 이어 말해요</p><div class="st4">${STEPS.map(([e, k]) => `<div><b lang="en">${e},</b><span class="hint">${k}</span></div>`).join('')}</div>`;
+      else h = `<p class="atitle">Tell the Story</p><p class="asub">책을 보지 않고, 네 문장 이상으로 줄거리를 이어 말해요</p>${V.done ? '' : '<p class="hint">바로 말하기 어려우면 낱말만 짧게 메모하고, 보면서 말해요. 메모는 안 써도 되고 선생님께 보내지 않아요.</p>'}<div class="st4">${STEPS.map(([e, k], i) => `<div><label for="dsb-n${i}"><b lang="en">${e},</b><span class="hint">${k}</span></label><textarea id="dsb-n${i}" data-n="${i}" rows="1" maxlength="150" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="메모 (안 써도 돼요)"${V.recing || V.sending || V.done ? ' readonly' : ''}>${esc(V.note[i] || '')}</textarea></div>`).join('')}</div>`;
       if (b.task !== 'page' || V.page !== null) h += recUi();
     }
     el.innerHTML = `<div class="w"><div class="hd"><button class="x" data-a="close" aria-label="책 닫기">✕</button><b lang="en">${esc(b.title)}</b><span class="pg">${pg}</span></div>${h}</div>`;
@@ -200,6 +201,8 @@
     return h;
   }
   const setRec = (blob, sec) => { if (V.rec) URL.revokeObjectURL(V.rec.url); V.rec = { blob, url: URL.createObjectURL(blob), sec }; V.err = '' };
+  /* 줄거리 메모: 말할 때 보려고 적는 것이라 이 기기에만 남기고 보내지 않아요 */
+  function onNote(e) { const n = e.target.dataset.n; if (n === undefined || !V) return; V.note[+n] = e.target.value; mark(V.sid, V.b.id, { note: STEPS.map((_, i) => V.note[i] || '') }) }
   function onFile(e) { const f = e.target.files && e.target.files[0]; if (!f) return; setRec(f, 0); draw() }
   function onClick(e) {
     const t = e.target.closest('button'); if (!t || !V) return; const d = t.dataset, v = V;

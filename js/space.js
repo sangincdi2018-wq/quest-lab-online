@@ -269,7 +269,9 @@ function build(){const s=$('#space');s.innerHTML=STAGE;dlg=$('#dlg');
  $('#sky').addEventListener('click',e=>{const r=$('#stage').getBoundingClientRect(),q=shipW();fly('',[Math.min(BOX.W-q*.6,Math.max(q*.6,e.clientX-r.left))/BOX.W,Math.min(BOX.H-q*.6,Math.max(q,e.clientY-r.top))/BOX.H])});
  dlg.addEventListener('close',()=>{if(!shown)return;const b=document.querySelector(`#space [data-k="${last}"]`);b&&b.focus({preventScroll:true});setTimeout(()=>{if(shown&&!dlgOpen()&&!fbPop())foeSync()},250)});
  document.addEventListener('click',click);let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(shown)draw()},100)});document.fonts&&document.fonts.ready.then(()=>{if(shown)draw()})}
-const skin=on=>{$('#css-sp').media=on?'all':'not all';$('#css-app').media=on?'not all':'all';$('#space').hidden=!on;$('#app').hidden=on};
+/* 책 미리보기(?books=1)는 책 화면 모양을 써야 해서 우주 모양으로 바꾸지 않아요 */
+const bookPv=new URLSearchParams(location.search).get('books')==='1';
+const skin=on=>{if(on&&bookPv)return;$('#css-sp').media=on?'all':'not all';$('#css-app').media=on?'not all':'all';$('#space').hidden=!on;$('#app').hidden=on};
 function hide(out){if(out)uid=null;if(!shown)return;shown=false;cancelAnimationFrame(anim);if(anim){anim=0;goal=''}if(foeIn)foeEnd();if(dlg&&dlg.open)dlg.close();skin(0)}
 /* 첫 화면 열기. 이미 열려 있으면 바뀐 내용만 새로 그려요 */
 function show(app){A=app;if(!dlg)build();user();
