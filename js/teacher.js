@@ -355,7 +355,7 @@ $('#aiMake').addEventListener('click', async e => {
 $('#aiCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#aiVal').value); toast('복사했어요') } catch (e) { $('#aiVal').select(); toast('직접 복사해 주세요') } });
 
 /* ---------- 레슨 내용 올리기 (관리자) · 미리보기 ---------- */
-const COURSES = [['SD1', 'Seed 1'], ['SP1', 'Sprout 1'], ['SP2', 'Sprout 2'], ['SP3', 'Sprout 3']].flatMap(([k, t]) => [1, 2, 3].map(b => [`${k}-${b}`, `${t} · B트랙 ${b}권${k + b === 'SD12' ? ' (레슨 3~8)' : ''}`]));
+const COURSES = [['SD1', 'Seed 1'], ['SD2', 'Seed 2'], ['SP1', 'Sprout 1'], ['SP2', 'Sprout 2'], ['SP3', 'Sprout 3']].flatMap(([k, t]) => [1, 2, 3].map(b => [`${k}-${b}`, `${t} · B트랙 ${b}권${k + b === 'SD12' ? ' (레슨 3~8)' : ''}`]));
 /* 레슨 번호 줄여 쓰기: [1,2,3,5] → 1~3, 5 */
 const runs = a => a.reduce((o, n) => { const l = o.at(-1); if (l && n === l[1] + 1) l[1] = n; else o.push([n, n]); return o }, []).map(([x, y]) => x === y ? x : `${x}~${y}`).join(', ');
 /* 음성이 올라갔는지: 레슨 수와 올린 때. 올린 때가 10분 넘게 다르면 레슨별로 나눠 적고, 내용은 있는데 음성이 없는 레슨도 알려 줘요 */
