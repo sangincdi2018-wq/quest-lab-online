@@ -119,6 +119,8 @@ button.act:hover{transform:translateY(-2px)}
 .passage p.hl{background:#ffc83d66}
 input.ans,textarea{width:100%;font-size:19px;border:2px solid var(--line);border-radius:18px;padding:12px 16px;background:var(--card);margin-top:12px}
 textarea{min-height:72px;resize:vertical}
+.fb .mean{font-size:19px;font-weight:700}
+.frames{background:var(--brand-l);border-radius:20px;padding:14px 18px;margin:12px 0}.frames>b{font-size:14px;color:var(--brand)}.frames>div{margin-top:10px}.frames p{margin:2px 0}.frames>.hint{margin-top:10px}.frames .fl{font-size:20px;line-height:1.5}.frames mark{background:none;color:inherit;font-weight:700;text-decoration:underline;text-decoration-color:var(--sun);text-decoration-thickness:3px;text-underline-offset:4px}.frames .fl i{display:inline-block;width:74px;border-bottom:2px solid currentColor}.frames .ko{font-size:15px}
 .hint{font-size:15px;color:var(--sub);margin:8px 0 0}
 .big{font-size:72px;line-height:1;color:var(--brand);margin:6px 0}
 .center{text-align:center}
@@ -196,7 +198,7 @@ textarea.long{min-height:260px;line-height:1.7}
 <script src="js/schedule.js?v=fe2f5afe"></script>
 <script src="js/cloud.js?v=8806da00"></script>
 <script src="js/books.js?v=1578cfb4"></script>
-<link rel="stylesheet" href="css/act.css?v=de2564ef"><script src="js/space.js?v=6560b41f"></script><script src="js/act.js?v=8bd528dc"></script></head><body>
+<link rel="stylesheet" href="css/act.css?v=de2564ef"><script src="js/space.js?v=33bbc26f"></script><script src="js/act.js?v=8bd528dc"></script></head><body>
 <div id="space" hidden></div>
 <div class="app" id="app">
 <header class="topbar"><div class="in"><button class="back" id="back" aria-label="첫 화면으로" hidden>‹</button><span class="logo" id="logo"></span><span class="lv" id="lv">Seed 1</span><span class="pts" id="pts">0 P</span></div></header>
@@ -205,6 +207,26 @@ textarea.long{min-height:260px;line-height:1.7}
 <script>
 {
 const SEED=[{"n": 1, "title": "Kids' Concert (Part 1)", "words": [["about", "…에 대한"], ["act", "연기하다"], ["by", "…가 한, ~에 의한"], ["classmate", "반 친구"], ["concert", "콘서트, 연주회"], ["dance", "춤추다"], ["for", "…을 위해"], ["great", "정말 좋은"], ["group", "그룹, 무리"], ["hear", "듣다"], ["idea", "생각"], ["join", "함께 하다"], ["kid", "아이"], ["know", "알다"], ["need", "필요하다"], ["nobody", "아무도 …않다"], ["perform", "공연하다"], ["practice", "연습하다"], ["represent", "대표하다"], ["sign up", "등록하다"], ["sing", "노래하다"], ["sound", "…인 것 같다"], ["start", "시작하다"], ["us", "우리"], ["want", "원하다"]], "key": ["classmate", "concert", "dance", "group", "join", "kid", "perform", "practice", "represent", "start"], "coll": [["any of our classmates", "우리 반 친구들 중 누구든"], ["about the concert", "콘서트에 대해"], ["sing, dance, or act", "노래하거나, 춤추거나, 또는 연기를 해"], ["groups of kids", "아이들로 이루어진 그룹들"], ["should join", "함께 해야 해"], ["start practicing", "연습을 시작하다"], ["represent their schools", "그들의 학교들을 대표하다"]], "chunks": [["a concert by kids", "아이들에 의한 콘서트"], ["signed us up", "우리들을 등록했다"]], "sents": [["\"It's a concert by kids for kids!\"", "\"그것은 아이들을 위한 아이들에 의한 콘서트야!\""], ["\"Groups of kids sing, dance, or act.\"", "\"아이들로 이루어진 그룹들이 노래하거나, 춤추거나, 또는 연기를 해.\""], ["\"Are any of our classmates performing?\"", "\"우리 반 친구들 중 누가 공연하니?\""], ["\"That's why I signed us up!\"", "\"그것이 내가 우리들을 등록한 이유야!\""]], "passage": "\"Hey, did you hear about the concert?\" Desiree asks her friends. \"It's a concert by kids for kids!\" \"I know about that!\" Morgan says. \"Groups of kids sing, dance, or act. They can represent their schools.\" \"Are any of our classmates performing?\" Paul asks. \"Well, nobody at school wanted to,\" Desiree says. \"That's why I signed us up!\" \"Great idea!\" Morgan says. \"But we need to start practicing!\"", "reading": [["객관식", "What does Desiree ask her friends about?", "the test / the concert / the movie", "the concert"], ["객관식", "Who performs at the concert?", "teachers / parents / groups of kids", "groups of kids"], ["객관식", "Why did Desiree sign up her friends?", "Nobody at school wanted to. / Morgan asked her. / She wanted a prize.", "Nobody at school wanted to."], ["O/X", "They need to start practicing.", "O / X", "O"]], "writing": [["어순 배열", "hear / Did / you / about the concert / ?", "Did you hear about the concert?", "자동", "구조 ① Did + 주어 + hear about ~?"], ["어순 배열", "need / We / to start practicing / !", "We need to start practicing!", "자동", "구조 ② 주어 + need + to start ~ing"], ["문장 틀 빈칸", "Did you ______ about the new teacher? (보기: hear / need / start)", "hear", "자동", ""], ["문장 틀 빈칸", "We need to start ______. (보기: cleaning / clean / cleans)", "cleaning", "자동", "start + ~ing"], ["틀린 곳 고치기", "did she hear about the party", "Did she hear about the party?", "자동", "대문자, 물음표"], ["한→영 청크 쓰기", "그것은 아이들을 위한 아이들에 의한 콘서트야! → It's ______ for kids!", "a concert by kids", "자동", "청크북 Chunk Writing 연결"], ["문장 만들기", "구조 ①, ② 문장을 하나씩 쓰기 (about the game / to start reading)", "(예) Did you hear about the game? / We need to start reading.", "교사 확인", "정답이 여럿"]], "wcpm": "\"Hey, did you hear about the concert?\" Desiree asks her friends. \"It's a concert by kids for kids!\" \"I know about that!\" Morgan says. \"Groups of kids sing, dance, or act. They can represent their schools.\" \"Are any of our classmates performing?\" Paul asks.", "dialog": "A: Look! There's going to be a kids' concert. B: It's a concert for kids? A: No! It's a concert by kids and for kids! B: That sounds like fun. We should join!"}, {"n": 2, "title": "Kids' Concert (Part 2)", "words": [["a lot of", "많은"], ["actually", "사실은"], ["answer", "대답하다"], ["ask", "물어 보다"], ["at", "…에(서)"], ["be going to", "…을 할 것이다"], ["can", "…할 수 있다"], ["do", "하다"], ["door", "문"], ["explain", "설명하다"], ["fun", "재미"], ["guitar", "기타"], ["hear [heard]", "듣다"], ["help", "돕다"], ["how", "어떻게"], ["knock", "두드리다"], ["next", "다음의"], ["play", "(악기를) 치다, 연주하다"], ["really", "정말"], ["say", "말하다"], ["smile", "미소 짓다"], ["too", "…도 (또한)"], ["week", "주, 일주일"], ["weekend", "주말"], ["well", "① 음, 글쎄 (잠깐 있다가 대화를 계속할 때) ② 잘, 좋게"]], "key": ["actually", "answer", "ask", "door", "fun", "guitar", "hear [heard]", "knock", "play", "say"], "coll": [["Jane answers.", "Jane이 대답한다."], ["Why do you ask?", "너는 왜 물어 보니?"], ["knocks on the door", "문을 두드린다"], ["a lot of fun", "많은 재미"], ["play the guitar", "기타를 치다"], ["heard about that", "그것에 대해 들었어"], ["starts to say", "말하기 시작한다"]], "chunks": [["sing really well", "노래를 정말 잘 부르다"], ["need you to dance", "네가 춤을 춰 주면 좋겠다"]], "sents": [["Morgan knocks on the door.", "Morgan이 문을 두드린다."], ["\"I can sing really well.\"", "\"나는 노래를 정말 잘 부를 수 있어.\""], ["\"And I can play the guitar!\"", "\"그리고 나는 기타를 칠 수 있어!\""], ["\"Actually, we need you to dance.\"", "\"사실, 우리는 네가 춤을 춰 주면 좋겠어.\""]], "passage": "Morgan knocks on the door. Jane answers, \"Hey Morgan, what's up?\" \"Desiree, Paul, and I are performing,\" Morgan explains, \"at the kids' concert next week.\" \"I heard about that,\" Jane says. \"How can I help?\" \"Well...\" Morgan starts to say. \"I can sing really well,\" Jane says. \"And I can play the guitar!\" \"Actually, we need you to dance.\" \"I can do that too!\" Jane smiles.", "reading": [["객관식", "Who knocks on the door?", "Jane / Morgan / Paul", "Morgan"], ["객관식", "When is the kids' concert?", "today / next week / next year", "next week"], ["객관식", "What do they need Jane to do?", "sing / play the guitar / dance", "dance"], ["O/X", "Jane can play the guitar.", "O / X", "O"]], "writing": [["어순 배열", "knocks / Morgan / on the door / .", "Morgan knocks on the door.", "자동", "구조 ① 주어 + 동사(-s) + on the ___"], ["어순 배열", "need / We / you / to dance / .", "We need you to dance.", "자동", "구조 ② 주어 + need + 사람 + to 동사"], ["문장 틀 빈칸", "Tom ______ on the window. (보기: knocks / knock / need)", "knocks", "자동", "3인칭 단수 -s"], ["문장 틀 빈칸", "Mom needs me ______. (보기: to cook / cook / cooks)", "to cook", "자동", "need + 사람 + to 동사"], ["틀린 곳 고치기", "my sister knock on the door", "My sister knocks on the door.", "자동", "대문자, 동사 -s, 마침표"], ["한→영 청크 쓰기", "나는 노래를 정말 잘 부를 수 있어. → I can ______.", "sing really well", "자동", "청크북 Chunk Writing 연결"], ["문장 만들기", "구조 ①, ② 문장을 하나씩 쓰기 (on the table / to read)", "(예) Amy knocks on the table. / The teacher needs us to read.", "교사 확인", "정답이 여럿"]], "wcpm": "Morgan knocks on the door. Jane answers, \"Hey Morgan, what's up?\" \"Desiree, Paul, and I are performing,\" Morgan explains, \"at the kids' concert next week.\" \"I heard about that,\" Jane says. \"How can I help?\" \"Well...\" Morgan starts to say. \"I can sing really well,\" Jane says.", "dialog": "A: What are you doing this weekend? B: Nothing much. Why do you ask? A: I'm going to dance in the kids' concert. B: Hey, that sounds like a lot of fun."}];
+/* 청크로 내 문장 쓰기(SD1 2권): 청크마다 보여 주는 문장틀 [문장틀, 우리말, 빈칸에 넣을 말 예시] */
+const FRAMES={
+ "any of our classmates":[["Do any of our classmates like ______?", "우리 반 친구들 중 누가 ___을(를) 좋아하니?", "pizza / soccer / music"], ["I didn't see any of our classmates at ______.", "나는 ___에서 우리 반 친구들을 아무도 못 봤어.", "the park / the library / the pool"]],
+ "about the concert":[["I told my ______ about the concert.", "나는 내 ___에게 콘서트에 대해 말했어.", "mom / friend / teacher"], ["Do your ______ know about the concert?", "너의 ___은(는) 콘서트에 대해 아니?", "friends / parents / cousins"]],
+ "sing, dance, or act":[["My ______ can sing, dance, or act.", "내 ___은(는) 노래하거나, 춤추거나, 연기할 수 있어.", "friend / sister / brother"], ["We can sing, dance, or act at ______.", "우리는 ___에서 노래하거나, 춤추거나, 연기할 수 있어.", "school / home / the party"]],
+ "groups of kids":[["I saw groups of kids at the ______.", "나는 ___에서 아이들 여러 무리를 봤어.", "park / zoo / pool"], ["Groups of kids play ______ after school.", "아이들 여러 무리가 학교 끝나고 ___을(를) 해.", "soccer / games / tag"]],
+ "should join":[["You should join our ______ club.", "너는 우리 ___ 동아리에 들어와야 해.", "soccer / book / art"], ["My ______ should join the game.", "내 ___은(는) 그 경기에 함께 해야 해.", "friend / brother / cousin"]],
+ "start practicing":[["I will start practicing ______ today.", "나는 오늘 ___ 연습을 시작할 거야.", "the piano / soccer / English"], ["We need to start practicing for the ______.", "우리는 ___을(를) 위해 연습을 시작해야 해.", "concert / race / show"]],
+ "represent their schools":[["The ______ represent their schools.", "그 ___은(는) 그들의 학교들을 대표해.", "students / players / singers"], ["They represent their schools at the ______.", "그들은 ___에서 그들의 학교들을 대표해.", "contest / game / concert"]],
+ "a concert by kids":[["We went to a concert by kids at ______.", "우리는 ___에서 아이들이 하는 콘서트에 갔어.", "school / the park / the library"], ["It is a concert by kids for ______.", "그것은 ___을(를) 위한 아이들의 콘서트야.", "parents / teachers / everyone"]],
+ "signed us up":[["My ______ signed us up for the concert.", "내 ___이(가) 우리를 콘서트에 등록했어.", "mom / teacher / friend"], ["Dad signed us up for ______.", "아빠가 우리를 ___에 등록했어.", "swimming / soccer / art class"]],
+ "Jane answers.":[["Jane answers the ______ with a smile.", "Jane은 미소 지으며 ___에(게) 대답해.", "question / teacher / boy"], ["Jane answers, \"I like ______.\"", "Jane이 \"나는 ___을(를) 좋아해.\"라고 대답해.", "pizza / music / dogs"]],
+ "Why do you ask?":[["I'm ______ today. Why do you ask?", "나는 오늘 ___해. 너는 왜 물어 보니?", "busy / free / happy"], ["Yes, I like ______. Why do you ask?", "응, 나는 ___을(를) 좋아해. 너는 왜 물어 보니?", "pizza / cats / music"]],
+ "knocks on the door":[["My ______ knocks on the door.", "내 ___이(가) 문을 두드려.", "mom / brother / friend"], ["A ______ knocks on the door at night.", "밤에 ___이(가) 문을 두드려.", "ghost / bear / monster"]],
+ "a lot of fun":[["The ______ was a lot of fun.", "그 ___은(는) 정말 재미있었어.", "party / game / trip"], ["We had a lot of fun at the ______.", "우리는 ___에서 정말 재미있게 놀았어.", "beach / zoo / park"]],
+ "play the guitar":[["My ______ can play the guitar.", "내 ___은(는) 기타를 칠 수 있어.", "dad / teacher / friend"], ["I want to play the guitar for my ______.", "나는 내 ___을(를) 위해 기타를 치고 싶어.", "mom / friends / class"]],
+ "heard about that":[["I heard about that from my ______.", "나는 내 ___에게서 그것에 대해 들었어.", "teacher / sister / friend"], ["My ______ heard about that yesterday.", "내 ___은(는) 어제 그것에 대해 들었어.", "mom / brother / friend"]],
+ "starts to say":[["My ______ starts to say something.", "내 ___이(가) 무언가를 말하기 시작해.", "teacher / brother / friend"], ["The baby starts to say ______.", "그 아기가 ___을(를) 말하기 시작해.", "mom / dad / hi"]],
+ "sing really well":[["My ______ can sing really well.", "내 ___은(는) 노래를 정말 잘 부를 수 있어.", "mom / friend / sister"], ["I want to sing really well at the ______.", "나는 ___에서 노래를 정말 잘 부르고 싶어.", "concert / party / show"]],
+ "need you to dance":[["We need you to dance at the ______.", "우리는 네가 ___에서 춤을 춰 주면 좋겠어.", "party / concert / show"], ["I need you to dance with ______.", "나는 네가 ___와(과) 함께 춤을 춰 주면 좋겠어.", "me / us / my sister"]]};
 const PIC={classmate:'🧑‍🤝‍🧑',concert:'🎤',dance:'💃',group:'👥',join:'🤝',kid:'🧒',perform:'🎭',practice:'🎼',represent:'🏫',start:'🏁',actually:'💡',answer:'🙋',ask:'❓',door:'🚪',fun:'🎉',guitar:'🎸','hear [heard]':'👂',knock:'✊',play:'🎶',say:'💬'};
 const LEVELS={SB:{name:'Seedbed',c:'#6bb33a',d:'#4c8a22'},SD:{name:'Seed',c:'#2f9a5f',d:'#1f6e43'},SP:{name:'Sprout',c:'#2b8fd6',d:'#1c6aa3'},SAP:{name:'Sapling',c:'#8a5cd6',d:'#6640a8'},JM:{name:'Junior',c:'#e0743a',d:'#b55522'}};
 /* 과정: 학생 반 이름으로 정해요. SD1은 이 파일 안에, 그 밖의 과정은 로그인한 사람만 읽는 저장소(content/과정id)에서 불러와요 */
@@ -328,8 +350,8 @@ function buildItems(act){
  const d=L();
  if(isSP()){const it=buildSP(act,d);if(it)return it}
  if(act==='K'){
-  const ws=shuffle(d.key).slice(0,5).map(k=>({t:'type',mode:'letter',kind:'듣고 받아쓰기 · 단어',q:'잘 듣고 써요',say:k,ans:k,hint:'▶ 듣기를 여러 번 눌러도 돼요',dict:true}));
-  const cs=shuffle(d.coll.filter(c=>c[0].split(' ').length<=4)).slice(0,3).map(c=>({t:'type',mode:'word',kind:'듣고 받아쓰기 · 청크',q:'잘 듣고 써요',say:c[0],ans:c[0],hint:'한 칸에 한 단어씩 써요',dict:true}));
+  const ws=shuffle(d.key).slice(0,5).map(k=>({t:'type',mode:'letter',kind:'듣고 받아쓰기 · 단어',q:'잘 듣고 써요',say:k,ans:k,mean:d.words.find(x=>x[0]===k)[1],hint:'▶ 듣기를 여러 번 눌러도 돼요',dict:true}));
+  const cs=shuffle(d.coll.filter(c=>c[0].split(' ').length<=4)).slice(0,3).map(c=>({t:'type',mode:'word',kind:'듣고 받아쓰기 · 청크',q:'잘 듣고 써요',say:c[0],ans:c[0],mean:c[1],hint:'한 칸에 한 단어씩 써요',dict:true}));
   return[...ws,...cs];
  }
  if(act==='P')return[{t:'match',kind:'영어 표현과 우리말 뜻을 짝지어요',pairs:shuffle([...d.coll,...d.chunks]).slice(0,6)}];
@@ -354,7 +376,7 @@ function buildItems(act){
   const qs=d.reading.map(r=>({t:'mc',kind:r[0]==='O/X'?'맞으면 O, 틀리면 X':'지문 내용 문제',q:r[1],small:true,say:r[1],opts:r[2].split(' / '),ans:r[3]}));
   return [{t:'read'},...qs];
  }
- if(act==='M')return shuffle([...d.coll,...d.chunks]).slice(0,3).map(c=>({t:'cw',kind:'이 청크를 넣어 내 문장을 써요',q:c[0],ko:c[1],say:c[0]}));
+ if(act==='M')return shuffle([...d.coll,...d.chunks]).slice(0,3).map(c=>({t:'cw',kind:'이 청크를 넣어 내 문장을 써요',q:c[0],ko:c[1],say:c[0],frames:FRAMES[c[0]]}));
  if(act==='V')return[{t:'rec',kind:'단어를 하나씩 듣고 따라 말해요. 연습한 뒤 처음부터 끝까지 녹음해요',lines:d.key.map(k=>`${k}  ${d.words.find(x=>x[0]===k)[1]}`),sayW:true,ref:d.key.join('. ')}];
  if(act==='R')return[{t:'rec',kind:'시범을 듣고, 시작을 누른 뒤 소리 내어 읽어요. 녹음해서 선생님께도 보내요',text:d.wcpm,words:d.wcpm.split(/\s+/).length}];
  if(act==='S')return[{t:'rec',kind:'한 줄씩 듣고 바로 따라 말해요. 연습한 뒤 전체를 녹음해요',lines:d.dialog.split(/\s(?=[AB]: )/),ref:d.dialog.replace(/(^|\s)[AB]: /g,'$1')}];
@@ -437,6 +459,7 @@ function talkView(it){const d=L().talk,D=draft(),pres=d.kind==='pres';D.o=D.o||[
  if(S.pick===null)h+=`<button class="ghost" id="tkhide">${D.hide?'내 문장 다시 보기':'도전! 핵심 단어만 보고 말하기'}</button><button class="ghost" id="stback">말할 내용 고치기</button><p class="hint">${d.sec}초쯤 말해요. 연결어를 넣어 문장을 자연스럽게 이어 봐요.</p>`;
  return h}
 const ruleView=()=>{const g=L().gram;return`<p class="kind">Grammar Point</p><p class="q small">${esc(g.title)}</p><div class="card passage">${g.rule.map((x,i)=>`<p>${i+1}. ${esc(x)}</p>`).join('')}</div><div class="card passage"><b class="hint">예문</b>${g.eg.map(x=>`<p style="display:flex;gap:8px;align-items:center"><button class="speak" style="margin:0;flex:none;padding:0 12px" data-say="${esc(x)}" aria-label="예문 듣기">▶</button><span>${esc(x)}</span></p>`).join('')}</div><button class="main" id="readdone">이해했어요, 문제 풀기</button>`};
+const framesView=it=>`<div class="frames"><b>Sentence Frames · 문장틀 예시</b>${it.frames.map(f=>`<div><p class="fl">${esc(f[0]).replace(new RegExp(esc(it.q).replace(/[.?!]$/,''),'i'),m=>`<mark>${m}</mark>`).replace(/_{2,}/,'<i></i>')}</p><p class="ko">${esc(f[1])}</p><p class="ko">빈칸에 넣을 말: ${esc(f[2])}</p></div>`).join('')}<p class="hint">빈칸에 내 이야기를 넣어 아래에 문장을 직접 써요. 다른 문장으로 써도 좋아요.</p></div>`;
 const headView=h=>`<div class="patt"><b>청크 패턴 ${h.n}</b><p class="pp">${esc(h.p)}</p><p>${esc(h.base)}</p><p class="ko">${esc(h.ko)}</p><button class="speak" data-say="${esc(h.base)}">▶ 듣기</button></div>`;
 /* 대문자: 정답에서 대문자인 단어(문장 첫 글자, 이름, I)를 소문자로 쓰면 틀려요 */
 const cap1=w=>(String(w||'').match(/[A-Za-z]/)||[''])[0];
@@ -471,7 +494,7 @@ function fb(){
  const it=S.items[S.i];if(S.pick===null)return'';
  const ok=S.res[S.i];
  if(it.t==='free')return`<div class="fb ok">${aiOn()?'잘 보냈어요!':QL.on?'선생님께 보냈어요!':'선생님께 보낼 준비 완료!'}<span>${aiOn()?aiSay()+'<br>':''}예시: ${esc(it.ex)}</span></div>`;
- return`<div class="fb ${ok?'ok':'no'}">${mascot(ok?'yay':'oops')}<div>${ok?'Great job!':"Nice try! Let's check."}${ok?'':`<span>정답: ${esc(it.ans)}</span>`}${it.note&&/[①②+~]/.test(it.note)?`<span>${esc(it.note)}</span>`:''}${it.why?`<span>${esc(it.why)}</span>`:''}</div></div>`;
+ return`<div class="fb ${ok?'ok':'no'}">${mascot(ok?'yay':'oops')}<div>${ok?'Great job!':"Nice try! Let's check."}${ok?'':`<span>정답: ${esc(it.ans)}</span>`}${it.mean?`<span class="mean">뜻: ${esc(it.mean)}</span>`:''}${it.note&&/[①②+~]/.test(it.note)?`<span>${esc(it.note)}</span>`:''}${it.why?`<span>${esc(it.why)}</span>`:''}</div></div>`;
 }
 /* 문장 속 빈칸: 답을 고르면 완성된 문장을 듣고 소리 내어 따라 읽어요 (녹음은 없어요) */
 const fullOf=it=>it.sayFull?it.q.replace(/_{2,}/,()=>it.ans):it.ans;
@@ -529,7 +552,7 @@ function item(){
  }
  if(it.t==='cw'){
   const v=S.typed&&S.typed.cw||'',C=cwChecks(it,v);
-  h+=`<p class="q">${esc(it.q)}</p><p class="hint" style="margin-top:0">${esc(it.ko)}</p><button class="speak" data-say="${esc(it.say)}">▶ 듣기</button>
+  h+=`<p class="q">${esc(it.q)}</p><p class="hint" style="margin-top:0">${esc(it.ko)}</p><button class="speak" data-say="${esc(it.say)}">▶ 듣기</button>${it.frames?framesView(it):''}
   <textarea id="cw" placeholder="${esc(it.re?'내 문장을 써요':'... '+it.q+' ...')}"${S.pick!==null?' disabled':''}>${esc(v)}</textarea>
   <div class="card" style="margin-top:12px"><b style="font-size:14px">형식 자동 채점</b><ul class="chk" id="cwl">${cwList(C)}</ul></div>`;
   if(S.pick===null)h+=`<button class="main" id="chk">제출하기</button>`;
@@ -665,7 +688,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.un!==undefined&&S.pick===null){S.used=S.used.filter(k=>k!==+b.dataset.un);render();return}
  if(b.id==='chk'){
   if(it.t==='order'){const s=norm(S.used.map(k=>it.tiles[k]).join(' '));const ok=s===norm(it.ans);if(ok)say(it.ans);answer(ok,s);return}
-  if(it.t==='type'){const v=readSlots(it);if(!(S.typed||[]).some(x=>x&&x.trim()))return;const ok=eqA(it,v,it.ans);if(!ok&&S.tries===0){S.tries=1;render();return}if(ok)say(it.sub?it.sub.replace(/_{2,}/,it.ans):it.ans);answer(ok,v);return}
+  if(it.t==='type'){const v=readSlots(it);if(!(S.typed||[]).some(x=>x&&x.trim()))return;const ok=eqA(it,v,it.ans);if(!ok&&S.tries===0){S.tries=1;render();return}if(ok||it.dict)say(it.sub?it.sub.replace(/_{2,}/,it.ans):it.ans);answer(ok,v);return}
   if(it.t==='cw'){const v=(S.typed&&S.typed.cw)||'';if(!v.trim())return;const ok=cwChecks(it,v).every(c=>c[1]);(S.texts=S.texts||[]).push({q:it.q,a:v.trim().slice(0,500),auto:ok,...(it.re?{tag:'패턴'}:{})});answer(ok,v);return}
   if(it.t==='studio'){const d=L().studio,D=draft();if(wc(D.text||'')<20){$('#stmsg').textContent='조금 더 써 볼까요? 20단어는 넘어야 보낼 수 있어요.';return}
    const ok=stChecks(d,D).every(c=>c[1]),head=d.fields.map((f,i)=>`${f[0]}: ${(D.f[i]||'').trim()}`).join('\n');
