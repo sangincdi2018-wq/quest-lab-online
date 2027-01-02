@@ -591,6 +591,15 @@
   /* April 전자책: 레슨 1~8 순서로 [제목, 소개]. 책 안에 녹음 음성, 단어, 문법, 퀴즈, 게임이 들어 있어요 */
   /* EB 시작 */
   const EB = {
+    'SD1-1': [
+      ["Soccer or Basketball?", "Three votes and three votes. Uh-oh! What can the class do?"],
+      ["Where Is Number Twelve?", "The blue team has only eleven players. Who is missing?"],
+      ["The Ball Is Stuck!", "The basket is so high. Who can get the ball down?"],
+      ["Mr. Bear and the Smart Board", "The new board is smart. But chalk isn’t the answer!"],
+      ["Shh! Bean Is Napping", "Ruby wants to play. But her puppy is always asleep!"],
+      ["Three Brown Puppies", "Max has a big job today. And it is a very muddy job!"],
+      ["Pogo’s Secret Box", "Today was Pet Day. But what was in the box?"],
+      ["Stop, Bean! Not That!", "A party is full of yummy food. Is it safe for a puppy?"]],
     'SD1-2': [
       ["The Rain Band", "Six friends. No plan. Then it starts to rain!"],
       ["Who Is Singing?", "“La, la, la!” Max hears a song. Who can it be?"],
@@ -600,6 +609,24 @@
       ["Hello, Up There!", "Dot says hello to everyone. Why doesn’t George say hello back?"],
       ["Where Is the Picnic?", "Finn’s map has one road and one big X. Uh-oh!"],
       ["Coco’s Magic Class", "The hat is empty. Will the trick ever work?"]],
+    'SD1-3': [
+      ["Pogo Is the Teacher", "New town. New school. But why is the classroom so strange?"],
+      ["A Letter for Tom", "You are invited! But wait … what is for dinner?"],
+      ["The Biggest Picture Frame", "Ten little brothers, five dollars, and one very big idea!"],
+      ["Bump! on Christmas Night", "Who is in the living room? One visitor … or two?"],
+      ["Winter for Bruno", "Bears sleep all winter. How can Bruno see the snow?"],
+      ["Who Ripped the Report?", "Follow the little strings and find out!"],
+      ["The Doctor and the Apples", "An apple a day keeps the doctor away. But is it true?"],
+      ["Twig’s Big Dream", "A very small tree wants to touch the sky."]],
+    'SD2-1': [
+      ["Uncle Gus Comes to the City", "A farmer in the big city? Where is his garden?"],
+      ["Bo and the Little Yellow Weed", "Dig, dig, dig! But wait. Is this weed… pretty?"],
+      ["Don’t Eat the Worms!", "Dirt, seeds, and worms. Is this list… lunch?"],
+      ["Max’s Desk Is a Tree", "A school with no walls, no bells, and one hungry goat!"],
+      ["Coco Meets a Pharaoh", "Coco falls asleep on a book. She wakes up in Egypt!"],
+      ["The Tower That Kept Falling", "One, two, three… crash! What keeps the blocks in place?"],
+      ["Tia, the Four-Sided Die", "She is pointy. She is small. Is she a real die?"],
+      ["Pogo’s Pyramid Box", "Cut, fold, tape! But why don’t the edges touch?"]],
     'SD2-2': [
       ["The Box Under the Oak Tree", "“Come with me,” says Grandpa. What is hiding under the old tree?"],
       ["The Sleepy Tulip", "A million tulips are open. One little tulip is not. Why?"],
@@ -609,6 +636,24 @@
       ["The Little Red Square", "Little Red is flat and quiet. But he wants to move!"],
       ["Bo’s Big Breath", "Bo blows and blows. “Pffft!” says the trombone."],
       ["Light for Dot’s Island", "The island is dark at night. Can the wind help?"]],
+    'SD2-3': [
+      ["Where Are the Fireflies?", "The big tank is bright, but nobody comes out. Why?"],
+      ["Coco’s Midnight Phone Call", "It is ten in the morning. So why is Coco in bed?"],
+      ["The Ghost Who Loved the Dark", "Click! The TV goes off. Click! The light goes off. Who is there?"],
+      ["When Does the Sun Go to Bed?", "It is midnight, but Finn needs his sunglasses!"],
+      ["Mr. Bear and the Garbage Can Band", "The stage is empty. Then… tap, tap, boom!"],
+      ["Who Is Copying Max?", "“Hello!” says Max. “Hello! Hello!” says… who?"],
+      ["Homey, the Smart Home", "“Turn on the TV, please. Ah-choo!” Uh-oh, Homey is confused."],
+      ["The Monster in the Tent", "“Grrr! Grrr!” What is that sound?"]],
+    'SP1-1': [
+      ["The Walking Trash", "Something big and smelly is on the beach!"],
+      ["Walter’s Long Song", "A little dolphin. A giant whale. One great game."],
+      ["Grandpa Wants to Surf", "Everyone says no. Ruby has a plan."],
+      ["Otto Asks the Questions", "Eight arms. Eight pens. One very big interview."],
+      ["The Bowl Under the Sink", "It is old. It is heavy. What is it for?"],
+      ["Who Is in the Stone?", "Tap, tap, tap! Someone is coming out."],
+      ["Ugg’s Strange Dream", "A Stone Age bear wakes up in the wrong place!"],
+      ["Two Little Stones", "One mountain. One river. A million-year trip!"]],
     'SP1-2': [
       ["The Extra-Long Scarf", "One giraffe. One cold neck. One smart idea."],
       ["The Case of the Missing Money", "Ten dollars are gone. Who took them?"],
@@ -618,6 +663,24 @@
       ["The Sunshine Ice Cream Truck", "Puff, puff! This truck needs a bright idea."],
       ["The Firefly Moon", "Boom! The lights are out, and the show is tonight."],
       ["The Old Lamp’s Story", "One street. Many nights. One old lamp remembers."]],
+    'SP1-3': [
+      ["Pizza to the Space Station", "One hot pizza. One very long trip."],
+      ["The Heavy Suitcase", "Ruby is going to Mars. What is in her suitcase?"],
+      ["Thirty-Three Birthday Cakes", "Finn wants another birthday. Where can he get one?"],
+      ["Crash! How the Moon Was Made", "One big question. One big cake. One big crash!"],
+      ["The Loudest Alarm Clock", "The power is out. Who will wake up the town?"],
+      ["Ellie Lights the River", "Everyone hides from Ellie. Then one night, they need her."],
+      ["Max Ate My Battery", "It is the night before the science fair. Max is hungry."],
+      ["Gigi’s Zappy Sweater", "Gigi loves her new sweater. Her friends do not!"]],
+    'SP2-1': [
+      ["The Purple Carrots", "Something is wrong with Mr. Bear’s garden. Can Coco solve the case?"],
+      ["Plant Soup", "It smells horrible. Who wants to eat it?"],
+      ["Finn the Fossil", "Finn wants to be famous. He just needs ten million years."],
+      ["The Dinosaur with a Hat", "It’s tiny. It wears a hat. And it plays the drum?"],
+      ["The Rain in Pogo’s Cup", "The numbers say sun. So why is the cup so full?"],
+      ["The Quiet Lake", "Where did all the fish go? Look up at the sky."],
+      ["The Ghost in the Kitchen", "Drip. Drip. Drip. Something is crying in the dark!"],
+      ["Mr. Bear’s Rain Dance", "The town needs rain. Can a dance bring it?"]],
     'SP2-2': [
       ["The Dino Sticker Rush", "Everyone wants dino stickers. Can Max keep them in stock?"],
       ["The $3 Market", "One price for everything. What could go wrong?"],
@@ -627,6 +690,24 @@
       ["Taxi Driver Pogo", "Ten umbrellas in a taxi? What a silly rule!"],
       ["The Lost Snowplow", "So much snow, and no snowplow. Only Biscuit knows where it is!"],
       ["Gigi and the Quiet Train", "Chugga-chugga! Toot! Can two magnets help Gigi sleep?"]],
+    'SP2-3': [
+      ["Molly Leads the Way", "The station is full of fog. Who can find the way out?"],
+      ["Finn’s Bright Idea", "A beak, a fish, and two glowing eyes. Which one will help Finn?"],
+      ["Square Wheels", "Bump! Bump! Bump! What is wrong with this cart?"],
+      ["Max’s Banana Toothpaste", "It tastes like dinner! But is it good for your teeth?"],
+      ["The Duck in the Sky", "A singing king, an angry god, and one brave little duck."],
+      ["Looking for Stars", "City, lake, forest, field. Where are all the stars?"],
+      ["Pogo’s Giant Bag", "Pogo packed everything. But what is moving inside?"],
+      ["Follow That Star!", "The friends are lost in the dark. Which star should they follow?"]],
+    'SP3-1': [
+      ["Captain Goldie", "The lake is full of fog, and the smallest passenger can see the way."],
+      ["Coach Max and the Droopy Bean", "Can a plant stand up if a coach blows a whistle?"],
+      ["The Penguin Who Couldn’t Sink", "Pogo is the best diver in the class. So why can’t he dive today?"],
+      ["Drip’s Big Ride", "A tiny drop of water goes on a trip inside Max."],
+      ["Kit and Grandpa’s Soup", "A smart kitchen can cook anything. Well, almost anything."],
+      ["A Snowman in July", "Can very tiny things keep a snowman cold all summer?"],
+      ["Beep and the Old Abacus", "The lights go out, and the fastest robot in the lab cannot count."],
+      ["Boing! The Super Shoes", "Max’s new shoes are fast. Too bad they don’t know how to stop!"]],
     'SP3-2': [
       ["Dinner in the Dark", "The lights go out. The guests are hungry. Who can save dinner?"],
       ["The Light Across the River", "The phones are dead. A light is flashing. What does it say?"],
@@ -635,7 +716,16 @@
       ["Who Took the Moon?", "Max is painting the moon, but the moon will not sit still!"],
       ["The Moon Club", "Three friends. Three ways to see the moon. Which one is the best?"],
       ["The Shadow at the Cabin", "A full moon. A dark cabin. Who is scratching at the door?"],
-      ["The Dragon Who Ate the Sun", "It is only a play, until the dragon really swallows the sun!"]] };
+      ["The Dragon Who Ate the Sun", "It is only a play, until the dragon really swallows the sun!"]],
+    'SP3-3': [
+      ["The Key in the Pond", "The treasure chest is locked, and the iron key is gone!"],
+      ["The Fridge Mystery", "The electricity bill is going up. Are the magnets doing it?"],
+      ["The Compass That Lied", "Fog on the hill, three trails, and a very strange compass"],
+      ["Penny Knows the Way", "How does a small gray pigeon always find her way home?"],
+      ["The Girl in the Field", "Everyone looks at the kings. Coco sees somebody else."],
+      ["The Sweet Mistake", "Flour, water, salt. What could go wrong?"],
+      ["A Funeral for a Toaster", "It made white toast every day, until one smoky morning."],
+      ["The Last Straw", "What can you do with a whole mountain of straw?"]] };
   /* EB 끝 */
   const EBOOKS = Object.entries(EB).flatMap(([lv, L]) => L.map(([title, sub], i) => {
     const dir = `ebooks/${lv.toLowerCase().replace('-', '-b')}-l${i + 1}`;

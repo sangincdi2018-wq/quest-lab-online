@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SD1 B3 L7 - The Doctor and the Apples</title>
+<meta name="claude:search" content="An illustrated English storybook for young Korean learners about picking apples in a backyard. A frog hears that an apple a day keeps the doctor away, and then a real doctor comes to the gate. Readers turn eleven pages, hear each sentence, tap words for Korean meanings and look for a hidden worm, then play word match, sentence building, a verb review page, a story quiz and a hot and cold day card game. Apple-red orchard look. Also: web book, e-book, 영어 동화책.">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#280d0b);--ink:light-dark(#10283b,#f3f5f7);--soft:light-dark(#fbe6df,#481f1b);--green:light-dark(#a02a24,#b73a32);--red:light-dark(#2f6b1f,#a8e08a);--mute:light-dark(#4b5c69,#c5cfd6);--line:light-dark(#efc3b6,#763f38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",sans-serif;display:flex;flex-direction:column;overflow:hidden;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:0;border-radius:14px;padding:8px 16px;background:var(--soft)}
+button:focus-visible,.pic [data-dot]:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{cursor:default}
+header{background:var(--green);color:#fff;display:flex;gap:4px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 16px;font-size:14px}
+header b{font:400 18px Jua,sans-serif}
+header button{background:#fff;color:#10283b}header .row{flex-wrap:nowrap}header button[aria-pressed=true]{background:#ffd23e}
+#ink{position:fixed;z-index:5;touch-action:none;pointer-events:none}.pen #ink{pointer-events:auto;cursor:crosshair}
+#tools{display:none;gap:8px;flex:1;justify-content:center}.pen #tools{display:flex}.pen .track,.pen #num{display:none}
+#tools button{min-width:44px;padding:0 12px}#tools [data-c]{width:44px;padding:0;border-radius:50%;border:4px solid var(--bg);background:var(--c)}#tools [aria-pressed=true]{outline:3px solid var(--red);outline-offset:1px}
+#book{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;position:relative}
+#book::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;height:100%;overflow-y:auto}
+.story{display:flex;flex-direction:column}.story .pic{flex:none}.story .txt{flex:1 0 auto}
+.pic{aspect-ratio:4/3;max-height:56vh;width:100%;overflow:hidden;background:#bfe6f7}
+.pic svg{width:100%;height:100%;display:block}
+.txt{padding:20px max(20px,5vw);display:flex;flex-direction:column;justify-content:center;gap:14px}
+.en{font:400 clamp(21px,2.5vw,34px)/1.5 Andika,sans-serif;margin:0;word-break:normal}
+.en span.s{cursor:pointer;border-radius:8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.nb{white-space:nowrap}.txt .s{display:block;width:fit-content;padding:0 6px;margin-left:-6px}
+.en span.on{background:light-dark(#ffe58a,#6b5a12)}
+.en button{font:inherit;min-height:0;padding:0 1px;border-radius:4px;background:none;color:var(--red);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.ko{margin:0;color:var(--mute);display:none}
+.showko .ko{display:block}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.go{background:var(--green);color:#fff}
+h1,h2{font-family:Jua,sans-serif;font-weight:400;line-height:1.08;margin:0}
+h1{font-size:clamp(44px,6.4vw,88px)}h2{font-size:clamp(30px,4vw,46px)}
+.act{padding:clamp(20px,4vh,44px) max(16px,5vw)}
+.act>div{max-width:1080px;margin:auto;display:grid;gap:18px}
+.act p{margin:0}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px clamp(12px,4vw,48px)}
+.match>div{display:grid;gap:10px}
+.match button{min-height:58px;font-size:18px;border:2px solid var(--line)}
+.match .e,.tiles,.slot,.q h3,.opts{font-family:Andika,"Noto Sans KR",sans-serif}
+.pick{border-color:var(--red)!important;box-shadow:0 0 0 2px var(--red)}
+.done{background:var(--green)!important;color:#fff;border-color:var(--green)!important}
+.no{border-color:var(--red)!important;animation:sh .3s}
+@keyframes sh{33%{transform:translateX(-6px)}66%{transform:translateX(6px)}}
+.tiles,.slot{display:flex;flex-wrap:wrap;gap:10px;font-size:22px}
+.slot{min-height:76px;border-bottom:4px solid var(--line);align-items:center;padding:8px 0}
+.tiles{min-height:56px}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px 40px}
+.q h3{font-size:20px;line-height:1.35;margin:2px 0 10px}
+.q small{color:var(--mute);font-size:14px}
+.opts{display:grid;gap:8px}.opts button{text-align:left;border:2px solid transparent;font-size:17px}
+.why{margin-top:8px!important}
+.deck{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}.deck:has(>:nth-child(6)){grid-template-columns:repeat(3,1fr)}.deck button{padding:10px;border:3px solid var(--line);border-radius:20px;font:20px/1.3 Andika,"Noto Sans KR",sans-serif;display:grid;justify-items:center;align-content:center;gap:6px;min-height:64px}.deck svg{width:min(100%,190px);height:auto;max-height:19vh}.deck [aria-pressed=true]{background:light-dark(#ffe58a,#6b5a12);border-color:var(--red)}
+.floor svg{display:block;width:100%;height:auto;max-height:42vh;border-radius:18px;background:#233a7a}#mv{transform-box:view-box;transform-origin:0 0}.mv{padding:2px 10px;border-radius:10px;background:var(--soft);font-weight:400}.mv.on{background:var(--red);color:var(--bg)}
+.mapper{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.grid button{padding:0;border-radius:4px;min-height:0;aspect-ratio:1.25;overflow:hidden}.grid svg{display:block;width:100%;height:100%}.grid svg,.tray svg{background:#d8f0c4}.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}.tray button{display:grid;justify-items:center;padding:6px;border:3px solid var(--line);font:16px Andika,sans-serif}.tray svg{width:48px;height:48px;border-radius:8px}.tray [aria-pressed=true]{border-color:var(--red);background:light-dark(#ffe58a,#6b5a12)}
+.off{padding:1px 12px;border-radius:9px;background:var(--red);color:var(--bg);font-size:17px}.off.none{background:none;color:var(--mute)}.mis{display:grid;gap:10px;padding:14px 18px;border-radius:18px;background:var(--soft)}.mis button{background:var(--bg)}[hidden]{display:none!important}@media(min-width:900px){.act .deck:has(>:nth-child(6)){grid-template-columns:repeat(6,1fr)}.act .deck:has(>:nth-child(6)) button{padding:10px 4px}}#cp[aria-pressed=true]{background:#ffd23e;color:#10283b}
+.gr{display:grid;gap:10px;margin:0;padding:0;list-style:none}.gr li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:8px 0;border-bottom:2px solid var(--line)}.gr p{grid-column:1/-1}.gr .en{grid-column:1;font-size:clamp(19px,2vw,25px)}.gr button{font:20px Andika,sans-serif;border:2px solid var(--line);min-width:84px}.gap{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--red);text-align:center;font-weight:700}
+.act>div:has(.gc){gap:14px}.gc{display:grid;grid-template-columns:1fr 1fr;gap:16px}.gc>div{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:2px 12px;align-items:center;align-content:start;padding:14px 20px;border-radius:18px;background:var(--soft)}.gc svg{grid-column:2;grid-row:1/4;width:100%;max-height:150px}.gc h3{margin:0;font:clamp(30px,3.4vw,44px)/1.1 Jua,sans-serif;color:var(--red)}.gc h3 small{font-size:.5em;color:var(--mute)}.gc .en{grid-column:1/-1;font-size:clamp(19px,2vw,25px)}.gc .old{color:var(--mute)}.gc i{display:inline-block;min-width:4.4em;font:normal 15px "Noto Sans KR",sans-serif;color:var(--mute)}.gc.four{gap:10px 16px}.gc.four>div{padding:7px 20px;grid-template-columns:minmax(0,1fr) 110px}.gc.four svg{max-height:92px}.gc.four .en{grid-column:1}b.v{color:var(--red)}#gcs{font-size:clamp(24px,2.8vw,36px)}#gct button{font:20px Andika,"Noto Sans KR",sans-serif;min-width:70px}#gct button[aria-pressed=true]{background:#ffd23e;color:#10283b}.gct{display:flex;flex-wrap:wrap;gap:4px 26px;align-items:baseline}.gct .en{font-size:clamp(19px,2vw,25px)}@media(max-width:760px){.gc{grid-template-columns:1fr}.gc>div{grid-template-columns:minmax(0,1fr) 100px;padding:12px 14px}}
+.pads{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.pads button{padding:8px;border-radius:22px;font:400 clamp(20px,2.6vw,30px)/1.1 Jua,sans-serif;touch-action:manipulation;display:grid;justify-items:center;gap:4px;border:3px solid var(--line)}
+.pads svg{width:min(100%,170px);height:auto;max-height:20vh}
+.pads .hit{background:light-dark(#ffe58a,#6b5a12);border-color:var(--red)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0}dt{font-weight:700}dd{margin:0}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 18px;padding:0;margin:0;list-style:none}
+.words b{font-family:Andika,sans-serif;font-size:18px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 48px}
+.two>*{display:grid;gap:12px;align-content:start}
+h3{margin:0;font-size:19px}
+nav{display:flex;gap:12px;align-items:center;padding:8px 16px max(8px,env(safe-area-inset-bottom));border-top:2px solid var(--line)}
+nav .track{flex:1;height:10px;border-radius:9px;background:var(--soft);overflow:hidden}
+nav .track i{display:block;height:100%;background:var(--red);transition:width .25s}
+nav button{min-width:76px}
+#toast{z-index:9;pointer-events:none;position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#10283b;color:#fff;border:2px solid #fff;border-radius:16px;padding:12px 20px;font-size:18px;max-width:90vw;width:max-content;text-align:center;visibility:hidden}
+#toast.up{visibility:visible}
+[data-dot]{cursor:pointer}
+@media(min-width:860px){.story{display:grid;grid-template:minmax(100%,auto)/1.35fr 1fr}.story .pic{position:sticky;top:0}.pic{aspect-ratio:auto;height:100%;max-height:calc(100vh - 118px)}.txt{padding:28px clamp(24px,3.4vw,60px);gap:22px}}
+@media(max-width:760px){.pen nav{flex-wrap:wrap;justify-content:space-between}.pen #tools{order:3;flex:1 0 100%;flex-wrap:wrap}}
+@media(max-width:500px){header b{font-size:16px}header span.l{display:none}.pads{gap:8px}.mapper{grid-template-columns:1fr}.deck,.deck:has(>:nth-child(6)){grid-template-columns:1fr 1fr;gap:8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><b lang="en">DS Online</b><span class="l" lang="en">Seed 1 · Book 3 · Lesson 7 Storybook</span><div class="row"><button id="pen" aria-pressed="false">Pen</button><button id="ko" aria-pressed="false">Show Korean</button></div></header>
+<main id="book" tabindex="-1"></main>
+<nav><button id="prev">이전</button><div class="track"><i></i></div><span id="num"></span><div id="tools" role="toolbar" aria-label="판서 도구"></div><button id="next" class="go">다음</button></nav>
+<canvas id="ink"></canvas>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+let uid=0;
+/* ---------- drawing ---------- */
+const INK='#2b2320';
+const K={
+ bear:{f:'#a8693c',d:'#8a5230',s:'#e8472d'},rabbit:{f:'#fbf3ee',d:'#e6d3cb',s:'#ff8fa8'},
+ frog:{f:'#7cc84a',d:'#5da834',s:'#ffb52e'},cat:{f:'#f6a04d',d:'#dc8231',s:'#3f8fd6'},
+ penguin:{f:'#3b5170',d:'#2c3e58',s:'#7bd0e8'},giraffe:{f:'#ffd36b',d:'#e8b548',s:'#8c6bd1'},
+ mouse:{f:'#b9bfca',d:'#969dab',s:'#ffc93a'},
+ monkey:{f:'#8b5a3c',d:'#70452c',s:'#4fb871'},duck:{f:'#ffdc3d',d:'#f0bf1f',s:'#ffdc3d'}};
+const el=(x,y,a,b,f,o='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${o}/>`;
+const st=(d,c,w,o='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${o}/>`;
+function an(kind,x,y,z=1,o={}){
+ const c={...K[kind],...(o.f&&{f:o.f,d:o.d}),...(o.s&&{s:o.s})},id='c'+uid++,h=kind=='giraffe'?-62-(o.neck||0):0,m=o.m||'happy',flip=o.flip?-1:1;
+ const arm=(s,up)=>up?st(`M${s*24},-58 Q${s*56},-64 ${s*60},${-124}`,kind=='rabbit'?c.d:c.d,15):st(`M${s*26},-58 Q${s*42},-46 ${s*42},-24`,c.d,15);
+ const a=o.arms||'';
+ let back='',face='',top='';
+ const sw='stroke="'+c.d+'" stroke-width="2"';
+ if(kind=='bear'){back=el(-34,-138,16,16,c.f)+el(34,-138,16,16,c.f)+el(-34,-138,8,8,'#d99a6c')+el(34,-138,8,8,'#d99a6c');face=el(0,-91,22,16,'#ecc39b')+el(0,-98,8,5.5,INK);
+  if(!o.plain)top=`<path d="M-37,-128Q0,-176 37,-128Z" fill="#e8472d"/><path d="M-39,-127Q0,-140 52,-122Q30,-114 -39,-122Z" fill="#b93018"/>`}
+ if(kind=='rabbit'){back=`<g transform="rotate(-10 -18 -140)">${el(-18,-172,12,38,c.f,sw)+el(-18,-170,6,27,'#ffb3c2')}</g><g transform="rotate(12 18 -140)">${el(18,-172,12,38,c.f,sw)+el(18,-170,6,27,'#ffb3c2')}</g>`;face=el(0,-98,5,3.6,'#f07c94')}
+ if(kind=='frog'){back=el(-22,-142,17,17,c.f)+el(22,-142,17,17,c.f)}
+ if(kind=='cat'){back=`<path d="M-42,-118L-38,-160L-8,-142Z M42,-118L38,-160L8,-142Z" fill="${c.f}" stroke="${c.f}" stroke-width="6" stroke-linejoin="round"/><path d="M-34,-130L-33,-150L-18,-141Z M34,-130L33,-150L18,-141Z" fill="#ffd0b0"/>`;face=el(0,-98,4.5,3.2,'#c5493b')+st('M-26,-96L-50,-101M-26,-91L-50,-89M26,-96L50,-101M26,-91L50,-89',INK,2)+st('M0,-147V-134M-11,-145L-9,-135M11,-145L9,-135',c.d,5)}
+ if(kind=='penguin')face=`<path d="M0,-124C-14,-140 -36,-126 -32,-100C-29,-76 29,-76 32,-100C36,-126 14,-140 0,-124Z" fill="#fff"/><path d="M-11,-99Q0,-107 11,-99Q0,-85 -11,-99Z" fill="#ffa425"/>`;
+ if(kind=='giraffe'){back=st('M-14,-140V-162M14,-140V-162',c.d,7)+el(-14,-164,7,7,'#a86a2c')+el(14,-164,7,7,'#a86a2c')+el(-46,-122,14,8,c.f,'transform="rotate(20 -46 -122)"')+el(46,-122,14,8,c.f,'transform="rotate(-20 46 -122)"');face=el(0,-86,27,18,'#fff0c4')+el(-8,-94,2.5,3,'#a86a2c')+el(8,-94,2.5,3,'#a86a2c')+el(-28,-128,7,5,'#d9933b')+el(26,-134,8,5,'#d9933b')}
+ if(kind=='monkey'){back=el(-44,-106,14,15,c.f)+el(44,-106,14,15,c.f)+el(-44,-106,8,9,'#f0c8a0')+el(44,-106,8,9,'#f0c8a0');face=`<path d="M0,-126C-16,-138 -34,-124 -28,-104C-40,-80 -16,-72 0,-72C16,-72 40,-80 28,-104C34,-124 16,-138 0,-126Z" fill="#f0c8a0"/>`+el(-3,-97,1.8,2,INK)+el(3,-97,1.8,2,INK)}
+ if(kind=='mouse'){back=el(-38,-140,25,25,c.f)+el(38,-140,25,25,c.f)+el(-38,-140,15,15,'#ffc0cd')+el(38,-140,15,15,'#ffc0cd');face=el(0,-98,5.5,4,'#f07c94')+st('M-26,-96L-48,-100M-26,-91L-48,-88M26,-96L48,-100M26,-91L48,-88',INK,2)}
+ if(kind=='duck'){back=st('M0,-146Q-6,-164 -15,-162M0,-146Q4,-166 12,-164',c.d,6);face=`<path d="M-17,-99Q0,-112 17,-99Q12,-88 0,-88Q-12,-88 -17,-99Z" fill="#ff8a1f"/>`+st('M-14,-98Q0,-94 14,-98','#c95f08',2)}
+ const ey=kind=='frog'?-143:-111,ex=kind=='frog'?22:17;
+ const eye=s=>(kind=='frog'?el(s*ex,ey,11,11,'#fff'):'')+(m=='joy'?st(`M${s*ex-7},${ey+2}Q${s*ex},${ey-9} ${s*ex+7},${ey+2}`,INK,4):el(s*ex+(o.look||0),ey,5.5,6.8,INK)+el(s*ex+2+(o.look||0),ey-2.5,2,2,'#fff'));
+ const brow=m=='sad'?st('M-26,-122L-12,-128M26,-122L12,-128',kind=='penguin'?'#3b5170':INK,3.4):m=='think'?st('M-26,-126L-12,-126M12,-131L26,-127',INK,3.4):'';
+ const my=kind=='bear'?-86:kind=='giraffe'?-82:kind=='penguin'?-82:kind=='duck'?-80:kind=='monkey'?-88:-90;
+ let mouth=m=='sad'?st(`M-7,${my+3}Q0,${my-4} 7,${my+3}`,INK,3):m=='think'?st(`M-5,${my+1}L6,${my-1}`,INK,3):m=='joy'||m=='open'?`<path d="M-10,${my-3}Q0,${my-1} 10,${my-3}Q8,${my+11} 0,${my+11}Q-8,${my+11} -10,${my-3}Z" fill="#7c1f1a"/><ellipse cx="0" cy="${my+7}" rx="5" ry="3" fill="#ff7b7b"/>`:st(`M-8,${my-2}Q0,${my+6} 8,${my-2}`,INK,3);
+ if(kind=='duck'&&m!='sad')mouth=m=='joy'||m=='open'?`<path d="M-11,-91Q0,-87 11,-91Q7,-77 0,-77Q-7,-77 -11,-91Z" fill="#c9420f"/>`:'';
+ const foot=kind=='duck'||kind=='penguin'?'#ff8a1f':c.d;
+ const neck=h?`<rect x="-15" y="${h-76}" width="30" height="${18-h}" rx="10" fill="${c.f}"/>`+el(-6,-100,5,6,'#d9933b')+el(7,-82,5,6,'#d9933b')+(o.neck?el(-7,-128,5,6,'#d9933b')+el(6,-152,5,6,'#d9933b'):''):'';
+ const kick=o.kick?st('M14,-14L44,-22',foot,13)+el(50,-24,12,8,foot,'transform="rotate(-35 50 -24)"')+el(-14,-3,16,8,foot):el(-16,-3,16,8,foot)+el(16,-3,16,8,foot);
+ return `<g transform="translate(${x} ${y})">${o.air?'':el(0,2,46*z,8*z,'#0a2a18','opacity=".2"')}<g transform="scale(${z*flip} ${z}) rotate(${o.rot||0})">
+ ${kick}${kind=='monkey'?st('M26,-18Q62,-10 56,-48',c.d,8):''}${arm(-1,a.includes('l'))}${arm(1,a.includes('r'))}${neck}
+ <clipPath id="${id}b"><path d="M-30,-50Q-30,-78 0,-78Q30,-78 30,-50L34,-22Q34,-4 0,-4Q-34,-4 -34,-22Z"/></clipPath><g clip-path="url(#${id}b)"><rect x="-40" y="-80" width="80" height="80" fill="${c.s}"/>${kind=='duck'?el(0,-22,19,24,'#fff1a0'):`<rect x="-40" y="-34" width="80" height="9" fill="#fff" opacity=".75"/>`}<path d="M10,-90Q44,-40 6,0H50V-90Z" fill="#000" opacity=".1"/></g>
+ ${o.wear||''}<g transform="translate(0 ${h})">${back}<clipPath id="${id}h"><ellipse cx="0" cy="-107" rx="44" ry="41"/></clipPath>${el(0,-107,44,41,c.f)}<g clip-path="url(#${id}h)"><path d="M20,-160Q56,-100 2,-60H60V-160Z" fill="${c.d}" opacity=".45"/></g>${kind=='rabbit'?el(0,-107,44,41,'none',sw):''}
+ ${face}${el(-30,-94,7,5,'#ff7d6b','opacity=".5"')+el(30,-94,7,5,'#ff7d6b','opacity=".5"')}${eye(-1)+eye(1)}${brow}${mouth}${top}</g>
+ ${kind=='bear'&&!o.plain?st('M-20,-68Q0,-40 20,-68','#fff',3)+`<rect x="-9" y="-56" width="17" height="11" rx="5" fill="#ffd23e"/>`:''}</g></g>`}
+const soccer=(x,y,r)=>{const p=(R,a)=>[R*Math.sin(a),-R*Math.cos(a)].map(n=>n.toFixed(1)).join(),A=Math.PI*2/5,id='b'+uid++;let s='';for(let i=0;i<5;i++)s+=st(`M${p(.36,i*A)}L${p(.74,i*A)}`,INK,.05)+`<path d="M${p(.7,i*A)}L${p(.86,i*A-.33)}L${p(1.1,i*A-.3)}L${p(1.1,i*A+.3)}L${p(.86,i*A+.33)}Z" fill="${INK}"/>`;
+ return `<g transform="translate(${x} ${y}) scale(${r})"><clipPath id="${id}"><circle r="1"/></clipPath><circle r="1" fill="#fff"/><g clip-path="url(#${id})"><path d="M${[0,1,2,3,4].map(i=>p(.38,i*A)).join('L')}Z" fill="${INK}"/>${s}<path d="M.4,-1Q.9,.3 -.4,1H1V-1Z" fill="#1b3a5a" opacity=".16"/></g><circle r="1" fill="none" stroke="${INK}" stroke-width=".05"/></g>`};
+const bball=(x,y,r)=>`<g transform="translate(${x} ${y}) scale(${r})"><circle r="1" fill="#f28a2e"/><path d="M.35,-.94Q.9,.3 -.35,.94A1,1 0 0 0 .35,-.94Z" fill="#c9611a" opacity=".45"/>${st('M-1,0H1M0,-1V1M-.72,-.7Q-.15,0 -.72,.7M.72,-.7Q.15,0 .72,.7','#5a2a10',.06)}<circle r="1" fill="none" stroke="#5a2a10" stroke-width=".06"/></g>`;
+const tennis=(x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z}) rotate(35)"><ellipse cy="-34" rx="26" ry="33" fill="#fff" stroke="#d8371f" stroke-width="7"/>${st('M-12,-60V-8M0,-66V-2M12,-60V-8M-24,-46H24M-25,-32H25M-22,-18H22','#8fb4c4',2)}<rect x="-5" y="0" width="10" height="44" rx="4" fill="#d8371f"/></g>${el(x+34*z,y+30*z,11*z,11*z,'#d5ec3f')}`;
+const rope=(x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z})">${st('M-34,-22C-60,60 60,60 34,-22','#ff8fa8',6)}<rect x="-41" y="-50" width="13" height="34" rx="6" fill="#4fb3e8"/><rect x="28" y="-50" width="13" height="34" rx="6" fill="#4fb3e8"/></g>`;
+const tx=(x,y,t,s,f='#fff',o='')=>`<text x="${x}" y="${y}" font-family="Jua,sans-serif" font-size="${s}" fill="${f}" text-anchor="middle" ${o}>${t}</text>`;
+const tree=(x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z})"><path d="M-7,0L-5,-50H5L8,0Z" fill="#8a5a35"/>${el(-24,-66,30,28,'#3f9d4c')+el(22,-68,32,30,'#368b43')+el(0,-94,34,32,'#54b45a')+el(-12,-104,14,10,'#7fcf74')}</g>`;
+const cloud=(x,y,z)=>`<g transform="translate(${x} ${y}) scale(${z})" fill="#fff"><ellipse rx="52" ry="20"/><ellipse cx="-18" cy="-14" rx="24" ry="20"/><ellipse cx="14" cy="-20" rx="28" ry="26"/></g>`;
+const room=()=>`<rect width="800" height="600" fill="#ffe9b8"/><path d="M0,0H800V34H0Z" fill="#f6d48c"/>${[16,672].map(x=>`<g transform="translate(${x} 90)"><rect width="112" height="180" rx="8" fill="#fff"/><rect x="9" y="9" width="94" height="162" fill="#8fd6f2"/><path d="M9,130Q50,98 103,126V171H9Z" fill="#7cc970"/>${cloud(52,58,.5)}<path d="M52,9h8V171h-8ZM9,88H103v7H9Z" fill="#fff"/></g>`).join('')}<rect y="400" width="800" height="200" fill="#e3a565"/><path d="M0,400H800V416H0Z" fill="#c98645"/>${st('M0,460H800M0,530H800M130,416V460M400,416V460M660,416V460M260,460V530M560,460V530M90,530V600M430,530V600M700,530V600','#d0914f',3)}`;
+const board=i=>`<rect x="168" y="52" width="464" height="262" rx="12" fill="#a9683a"/><rect x="182" y="66" width="436" height="234" rx="4" fill="#23694b"/><path d="M182,66H618L380,300H182Z" fill="#fff" opacity=".05"/><rect x="190" y="306" width="420" height="14" rx="5" fill="#8c5129"/>${i}`;
+const bubble=(x,y,a,b,i,s=1)=>el(x,y,a,b,'#fff')+el(x+s*a*.55,y+b+12,14,11,'#fff')+el(x+s*a*.72,y+b+36,8,6,'#fff')+i;
+const stage=(o='')=>`<rect width="800" height="600" fill="#233a7a"/>${el(400,250,330,230,'#3f5cb0')+el(400,270,210,170,'#5b7bd0')}<path d="M170,0L60,520H330Z M630,0L470,520H740Z" fill="#fff6b8" opacity=".2"/>${o}<path d="M0,440Q400,405 800,440V600H0Z" fill="#c98645"/><path d="M0,440Q400,405 800,440V456Q400,421 0,456Z" fill="#e9b06c"/>${st('M150,600L230,436M330,600L355,424M480,600L455,424M660,600L575,436','#a96d33',3)}${[1,-1].map(s=>`<g transform="translate(${s>0?0:800} 0) scale(${s} 1)"><path d="M0,0H150Q140,250 74,330Q96,400 84,470H0Z" fill="#d23a2a"/><path d="M36,0H64Q66,260 34,470H12Q40,250 36,0ZM98,0H122Q116,220 66,318Q100,180 98,0Z" fill="#a62a1d"/><path d="M30,322Q70,346 90,318L80,344Q50,360 26,342Z" fill="#ffd23e"/></g>`).join('')}<path d="M0,0H800V46Q750,86 700,46Q650,86 600,46Q550,86 500,46Q450,86 400,46Q350,86 300,46Q250,86 200,46Q150,86 100,46Q50,86 0,46Z" fill="#e8472d"/>${st('M0,46Q50,86 100,46Q150,86 200,46Q250,86 300,46Q350,86 400,46Q450,86 500,46Q550,86 600,46Q650,86 700,46Q750,86 800,46','#ffd23e',6)}`;
+const crowd=()=>['#1b2b5c','#14224a'].map((f,r)=>Array.from({length:9},(_,i)=>{const x=i*104-20+r*50,y=590+r*24;return el(x,y,40,40,f)+(i%3==0?el(x-26,y-34,13,13,f)+el(x+26,y-34,13,13,f):i%3==1?el(x-14,y-52,9,26,f)+el(x+14,y-52,9,26,f):`<path d="M${x-38},${y-8}L${x-30},${y-56}L${x-4},${y-34}ZM${x+38},${y-8}L${x+30},${y-56}L${x+4},${y-34}Z" fill="${f}"/>`)}).join('')).join('');
+const note=(x,y,z,f)=>`<g transform="translate(${x} ${y}) scale(${z})">${el(-10,0,10,7.5,f,'transform="rotate(-20 -10 0)"')+el(24,-6,10,7.5,f,'transform="rotate(-20 24 -6)"')+st('M-1,-2V-42L33,-50V-8',f,5)}<path d="M-3,-44L35,-53V-40L-3,-31Z" fill="${f}"/></g>`;
+const L={n:7,title:'The Doctor and the Apples',sub:'An apple a day keeps the doctor away. But is it true?',actTitle:'A Hot Day and a Cold Day',
+actIntro:'더운 날과 추운 날에 하고 싶은 일을 골라 문장을 모아 보세요.',empty:'What do you do on a hot day?',
+hide:'작은 애벌레',hello:'안녕! 나는 꼬물꼬물 애벌레야!',
+theme:['#a02a24','#fbe6df','#efc3b6','#2f6b1f','#280d0b','#481f1b','#763f38','#b73a32','#a8e08a'],
+meta:'An illustrated English storybook for young Korean learners about picking apples in a backyard. A frog hears that an apple a day keeps the doctor away, and then a real doctor comes to the gate. Readers turn eleven pages, hear each sentence, tap words for Korean meanings and look for a hidden worm, then play word match, sentence building, a verb review page, a story quiz and a hot and cold day card game. Apple-red orchard look. Also: web book, e-book, 영어 동화책.',
+goal:'뒤뜰에서 사과를 따는 이야기를 읽고, 핵심 단어 15개와 “Look at all those ~!”, “That’s amazing!” 표현, 일반동사 문장의 긍정, 부정, 질문을 이해하고 말할 수 있다.',
+tip:'과일을 먹을 때 “Is it ripe?”, “Try one!”이라고 말해 보세요. 놀라운 것을 보면 “That’s amazing!”을 함께 외쳐 보는 것도 좋아요.',
+gt:'Verb Review',gi:'주어가 하나인지 여럿인지, 부정문인지 질문인지 보고 알맞은 말을 골라요.',
+voice:['I like to go swimming on a hot day.','I like to play badminton on a hot day.','I like to go stargazing on a hot day.','I like to make a snowman on a cold day.','I like to go sledding on a cold day.','I like to go ice skating on a cold day.']
+};
+/* scenery and props */
+const sky=(a='#5cc0ee',b='#d3f1fb')=>{const g='g'+uid++;return `<defs><linearGradient id="${g}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="800" height="600" fill="url(#${g})"/>`};
+const sun=(x,y)=>el(x,y,46,46,'#ffe05c')+el(x,y,66,66,'#ffe05c','opacity=".3"');
+const hills=()=>`<path d="M0,310Q160,210 330,300T640,270T800,290V400H0Z" fill="#a5dcae"/><path d="M0,350Q200,280 420,345T800,325V420H0Z" fill="#84cc84"/>`;
+const grass=(y=380,c='#62bd4d')=>`<rect y="${y}" width="800" height="${600-y}" fill="${c}"/>`;
+const meadow=()=>sky()+sun(670,95)+cloud(170,105,1.1)+cloud(460,65,.7)+hills()+grass()+st('M60,470l6,-14l6,14M300,560l6,-14l6,14M720,540l6,-14l6,14M560,440l6,-14l6,14','#4da33b',4);
+const hide=(x,y,i)=>`<g data-dot tabindex="0" role="button" aria-label="${L.hide}"><rect x="${x-42}" y="${y-60}" width="84" height="76" fill="transparent"/>${i}</g>`;
+const turn=(x,y,r,i)=>`<g transform="translate(${x} ${y}) rotate(${r})">${i}</g>`;
+const at0=(x,y,z,i)=>`<g transform="translate(${x} ${y}) scale(${z})">${i}</g>`;
+const say2=(x,y,t,s,f,r=0)=>`<text transform="translate(${x} ${y}) rotate(${r})" font-family="Jua,sans-serif" font-size="${s}" fill="${f}" stroke="#fff" stroke-width="8" paint-order="stroke" stroke-linejoin="round" text-anchor="middle">${t}</text>`;
+const lady=(x,y,z=1)=>at0(x,y,z,el(0,1,24,4,'#0a2a18','opacity=".2"')+el(17,-12,9,9,INK)+st('M20,-20Q24,-30 30,-28M14,-20Q14,-31 20,-34',INK,2.5)+`<path d="M-24,0Q-24,-30 0,-30Q18,-30 18,0Z" fill="#e8372b"/><path d="M-2,-30Q14,-28 18,0H4Q8,-18 -2,-30Z" fill="#b52418" opacity=".6"/>`+el(-12,-10,5,5,INK)+el(2,-9,4.5,4.5,INK)+el(-4,-22,4,4,INK)+el(20,-14,2.4,2.8,'#fff'));
+const snail=(x,y,z=1)=>at0(x,y,z,el(0,2,34,4,'#0a2a18','opacity=".2"')+`<path d="M-34,0Q-20,-12 10,-10Q18,-12 20,-28Q24,-40 34,-34Q42,-26 34,-8Q30,0 20,0Z" fill="#f2c79a"/>`+st('M27,-36L24,-50M34,-34L38,-48','#d9a570',3)+el(24,-51,3.4,3.4,INK)+el(38,-49,3.4,3.4,INK)+st('M28,-20Q32,-17 36,-21',INK,2)+el(-6,-26,23,22,'#e0703a')+st('M-6,-26q7,-6 9,3q0,11 -11,10q-14,-3 -11,-16q5,-14 21,-11','#a8461c',4));
+const bee=(x,y,z=1)=>at0(x,y,z,el(-4,-34,10,15,'#fff','opacity=".85" transform="rotate(-20 -4 -34)"')+el(9,-34,10,15,'#fff','opacity=".85" transform="rotate(20 9 -34)"')+el(0,-14,22,15,'#ffd23e')+st('M-7,-25V-3M5,-26V-2',INK,6)+el(16,-15,2.6,3,INK)+st('M18,-26Q22,-36 28,-34',INK,2.4)+`<path d="M-22,-17L-31,-13L-21,-9Z" fill="${INK}"/>`);
+const donut=(x,y,z=1,c='#ff8fb5')=>at0(x,y,z,el(0,-20,30,28,'#e0a35c')+`<path d="M-28,-22Q-26,-48 0,-48Q26,-48 28,-22Q22,-8 12,-14Q4,-2 -6,-12Q-18,-4 -28,-22Z" fill="${c}"/>`+el(0,-24,9,8,'#fff7ea')+st('M-16,-34l5,3M8,-40l5,-2M17,-28l2,5M-18,-22l3,4M-4,-40l-5,-1','#fff',3.4)+st('M12,-34l4,3M-10,-30l-3,4','#4fb3e8',3.4));
+const guitar=(x,y,z=1,r=-28)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})"><rect x="26" y="-6" width="78" height="12" rx="3" fill="#7a4524"/><rect x="100" y="-10" width="24" height="20" rx="4" fill="#5a2f16"/><path d="M-42,0C-42,-34 -12,-34 -4,-22C4,-30 34,-28 34,0C34,28 4,30 -4,22C-12,34 -42,34 -42,0Z" fill="#e58a35"/><path d="M-42,0C-42,34 -12,34 -4,22C4,30 34,28 34,0Q0,18 -42,0Z" fill="#b9621c" opacity=".55"/>${el(4,0,11,11,'#4a2511')}<rect x="-30" y="-9" width="6" height="18" fill="#5a2f16"/>${st('M-27,-5H112M-27,0H112M-27,5H112','#fff3d6',1.3)}</g>`;
+const violin=(x,y,z=1,r=-30)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})"><rect x="18" y="-4" width="46" height="8" fill="#3a2015"/><path d="M-32,0C-32,-24 -12,-22 -6,-13C0,-20 24,-20 24,0C24,20 0,20 -6,13C-12,22 -32,24 -32,0Z" fill="#b8501f"/>${st('M-20,0H60','#fff3d6',2)+st('M-14,-34L10,34','#7a4524',4)}</g>`;
+const horn=(x,y,z=1,r=-14)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})">${st('M-40,0H40M-14,0Q-26,20 -6,20H12Q30,20 18,0','#e8b020',8)}<path d="M36,-5Q56,-8 66,-24V24Q56,8 36,5Z" fill="#ffcf3f"/>${st('M-6,-12V-2M4,-12V-2M14,-12V-2','#b98412',5)}</g>`;
+const drum=(x,y,z=1)=>at0(x,y,z,el(0,2,58,9,'#0a1a2a','opacity=".2"')+`<path d="M-54,-70V-6Q0,16 54,-6V-70Z" fill="#e8472d"/><path d="M18,-70V6Q40,4 54,-6V-70Z" fill="#a92c18" opacity=".6"/>`+st('M-54,-62L-30,-2L-6,-58L18,2L42,-60L54,-20','#ffd23e',4)+el(0,-70,54,14,'#fff')+el(0,-70,46,10,'#f3ead8'));
+const stand=(x,y,z=1)=>at0(x,y,z,st('M0,0V-50M-16,0H16','#3a4658',5)+`<path d="M-30,-86H30L24,-48H-24Z" fill="#3a4658"/><path d="M-24,-82H24L20,-54H-20Z" fill="#fff"/>`+st('M-16,-74H16M-15,-66H15','#8b98aa',2));
+const mic=(x,y,z)=>at0(x,y,z,st('M0,0V-78','#3a4658',5)+el(0,0,22,6,'#3a4658')+el(0,-90,12,15,'#8b98aa')+el(-3,-94,4,6,'#c9d2dc'));
+const house=(x,y,z,w,r,d)=>at0(x,y,z,`<rect x="-80" y="-120" width="160" height="120" fill="${w}"/><path d="M20,-120H80V0H50Z" fill="#000" opacity=".08"/><path d="M-98,-114L0,-196L98,-114Z" fill="${r}"/><path d="M0,-196L98,-114H40Z" fill="#000" opacity=".12"/><path d="M-22,0V-66Q0,-86 22,-66V0Z" fill="${d}"/>${el(13,-34,4,4,'#ffe05c')}<rect x="-66" y="-90" width="32" height="34" rx="4" fill="#fff"/><rect x="-62" y="-86" width="24" height="26" fill="#8fd6f2"/><rect x="34" y="-90" width="32" height="34" rx="4" fill="#fff"/><rect x="38" y="-86" width="24" height="26" fill="#8fd6f2"/>`);
+const front=(wall,door,n)=>`<rect width="800" height="600" fill="${wall}"/>${[0,1,2,3,4,5,6,7].map(i=>st(`M0,${40+i*56}H800`,'#fff',3,'opacity=".28"')).join('')}<path d="M390,470V150Q390,70 500,70Q610,70 610,150V470Z" fill="#fff"/><path d="M408,470V156Q408,88 500,88Q592,88 592,156V470Z" fill="${door}"/><path d="M520,90Q592,96 592,156V470H548Z" fill="#000" opacity=".12"/>${tx(500,166,n,46)+el(574,342,9,9,'#ffe05c')}<rect x="90" y="110" width="200" height="170" rx="10" fill="#fff"/><rect x="104" y="124" width="172" height="142" fill="#8fd6f2"/>${st('M190,124V266M104,195H276','#fff',9)}<rect x="80" y="280" width="220" height="24" rx="6" fill="#a9683a"/>${[104,146,188,230,272].map((a,i)=>el(a,268,20,16,'#54b45a')+el(a,258,9,9,['#ff8fa8','#ffe05c','#fff'][i%3])).join('')}<rect y="470" width="800" height="130" fill="#d9c7a3"/><path d="M0,470H380V484H0ZM620,470H800V484H620Z" fill="#54b45a"/><rect x="372" y="466" width="256" height="24" rx="4" fill="#b9a67f"/>`;
+const knock=(x,y)=>st(`M${x},${y}l-20,-14M${x+2},${y+18}h-26M${x+2},${y-18}l-10,-22`,'#ffe05c',7);
+const town=(o='')=>sky()+cloud(150,80,.9)+cloud(560,60,1)+`<path d="M0,300Q200,220 400,290T800,270V432H0Z" fill="#a5dcae"/>${o}<rect y="430" width="800" height="50" fill="#e6dcc6"/><rect y="478" width="800" height="122" fill="#8a94a3"/><path d="M0,478H800V488H0Z" fill="#c4b999"/>${st('M20,545H110M190,545H280M360,545H450M530,545H620M700,545H790','#fff',8)}`;
+const row=()=>house(110,436,1.05,'#ffd9a0','#d9573a','#4f8fc0')+house(300,436,.95,'#ffc2cc','#4f7fb8','#7a4524')+house(500,436,.9,'#fff1d2','#4fa06a','#d9573a')+house(690,436,1.05,'#cfe8b0','#8a5a9a','#d9573a');
+const shop=(x,y,z,c,name,i='',s=34)=>at0(x,y,z,`<rect x="-150" y="-250" width="300" height="250" fill="${c}"/><path d="M90,-250H150V0H120Z" fill="#000" opacity=".08"/><rect x="-162" y="-268" width="324" height="60" rx="8" fill="#fff"/>${tx(0,-226,name,s,'#10283b')}${[0,1,2,3,4,5,6,7].map(k=>`<path d="M${-160+k*40},-206h40v26a20,18 0 0 1 -40,0Z" fill="${k%2?'#fff':'#e8472d'}"/>`).join('')}<rect x="-134" y="-150" width="170" height="104" rx="5" fill="#fff"/><rect x="-127" y="-143" width="156" height="90" fill="#d9f1fb"/><rect x="54" y="-150" width="78" height="150" rx="5" fill="#7a4524"/><rect x="63" y="-141" width="60" height="80" rx="3" fill="#bfe6f7"/>${el(66,-48,5,5,'#ffe05c')}${i}`);
+const wares={bakery:()=>[-104,-62,-20].map(x=>el(x+14,-72,24,13,'#d98d3f')+el(x+10,-77,15,6,'#f3bd76')).join('')+st('M-90,-84l6,8M-48,-84l6,8M-6,-84l6,8','#a8611f',3),
+ stationery:()=>st('M-104,-62V-114','#ffc93a',11)+`<path d="M-109.500,-118h11l-5.500,-14Z" fill="${INK}"/><rect x="-78" y="-116" width="42" height="56" rx="3" fill="#e8472d"/><rect x="-72" y="-104" width="30" height="14" fill="#fff"/>`+st('M-14,-60V-112','#4fb3e8',9)+st('M8,-60V-104','#4fb871',9),
+ hair:()=>st('M-92,-118L-62,-72M-62,-118L-92,-72','#8b98aa',7)+el(-96,-66,9,8,'none','stroke="#e8472d" stroke-width="6"')+el(-58,-66,9,8,'none','stroke="#e8472d" stroke-width="6"')+`<rect x="-24" y="-112" width="42" height="12" rx="4" fill="#8c6bd1"/>`+st('M-20,-98V-78M-10,-98V-78M0,-98V-78M10,-98V-78','#8c6bd1',4),
+ toy:()=>bball(-94,-82,20)+`<rect x="-60" y="-96" width="32" height="32" rx="4" fill="#4fb871"/>${tx(-44,-71,'A',26)}`+at0(4,-56,.5,an('bear',0,0,1,{plain:1,air:1})),
+ empty:()=>st('M-120,-60L20,-136','#c3d3da',4),
+ donut:()=>donut(-96,-62,.75)+donut(-48,-62,.75,'#7a4524')+donut(0,-62,.75,'#7bd0e8')};
+const mount=(x,y,z)=>at0(x,y,z,`<path d="M-120,0L-20,-170L30,-90L60,-130L130,0Z" fill="#7f8fa8"/><path d="M-20,-170L30,-90L10,0H130L60,-130L30,-90Z" fill="#5f6f8a" opacity=".7"/><path d="M-20,-170L-48,-122L-30,-130L-18,-114L-4,-128L6,-128Z" fill="#fff"/>`);
+const truck=(x,y,z)=>at0(x,y,z,el(0,8,150,10,'#000','opacity=".2"')+`<rect x="-150" y="-140" width="200" height="122" rx="6" fill="#ffc93a"/><path d="M-150,-60H50V-18H-150Z" fill="#dd9f17" opacity=".5"/><path d="M56,-104H108L146,-58V-18H56Z" fill="#e8472d"/><path d="M68,-92H102L126,-58H68Z" fill="#bfe6f7"/>`+tx(-50,-78,'MOVING',40,'#10283b')+[-104,92].map(a=>el(a,-14,24,24,INK)+el(a,-14,10,10,'#c9d2dc')).join(''));
+const crate=(x,y,z,t='')=>at0(x,y,z,`<rect x="-44" y="-70" width="88" height="70" fill="#d3a36c"/><path d="M-44,-70H44V-56H-44Z" fill="#b9854b"/><rect x="-8" y="-70" width="16" height="26" fill="#f2e2c6"/>${tx(0,-14,t,24,'#7a4524')}`);
+const sheetMap=(x,y,z,v=0,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})"><rect x="-150" y="-110" width="300" height="220" rx="5" fill="#000" opacity=".14" transform="translate(6 8)"/><rect x="-150" y="-110" width="300" height="220" rx="5" fill="${v>1?'#d8f0c4':'#fffdf5'}"/>${v>0?st('M-150,20Q-90,-10 -60,30T10,60T60,108',v>1?'#4fb3e8':'#8b98aa',v>1?20:6)+at0(-86,-38,.42,v>1?mount(0,0,1):st('M-120,0L-20,-170L30,-90L60,-130L130,0','#8b98aa',14)):''}${v>1?house(20,-34,.36,'#ffd9a0','#d9573a','#4f8fc0')+house(70,-34,.36,'#ffc2cc','#4f7fb8','#7a4524')+tree(100,80,.5)+tree(136,84,.45):''}${v!=-1?st('M-130,86Q-40,70 10,8T112,18',v>1?'#8a94a3':'#8b98aa',v>1?14:7)+st('M106,6l28,26M134,6l-28,26','#e02b20',9):''}${v>1?tx(20,-8,'Hill Street',17,'#10283b')+tx(-112,54,'River',17,'#0f4f80'):''}</g>`;
+const pencil=(x,y,z,r)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})"><rect x="-7" y="-84" width="14" height="66" fill="#ffc93a"/><rect x="-7" y="-96" width="14" height="14" rx="4" fill="#ff8fa8"/><path d="M-7,-18H7L0,0Z" fill="#f2d3a6"/><path d="M-2.500,-6H2.500L0,0Z" fill="${INK}"/></g>`;
+const river=()=>`<path d="M800,390Q640,390 580,430Q500,500 340,520Q180,540 120,600H800Z" fill="#4fb3e8"/><path d="M800,410Q680,405 620,450Q540,520 400,550Q280,570 230,600H800Z" fill="#7bcdf2"/>`+st('M660,450q14,-10 28,0q14,10 28,0M520,540q14,-10 28,0q14,10 28,0M690,520q14,-10 28,0q14,10 28,0','#fff',5);
+const picnic=(x,y)=>`<path d="M${x-170},${y}L${x-120},${y-56}H${x+120}L${x+170},${y}Z" fill="#e8472d"/>${st(`M${x-100},${y}L${x-70},${y-56}M${x-34},${y}L${x-24},${y-56}M${x+34},${y}L${x+24},${y-56}M${x+100},${y}L${x+70},${y-56}M${x-146},${y-26}H${x+146}`,'#fff',7,'opacity=".8"')}${donut(x-52,y-14,.8)+donut(x+6,y-10,.8,'#7a4524')}<path d="M${x+44},${y-50}h56l-8,38h-40Z" fill="#b9753f"/>${st(`M${x+46},${y-50}Q${x+72},${y-96} ${x+98},${y-50}`,'#8a5028',6)}`;
+const hat=(x,y,z=1)=>at0(x,y,z,el(0,0,62,13,'#1f1b2e')+`<path d="M-42,-88H42L36,-2H-36Z" fill="#2c2740"/><path d="M12,-88H42L36,-2H18Z" fill="#000" opacity=".25"/><path d="M-38,-30H38L36,-8H-36Z" fill="#e8472d"/>`+el(0,-88,42,10,'#4a4363'));
+const wand=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})">${st('M0,0V-64','#1f1b2e',8)+st('M0,-52V-66','#fff',8)}</g>`;
+const spark=(x,y,z,c='#ffe05c')=>`<path transform="translate(${x} ${y}) scale(${z})" d="M0,-20Q3,-3 20,0Q3,3 0,20Q-3,3 -20,0Q-3,-3 0,-20Z" fill="${c}"/>`;
+const sparks=(l,c)=>l.map(([x,y,z])=>spark(x,y,z,c)).join('');
+const plain=(a,b='#fff')=>`<rect width="800" height="600" fill="${a}"/><path d="M400,360L-100,120V-60L100,-100ZM400,360L260,-60H420ZM400,360L600,-60H840ZM400,360L900,80V260ZM400,360L900,440V640ZM400,360L-100,300V480ZM400,360L-60,640H140Z" fill="${b}" opacity=".3"/>`;
+const confetti=()=>Array.from({length:34},(_,i)=>`<rect x="${120+i*137%560}" y="${70+i*83%300}" width="13" height="9" rx="2" fill="${['#ffd23e','#ff8fa8','#7bd0e8','#fff'][i%4]}" transform="rotate(${i*40} ${120+i*137%560} ${70+i*83%300})"/>`).join('');
+const crowdLight=(y=560)=>['#ff8fa8','#7bd0e8','#ffd23e','#8fdc7a','#c9a6f2'].flatMap((c,k)=>Array.from({length:4},(_,i)=>{const x=k*44+i*220-20;return el(x,y+(k%2)*22,28,28,c)+st(`M${x-22},${y+10}L${x-34},${y-40}M${x+22},${y+10}L${x+34},${y-40}`,c,11)})).join('');
+const cen=()=>sky()+cloud(120,80,.9)+cloud(690,70,.8)+hills()+grass(430)+`<rect x="130" y="170" width="540" height="270" fill="#fff1d2"/><path d="M560,170H670V440H610Z" fill="#000" opacity=".06"/><path d="M110,176L400,70L690,176Z" fill="#d9573a"/><rect x="176" y="186" width="448" height="54" rx="8" fill="#1467a6"/>${tx(400,226,'COMMUNITY CENTER',42)}${[160,260,490,590].map(x=>`<rect x="${x}" y="266" width="62" height="78" rx="5" fill="#fff"/><rect x="${x+6}" y="272" width="50" height="66" fill="#8fd6f2"/>`).join('')}<rect x="346" y="270" width="108" height="170" rx="6" fill="#7a4524"/><rect x="356" y="280" width="40" height="150" fill="#bfe6f7"/><rect x="404" y="280" width="40" height="150" fill="#bfe6f7"/><path d="M330,440H470L520,600H280Z" fill="#e6dcc6"/>`;
+/* Sprout 1 Book 2: winter and shop props */
+const hang=(x,y,z,a,b,n=6)=>at0(x,y,z,Array.from({length:n},(_,i)=>`<rect x="-15" y="${i*20}" width="30" height="20.500" fill="${i%2?b:a}"/>`).join('')+st([-12,-6,0,6,12].map(k=>`M${k},${n*20}v9`).join(''),a,3)+`<rect x="4" y="0" width="11" height="${n*20}" fill="#000" opacity=".1"/>`);
+const COL=[['#e8472d','#fff'],['#3f8fd6','#bfe6f7'],['#4fb871','#fff1a0'],['#8c6bd1','#ffd0e0'],['#ffc93a','#e8803a'],['#ff8fa8','#fff']];
+const rack=(x,y,w,n,k=0,len=6)=>st(`M${x},${y}V${y-210}H${x+w}V${y}M${x-22},${y}H${x+22}M${x+w-22},${y}H${x+w+22}`,'#5b6b7c',9)+Array.from({length:n},(_,i)=>{const h=x+(i+.6)*w/n+w*.04-w/n*.1,c=COL[(i+k)%6];return st(`M${h},${y-210}v14M${h-17},${y-186}L${h},${y-197}L${h+17},${y-186}`,'#c9d2dc',4)+hang(h,y-188,1,c[0],c[1],len)}).join('');
+const tag=(x,y,z,a,b='',r=0,f='#e8472d')=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})"><path d="M-52,-24H40L56,0L40,24H-52Z" fill="${f}"/>${el(42,0,5,5,'#fff')}${b?tx(-10,-2,a,20)+tx(-10,18,b,17):tx(-8,9,a,27)}</g>`;
+const snow=(n=40,c='#fff')=>Array.from({length:n},(_,i)=>el(i*197%800,(i*131+i*i*7)%560,3+i%3*1.6,3+i%3*1.6,c)).join('');
+const bare=(x,y,z)=>at0(x,y,z,st('M0,0V-70M0,-40L-30,-84M0,-54L28,-100M-16,-62L-38,-66M14,-76L36,-78M0,-70L-6,-112','#7a5a48',9)+st('M-34,-90L-28,-82M24,-106L30,-98M-10,-116L-3,-112','#fff',7));
+const winter=()=>sky('#6fa9d6','#dcebf7')+`<path d="M0,330Q160,240 330,320T640,300T800,310V420H0Z" fill="#b9d3e8"/><path d="M0,380Q200,320 420,376T800,356V600H0Z" fill="#fff"/><path d="M0,520Q260,470 480,520T800,500V600H0Z" fill="#e4eef7"/>`+bare(90,400,1.3)+bare(730,392,1.1);
+const store=(w,f,o='')=>`<rect width="800" height="600" fill="${w}"/>${o}<rect y="430" width="800" height="170" fill="${f}"/><rect y="430" width="800" height="12" fill="#000" opacity=".12"/>${st('M0,490H800M0,550H800M150,442L90,600M330,442L300,600M510,442L540,600M690,442L760,600','#fff',3,'opacity=".25"')}`;
+const lamp=x=>st(`M${x},0V60`,'#5b6b7c',4)+`<path d="M${x-34},84Q${x-30},56 ${x},56Q${x+30},56 ${x+34},84Z" fill="#e8472d"/>`+el(x,86,14,8,'#fff3c4');
+const sign=(x,y,w,t,s,c='#e8472d',r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="${-w/2}" y="${-s}" width="${w}" height="${s*1.55}" rx="8" fill="${c}"/>${tx(0,s*.14,t,s)}</g>`;
+const paper=(x,y,z,r,i)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})"><rect x="-120" y="-150" width="240" height="300" fill="#000" opacity=".15" transform="translate(6 8)"/><rect x="-120" y="-150" width="240" height="300" fill="#fbf7ea"/><text x="0" y="-116" font-family="Jua,sans-serif" font-size="26" fill="#2b2320" text-anchor="middle">TOWN NEWS</text>${st('M-104,-104H104','#2b2320',3)+st('M-104,-84H-10M-104,-70H-10M-104,-56H-20M-104,-42H-10M-104,-28H-30M-104,-14H-10','#9aa0a6',4)}<rect x="8" y="-90" width="96" height="80" fill="#bcd3df"/>${at0(44,-16,.7,tree(0,0,.8))}${i||''}</g>`;
+const coupon=(x,y,z,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})"><rect x="-105" y="-58" width="210" height="116" fill="#fff3a8" stroke="#e8472d" stroke-width="5" stroke-dasharray="12 8"/>${tx(0,-24,'COUPON',30,'#e8472d')+tx(0,8,'Buy 2 scarves,',24,'#2b2320')+tx(0,38,'get 20% more off!',24,'#2b2320')}</g>`;
+/* a giraffe with a neck long enough for the joke: k adds neck, wear is drawn on the neck */
+const gigi=(x,y,z,o={})=>an('giraffe',x,y,z,{neck:70,...o});
+const band=(y0,n,c=COL[0],h=17)=>Array.from({length:n},(_,i)=>`<rect x="-22" y="${y0-(i+1)*h}" width="44" height="${h+.6}" rx="7" fill="${c[i%2]}"/><rect x="6" y="${y0-(i+1)*h}" width="16" height="${h}" rx="6" fill="#000" opacity=".12"/>`).join('');
+const shortScarf=band(-74,1,['#3f8fd6'],24)+hang(17,-84,.62,'#3f8fd6','#bfe6f7',2);
+const longScarf=band(-72,8)+hang(-24,-88,.85,'#e8472d','#fff',4);
+const penny=(x,y,z=.36,o={})=>hide(x,y,an('mouse',x,y,z,{s:'#e8472d',...o}));
+const foot2=(x,y,c)=>`<path d="M${x-5},${y-12}H${x+6}V${y-3}H${x+15}Q${x+18},${y+7} ${x+8},${y+7}H${x-5}Z" fill="${c}"/>`;
+const cece=(x,y,z)=>at0(x,y,z,el(130,4,180,8,'#0a2a18','opacity=".2"')+Array.from({length:9},(_,i)=>{const a=290-i*36,b=-34-Math.sin(i*.9)*7;return st(`M${a-9},${b+14}V-6M${a+10},${b+14}V-6`,'#8a4b2a',6)+foot2(a-10,-4,'#b56a3f')+foot2(a+9,-4,'#b56a3f')+el(a,b,25,25,i%2?'#f08a4b':'#e06a35')+el(a-5,b-9,9,5,'#fff','opacity=".25"')}).join('')+st('M-16,-104Q-26,-130 -44,-128M16,-104Q26,-132 42,-126','#8a4b2a',5)+el(-45,-128,6,6,'#8a4b2a')+el(43,-126,6,6,'#8a4b2a')+el(0,-66,46,44,'#f08a4b')+el(-16,-72,6,7.5,INK)+el(16,-72,6,7.5,INK)+el(-14,-75,2,2,'#fff')+el(18,-75,2,2,'#fff')+el(-29,-56,8,5,'#ff5f52','opacity=".5"')+el(29,-56,8,5,'#ff5f52','opacity=".5"')+`<path d="M-11,-54Q0,-51 11,-54Q8,-38 0,-38Q-8,-38 -11,-54Z" fill="#7c1f1a"/>`);
+/* props shared by Lessons 2 to 8 */
+const wall=(w,f,o='')=>`<rect width="800" height="600" fill="${w}"/>${o}<rect y="440" width="800" height="160" fill="${f}"/><rect y="440" width="800" height="12" fill="#000" opacity=".12"/>`;
+const table=(x,y,w,c='#b9753f')=>`<rect x="${x-w/2+16}" y="${y}" width="16" height="110" fill="#7a4524"/><rect x="${x+w/2-32}" y="${y}" width="16" height="110" fill="#7a4524"/><rect x="${x-w/2}" y="${y-8}" width="${w}" height="24" rx="6" fill="${c}"/><rect x="${x-w/2}" y="${y+8}" width="${w}" height="8" rx="4" fill="#000" opacity=".15"/>`;
+const win=(x,y,s='#8fd6f2',o='')=>`<g transform="translate(${x} ${y})"><rect width="130" height="150" rx="8" fill="#fff"/><rect x="10" y="10" width="110" height="130" fill="${s}"/>${o}<path d="M61,10h8V140h-8ZM10,70H120v7H10Z" fill="#fff"/></g>`;
+const andi=(x,y,t,s,f='#10283b',a='start')=>`<text x="${x}" y="${y}" font-family="Andika,sans-serif" font-size="${s}" fill="${f}" text-anchor="${a}">${t}</text>`;
+const book=(x,y,z,title,rows,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})"><rect x="-122" y="-150" width="244" height="304" rx="12" fill="#5b3b78"/><rect x="-110" y="-142" width="228" height="288" rx="6" fill="#fffdf3"/>${[0,1,2,3,4,5,6].map(i=>st(`M-122,${-126+i*42}h20`,'#c9d2dc',6)).join('')}${tx(4,-108,title,28,'#5b3b78')}${st('M-92,-94H104','#5b3b78',3)}${rows.map(([a,b,c],i)=>andi(-90,-60+i*36,a,25,c||'#10283b')+andi(102,-60+i*36,b,25,c||'#10283b','end')+st(`M-92,${-50+i*36}H104`,'#d9d2e6',2)).join('')}</g>`;
+const coin=(x,y,z=1,t='$1')=>at0(x,y,z,el(0,0,22,22,'#e0a21c')+el(-1,-1,18,18,'#ffd23e')+tx(0,8,t,20,'#8a5a00'));
+const pig=(x,y,z=1)=>at0(x,y,z,el(0,4,74,9,'#000','opacity=".18"')+`<path d="M-40,-14h20v18h-20ZM22,-14h20v18h-20Z" fill="#e87a98"/>`+el(0,-46,72,48,'#ff9db5')+`<path d="M20,-92Q72,-80 72,-44Q66,-6 20,2Q60,-40 20,-92Z" fill="#e87a98" opacity=".55"/><path d="M-52,-80L-62,-108L-30,-94Z" fill="#e87a98"/>`+el(-66,-44,15,19,'#ffc2d0')+el(-70,-48,3,5,'#b84c6a')+el(-62,-48,3,5,'#b84c6a')+el(-42,-62,5,6,INK)+`<rect x="-16" y="-95" width="36" height="7" rx="3" fill="#8a3350"/>`+st('M71,-52q16,-8 10,-20q-10,-4 -8,8','#e87a98',6));
+const chips=(x,y,z=1,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})"><path d="M-32,-92H32L28,-46L34,0H-34L-28,-46Z" fill="#ffc93a"/><path d="M12,-92H32L28,-46L34,0H16Z" fill="#dd9f17" opacity=".6"/><rect x="-32" y="-96" width="64" height="9" fill="#e8472d"/><rect x="-34" y="-6" width="68" height="9" fill="#e8472d"/>${st('M-18,-52Q-6,-24 20,-36','#fff7c9',13)+st('M-18,-52Q-6,-24 20,-36','#8a5a00',1.5,'opacity=".35"')}${tx(0,-66,'CHIPS',19,'#8a3010')}</g>`;
+const laptop=(x,y,z,i)=>at0(x,y,z,`<rect x="-170" y="-230" width="340" height="224" rx="14" fill="#3a4658"/><rect x="-156" y="-216" width="312" height="194" rx="4" fill="#fff"/>${i}<path d="M-200,-6H200L214,12H-214Z" fill="#8b98aa"/><rect x="-214" y="10" width="428" height="10" rx="5" fill="#5b6b7c"/>`);
+const bulb=(x,y,z,on=1)=>at0(x,y,z,(on?el(0,-52,88,88,'#ffe98a','opacity=".35"')+el(0,-52,62,62,'#ffe98a','opacity=".5"'):'')+`<path d="M-15,-18Q-36,-36 -36,-58A36,36 0 1 1 36,-58Q36,-36 15,-18Z" fill="${on?'#fff3a8':'#dfe7ec'}"/>`+st('M-10,-22L-14,-54L0,-44L14,-54L10,-22',on?'#e8a21c':'#8b98aa',3)+`<rect x="-15" y="-18" width="30" height="20" rx="4" fill="#8b98aa"/>`+st('M-15,-11H15M-15,-4H15','#5b6b7c',2.5));
+const nite=(a='#101a3c',b='#33457d')=>sky(a,b)+Array.from({length:34},(_,i)=>el(i*173%800,(i*97+i*i*5)%300,1.6+i%3*.7,1.6+i%3*.7,'#fff',`opacity="${.5+i%3*.2}"`)).join('');
+const glow=(x,y,r,c='#ffe98a')=>el(x,y,r,r,c,'opacity=".16"')+el(x,y,r*.68,r*.68,c,'opacity=".22"')+el(x,y,r*.38,r*.38,c,'opacity=".35"');
+const fly=(x,y,z=1)=>glow(x,y,20*z,'#f4ff9a')+el(x,y,4.5*z,4.5*z,'#fbffd0')+el(x-3*z,y-6*z,6*z,3*z,'#fff','opacity=".6"');
+const panel=(x,y,w,h,n=4,m=2,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4" fill="#c9d2dc"/><rect x="${-w/2+4}" y="${-h/2+4}" width="${w-8}" height="${h-8}" fill="#1c3f7a"/><path d="M${-w/2+4},${-h/2+4}H${w*.1}L${-w*.2},${h/2-4}H${-w/2+4}Z" fill="#4a7cc4" opacity=".55"/>${Array.from({length:n-1},(_,i)=>st(`M${-w/2+(i+1)*w/n},${-h/2+4}V${h/2-4}`,'#c9d2dc',3)).join('')}${Array.from({length:m-1},(_,i)=>st(`M${-w/2+4},${-h/2+(i+1)*h/m}H${w/2-4}`,'#c9d2dc',3)).join('')}</g>`;
+const crowdLow=()=>`<g transform="translate(0 22)">${crowd()}</g>`;
+/* borrowed from Seed 2 Book 2 */
+const tulip=(x,y,z=1,c='#e8372b',o=1)=>at0(x,y,z,st('M0,0V-62','#3f9d4c',6)+'<path d="M0,-4Q-26,-16 -24,-46Q-4,-34 0,-4ZM0,-4Q24,-14 26,-40Q4,-30 0,-4Z" fill="#54b45a"/>'+(o?`<path d="M-20,-94Q-25,-58 0,-56Q25,-58 20,-94L9,-80L0,-98L-9,-80Z" fill="${c}"/><path d="M20,-94Q25,-58 0,-56Q13,-68 9,-80Z" fill="#000" opacity=".12"/>`:`<path d="M0,-98Q-17,-78 -12,-62Q0,-53 12,-62Q17,-78 0,-98Z" fill="${c}"/><path d="M0,-98Q17,-78 12,-62Q6,-57 0,-57Q8,-76 0,-98Z" fill="#000" opacity=".12"/>`));
+const box=(x,y,z,open=0,i='')=>at0(x,y,z,(open?'<path d="M-84,-80L-70,-136H94L84,-80Z" fill="#8a5a35"/>'+i:'')+'<rect x="-84" y="-82" width="168" height="82" rx="6" fill="#b9753f"/><path d="M40,-82H84V0H62Z" fill="#000" opacity=".12"/>'+st('M-84,-54H84M-84,-26H84','#8a5028',3)+(open?'':'<path d="M-90,-84Q-90,-112 -64,-112H64Q90,-112 90,-84Z" fill="#a9683a"/>')+'<rect x="-14" y="-94" width="28" height="30" rx="5" fill="#ffc93a"/>'+el(0,-80,4,5,INK));
+const train=(x,y,z)=>at0(x,y,z,'<rect x="-40" y="-52" width="34" height="40" rx="4" fill="#4f8fc0"/><rect x="-33" y="-45" width="20" height="15" rx="2" fill="#d3f1fb"/><rect x="-10" y="-36" width="52" height="24" rx="8" fill="#e8472d"/><rect x="18" y="-54" width="13" height="20" fill="#3a4658"/>'+[-28,2,28].map(a=>el(a,-9,10,10,'#ffc93a')+el(a,-9,4,4,INK)).join(''));
+const bell=(x,y,z)=>at0(x,y,z,'<path d="M-24,-10Q-20,-48 0,-50Q20,-48 24,-10Z" fill="#ffc93a"/><path d="M4,-50Q20,-48 24,-10H12Q14,-36 4,-50Z" fill="#c9921a" opacity=".6"/>'+el(0,-10,27,6,'#e0a92a')+el(0,-3,6,6,'#8a5028')+el(0,-53,5,5,'#e0a92a'));
+const letter=(x,y,z,r=0,l=[])=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})"><rect x="-120" y="-150" width="240" height="170" rx="4" fill="#fff8e2"/>${l.map((t,i)=>`<text x="-100" y="${-112+i*34}" font-family="Andika,sans-serif" font-size="24" fill="#5a3a1a">${t}</text>`).join('')}</g>`;
+const ribbon=(x,y,z)=>at0(x,y,z,'<path d="M0,0Q-34,-30 -36,-4Q-34,20 0,0Q34,-30 36,-4Q34,20 0,0Z" fill="#ffc93a"/><path d="M0,0L-16,34L-6,30L0,4L6,30L16,34Z" fill="#e8a91f"/>'+el(0,0,8,8,'#e8a91f'));
+const berry=(x,y,z=1,c='#e8372b')=>at0(x,y,z,`<path d="M0,0Q-32,-26 -26,-50Q-14,-62 0,-54Q14,-62 26,-50Q32,-26 0,0Z" fill="${c}"/>`+st('M-14,-40v3M0,-44v3M14,-40v3M-9,-26v3M8,-26v3M0,-13v3','#fff3b0',3)+'<path d="M0,-52L-20,-62L-8,-64L0,-76L8,-64L20,-62Z" fill="#4fa84c"/>');
+const apple=(x,y,z=1,c='#e02f2a')=>at0(x,y,z,`<path d="M0,-50Q-32,-62 -34,-30Q-30,2 -10,0Q0,-4 10,0Q30,2 34,-30Q32,-62 0,-50Z" fill="${c}"/><path d="M14,-54Q34,-54 34,-30Q30,2 10,0Q30,-20 14,-54Z" fill="#000" opacity=".13"/>`+st('M0,-48Q0,-60 6,-68','#7a4524',5)+'<path d="M6,-60Q22,-76 32,-62Q20,-50 6,-60Z" fill="#54b45a"/>'+el(-18,-38,5,8,'#fff','opacity=".5"'));
+const pumpkin=(x,y,z=1)=>at0(x,y,z,el(-26,-30,24,29,'#ea7d1c')+el(26,-30,24,29,'#d96c12')+el(0,-30,25,31,'#ff9630')+st('M0,-60Q0,-74 10,-78','#5a8a3a',8));
+const cake=(x,y,z,k='p',t='')=>at0(x,y,z,el(0,2,96,13,'#fff')+(k=='s'?'<path d="M-76,-74H76V-4Q0,14 -76,-4Z" fill="#ffd3de"/>':'<path d="M-76,-74H76V-4Q0,14 -76,-4Z" fill="#f2a04a"/>')+'<path d="M40,-74H76V-4Q60,2 50,3Z" fill="#000" opacity=".1"/><path d="M-80,-78Q-80,-96 0,-96Q80,-96 80,-78V-62Q70,-44 58,-62Q46,-40 32,-60Q16,-38 0,-60Q-16,-38 -32,-60Q-46,-40 -58,-62Q-70,-44 -80,-62Z" fill="#fff"/>'+(k=='s'?[-48,-16,16,48].map(a=>berry(a,-82,.52)).join(''):k=='p'?[-46,0,46].map(a=>apple(a,-84,.55)).join(''):'')+t);
+const candle=(x,y)=>st(`M${x},${y}v-26`,'#4fb3e8',6)+`<path d="M${x},${y-46}q9,10 0,18q-9,-8 0,-18Z" fill="#ff9630"/>`;
+const rainy=(n=40)=>st(Array.from({length:n},(_,i)=>`M${10+i*173%790},${100+i*97%430}l-6,22`).join(''),'#4fb3e8',5);
+const flower=(x,y,z,c='#e8372b')=>at0(x,y,z,st('M0,0V-70','#3f9d4c',7)+'<path d="M0,-10Q-34,-14 -34,-40Q-6,-34 0,-10ZM0,-20Q30,-26 32,-48Q6,-42 0,-20Z" fill="#54b45a"/>'+[0,60,120,180,240,300].map(r=>`<g transform="translate(0 -88) rotate(${r})">${el(0,-20,13,17,c)}</g>`).join('')+el(0,-88,12,12,'#ffd23e'));
+const soil=(y=430)=>`<rect y="${y}" width="800" height="${600-y}" fill="#8a5a35"/><path d="M0,${y}H800V${y+22}Q600,${y+34} 400,${y+22}T0,${y+22}Z" fill="#62bd4d"/>`+Array.from({length:22},(_,i)=>el(30+i*151%760,y+50+i*67%(560-y),9,6,'#6f4526')).join('');
+const leaf=(x,y,z,r=0,c='#ffc93a')=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})"><path d="M-26,0Q0,-24 28,0Q0,24 -26,0Z" fill="${c}"/>${st('M-36,0H16M-6,0l8,-8M-6,0l8,8','#a8611f',2.5)}</g>`;
+const drop=(x,y,z,m=1)=>at0(x,y,z,'<path d="M0,-58Q34,-10 26,12Q16,32 0,32Q-16,32 -26,12Q-34,-10 0,-58Z" fill="#4fb3e8"/>'+el(-9,2,4,5.5,INK)+el(9,2,4,5.5,INK)+st('M-7,14Q0,21 7,14',INK,3)+el(-12,-14,4,8,'#fff','opacity=".7"'));
+const scis=(x,y,z,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})">${st('M-26,40L20,-60M26,40L-20,-60','#9fb0bf',9)+el(-30,56,17,19,'none','stroke="#4f8fc0" stroke-width="10"')+el(30,56,17,19,'none','stroke="#4f8fc0" stroke-width="10"')+el(0,-16,5,5,'#5a6a7a')}</g>`;
+const pot=(x,y,z,i='')=>at0(x,y,z,i+'<path d="M-38,-46H38L28,0H-28Z" fill="#d9773f"/><path d="M12,-46H38L28,0H14Z" fill="#000" opacity=".12"/><rect x="-44" y="-58" width="88" height="17" rx="6" fill="#e88c52"/>');
+/* Seed 1 Book 3 props */
+const SB={plain:1};
+const bearT=(x,y,z,o={})=>an('bear',x,y,z,{plain:1,s:'#2f6b8a',...o});
+const pogo=(x,y,z,o={})=>an('penguin',x,y,z,o),ruby=(x,y,z,o={})=>an('rabbit',x,y,z,o),finn=(x,y,z,o={})=>an('frog',x,y,z,o),coco=(x,y,z,o={})=>an('cat',x,y,z,o),max=(x,y,z,o={})=>an('monkey',x,y,z,o);
+const dots9=()=>[[90,70],[200,130],[310,60],[430,120],[540,50],[720,190],[60,210],[380,200]].map(([x,y])=>spark(x,y,.35,'#fff')).join('');
+const crab=(x,y,z=1)=>hide(x,y,at0(x,y,z,st('M-20,-8L-32,2M20,-8L32,2M-16,-4L-22,5M16,-4L22,5M-20,-18Q-36,-24 -32,-36M20,-18Q36,-24 32,-36','#c93a28',5)+el(-33,-39,8,8,'#e8472d')+el(33,-39,8,8,'#e8472d')+el(0,-14,24,16,'#e8472d')+st('M-8,-28V-38M8,-28V-38','#c93a28',3)+el(-8,-40,5,6,'#fff')+el(8,-40,5,6,'#fff')+el(-8,-39,2.4,3,INK)+el(8,-39,2.4,3,INK)+st('M-7,-12Q0,-6 7,-12',INK,2.6)));
+const birdy=(x,y,z=1,c='#4f8fc0')=>hide(x,y,at0(x,y,z,st('M-4,-4V4M5,-4V4','#e08a1f',3)+`<path d="M-20,-22L-42,-30L-36,-14Z" fill="${c}"/>`+el(0,-20,24,19,c)+el(5,-14,15,12,'#ffe3c2')+el(14,-36,14,13,c)+`<path d="M26,-38L40,-33L26,-29Z" fill="#ffa425"/>`+el(18,-38,2.6,3.2,INK)+`<path d="M-18,-26Q-2,-34 4,-18Q-8,-6 -18,-26Z" fill="#000" opacity=".18"/>`));
+const snl=(x,y,z=1)=>hide(x,y,snail(x,y,z)),ldy=(x,y,z=1)=>hide(x,y,lady(x,y,z)),be=(x,y,z=1)=>hide(x,y,bee(x,y,z));
+const ging=(x,y,z=1)=>hide(x,y,at0(x,y,z,st('M-9,-14L-13,0M9,-14L13,0M-10,-24L-24,-28M10,-24L24,-28','#dc9650',11)+el(0,-22,13,15,'#dc9650')+el(0,-46,16,15,'#dc9650')+el(-5,-48,2.2,2.8,INK)+el(5,-48,2.2,2.8,INK)+st('M-6,-41Q0,-36 6,-41','#fff',2.6)+el(0,-27,2.4,2.4,'#e8472d')+el(0,-18,2.4,2.4,'#4fb871')+st('M-27,-32l3,8M27,-32l-3,8M-17,-4l8,3M17,-4l-8,3','#fff',2.4)));
+const worm=(x,y,z=1)=>hide(x,y,at0(x,y,z,st('M-26,-4Q-16,-26 -6,-8T14,-18V-34','#7cc84a',13)+el(15,-38,12,12,'#8fdc5a')+el(11,-41,2.4,3,INK)+el(20,-41,2.4,3,INK)+st('M11,-34Q15,-30 20,-34',INK,2.2)));
+const palm=(x,y,z)=>at0(x,y,z,'<path d="M-9,0Q8,-70 -4,-150H8Q22,-70 11,0Z" fill="#b9854b"/>'+st('M-3,-30H12M1,-60H15M2,-90H16M0,-120H12','#8a5028',3)+[[-150,0],[-205,0],[-30,0],[25,0],[-90,0]].map(([r])=>`<path transform="translate(2 -150) rotate(${r})" d="M0,0Q40,-34 88,10Q40,-6 0,0Z" fill="${r%2?'#368b43':'#43a34c'}"/>`).join('')+el(-3,-142,8,8,'#7a4524')+el(9,-140,8,8,'#8a5028'));
+const beach=()=>sky('#4fb8ec','#d9f4fb')+sun(660,95)+cloud(180,90,1)+`<rect y="310" width="800" height="110" fill="#3fa9d9"/>${st('M80,350q16,-10 32,0q16,10 32,0M420,340q16,-10 32,0q16,10 32,0M640,370q16,-10 32,0q16,10 32,0','#fff',4)}<path d="M0,400Q240,370 480,404T800,392V600H0Z" fill="#f4dda2"/>`;
+const igloo=(x,y,z)=>at0(x,y,z,'<path d="M-110,0A110,100 0 0 1 110,0Z" fill="#eef7fd"/><path d="M40,-92A110,100 0 0 1 110,0H70Q70,-60 40,-92Z" fill="#b9d3e8"/>'+st('M-104,-34H104M-80,-68H80M-40,-68V-34M30,-68V-34M-76,-34V0M66,-34V0M-10,-100V-68','#a9c9e0',4)+'<path d="M-36,0V-24A36,36 0 0 1 36,-24V0Z" fill="#3a5a7a"/>');
+const ucol='#2f5fa8';
+const cap1=(x,y,z,c='#ffd23e')=>at0(x,y,z,`<path d="M-36,0Q-36,-40 0,-40Q36,-40 36,0Z" fill="${c}"/><path d="M-40,-2Q0,-14 54,2Q30,10 -40,4Z" fill="#000" opacity=".25"/><path d="M-40,-4Q0,-16 54,0Q30,8 -40,2Z" fill="${c}"/>`+el(0,-40,5,4,'#fff'));
+const mrb=(x,y,z,o={})=>bearT(x,y,z,o)+cap1(x,y-132*z,z*1.05);
+const chair=(x,y,z)=>at0(x,y,z,st('M-34,0V-50M34,0V-50M-34,-50V-120M34,-120V-50','#8a5028',9)+'<rect x="-42" y="-58" width="84" height="14" rx="4" fill="#d9884a"/><rect x="-40" y="-120" width="80" height="26" rx="6" fill="#d9884a"/>');
+const flags=(y=60)=>st(`M0,${y}Q200,${y+60} 400,${y+20}T800,${y}`,'#fff',5)+Array.from({length:13},(_,i)=>{const X=30+i*61,Y=y+[14,32,42,42,36,28,20,18,20,22,20,14,6][i];return `<path d="M${X-18},${Y}h36l-18,40Z" fill="${['#e8472d','#ffd23e','#4fb871','#4fb3e8','#ff8fb5'][i%5]}"/>`}).join('');
+const swoosh=(x,y,w=120)=>st(`M${x},${y}h${-w}M${x-10},${y+22}h${-w*.7}M${x-6},${y-22}h${-w*.6}`,'#fff',7,'opacity=".9"');
+/* holidays */
+const tom=(x,y,z,o={})=>at0(x,y,z,[-72,-48,-24,0,24,48,72].map((r,i)=>`<g transform="translate(0 -46) rotate(${r})"><path d="M-17,-10Q-24,-100 0,-112Q24,-100 17,-10Z" fill="${i%2?'#b5562b':'#8a4a28'}"/>${el(0,-90,11,14,'#ffc46b')+el(0,-88,5,7,'#8a3a1a')}</g>`).join(''))+an('duck',x,y,z,{f:'#a9653a',d:'#8a4a28',...o})+at0(x,y,z,'<path d="M4,-88Q16,-82 10,-64Q0,-62 1,-76Z" fill="#e8372b"/>');
+const env2=(x,y,z,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})"><rect x="-44" y="-30" width="88" height="60" rx="4" fill="#fff8e2" stroke="#c9762f" stroke-width="4"/>${st('M-42,-28L0,6L42,-28','#c9762f',4)+el(0,6,8,8,'#e8372b')}</g>`;
+const mbox=(x,y,z)=>at0(x,y,z,st('M0,0V-90','#8a5028',12)+'<path d="M-50,-84V-116Q-50,-142 -24,-142H34Q56,-142 56,-116V-84Z" fill="#e8472d"/><path d="M-50,-84V-116Q-50,-142 -24,-142Q0,-142 0,-116V-84Z" fill="#b52a14"/>'+st('M36,-120V-160H54','#ffd23e',7));
+const barn=(x,y,z)=>at0(x,y,z,'<rect x="-100" y="-130" width="200" height="130" fill="#c93a28"/><path d="M-116,-124L-70,-190L0,-220L70,-190L116,-124Z" fill="#8a2a1c"/><rect x="-34" y="-84" width="68" height="84" fill="#fff"/><rect x="-27" y="-77" width="54" height="77" fill="#8a2a1c"/>'+st('M-27,-77L27,0M27,-77L-27,0','#fff',6)+'<rect x="-18" y="-170" width="36" height="30" fill="#fff"/>');
+const pan=(x,y,z,i='')=>at0(x,y,z,i+'<path d="M-90,-30H90L76,10H-76Z" fill="#8b98aa"/><path d="M40,-30H90L76,10H50Z" fill="#000" opacity=".15"/>'+st('M-92,-26h-18v14h20M92,-26h18v14h-20','#5b6b7c',8));
+const ptur=(x,y,z)=>at0(x,y,z,[-64,-40,-16,8,32,56].map(r=>`<g transform="translate(-10 -40) rotate(${r})"><path d="M-10,-30L0,-122L10,-30Z" fill="#ff8a1f"/><path d="M-9,-118Q-14,-140 -3,-146Q0,-132 0,-122Q4,-138 13,-142Q14,-126 6,-116Z" fill="#54b45a"/></g>`).join(''))+pumpkin(x,y,z*1.35)+at0(x,y,z,el(-12,-46,5,7,INK)+el(12,-46,5,7,INK)+'<path d="M-10,-34H10L0,-20Z" fill="#ffd23e"/>'+st('M-24,-10Q0,6 24,-10','#8a3a10',4));
+const pie=(x,y,z)=>at0(x,y,z,el(0,-2,66,15,'#c9d2dc')+'<path d="M-58,-22H58L46,-2H-46Z" fill="#c98645"/>'+el(0,-24,60,14,'#e8a65a')+el(0,-25,49,10,'#e07a24')+el(0,-30,15,7,'#fff'));
+const steam=(x,y)=>st(`M${x},${y}q-10,-14 0,-26t0,-26M${x+26},${y-4}q-10,-14 0,-26t0,-26M${x-26},${y-4}q-10,-14 0,-26t0,-26`,'#fff',6,'opacity=".85"');
+const bills=(x,y,z,n=5)=>at0(x,y,z,Array.from({length:n},(_,i)=>`<g transform="translate(${(i-(n-1)/2)*46} ${i%2*8}) rotate(${(i-2)*5})"><rect x="-20" y="-40" width="40" height="70" rx="4" fill="#8fcf8a" stroke="#3f8a4d" stroke-width="3"/>${tx(0,8,'$1',26,'#2f6b3a')}</g>`).join(''));
+const frame=(x,y,w,h,i='',c='#c9762f')=>`<g transform="translate(${x} ${y})"><rect x="${-w/2-12}" y="${-h/2-12}" width="${w+24}" height="${h+24}" rx="5" fill="${c}"/><rect x="${-w/2-5}" y="${-h/2-5}" width="${w+10}" height="${h+10}" fill="#ffe3a8"/><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="#cfeaf7"/>${i}</g>`;
+const pfl=(x,y,z,c)=>at0(x,y,z,[0,60,120,180,240,300].map(r=>`<g transform="rotate(${r})">${el(0,-15,10,13,c)}</g>`).join('')+el(0,0,9,9,'#fff3a8'));
+const FC=['#e8472d','#ff8fb5','#ffc93a','#4fb3e8','#c9a6f2'];
+const bigframe=(x,y,w,h,z=1)=>{const o=[],n=Math.round(w/50),m=Math.round(h/50);for(let i=0;i<=n;i++)o.push([i*w/n,0],[i*w/n,h]);for(let i=1;i<m;i++)o.push([0,i*h/m],[w,i*h/m]);return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#fff" stroke-width="30"/>`+o.map(([a,b],i)=>pfl(x+a,y+b,z*1.15,FC[i%5])).join('')};
+const kids=(l,o={})=>l.map(([x,y,z],i)=>an('frog',x,y,z,{s:FC[i%5],m:'joy',...o})).join('');
+const mark1=(x,y,z,r,c)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})"><rect x="-9" y="-70" width="18" height="60" rx="3" fill="#fff"/><rect x="-9" y="-84" width="18" height="34" rx="4" fill="${c}"/><path d="M-6,-10H6L3,0H-3Z" fill="${c}"/><rect x="-9" y="-18" width="18" height="10" fill="${c}"/></g>`;
+const stock=(x,y,z,c='#e8372b')=>at0(x,y,z,`<path d="M-20,0H20V56Q22,66 40,70Q52,76 46,90Q40,98 4,96Q-20,94 -20,70Z" fill="${c}"/><path d="M8,0H20V56Q22,66 40,70Q52,76 46,90Q20,84 8,60Z" fill="#000" opacity=".13"/><rect x="-26" y="-10" width="52" height="22" rx="8" fill="#fff"/>`);
+const xtree=(x,y,z)=>at0(x,y,z,'<rect x="-14" y="-30" width="28" height="30" fill="#8a5a35"/><path d="M0,-260L58,-170H34L80,-100H50L100,-26H-100L-50,-100H-80L-34,-170H-58Z" fill="#2f8a4e"/><path d="M0,-260L58,-170H34L80,-100H50L100,-26H40Q30,-150 0,-260Z" fill="#1f6b3a" opacity=".6"/>'+[[-20,-180,0],[18,-150,1],[-46,-112,2],[8,-104,3],[46,-76,0],[-60,-46,1],[-10,-52,4],[52,-40,2]].map(([a,b,c])=>el(a,b,9,9,FC[c])).join('')+spark(0,-262,1.6,'#ffd23e'));
+const fire=(x,y,z,i='')=>at0(x,y,z,'<rect x="-150" y="-420" width="300" height="420" fill="#b5573f"/>'+st([0,1,2,3,4,5,6].map(i=>`M-150,${-40-i*56}H150`).join('')+[0,1,2,3,4,5,6].map(i=>`M${-90+(i%2)*50},${-40-i*56}v-56M${40+(i%2)*50},${-40-i*56}v-56`).join(''),'#8f3f2c',4)+'<path d="M-90,0V-120Q-90,-170 0,-170Q90,-170 90,-120V0Z" fill="#2b1a1a"/><rect x="-176" y="-236" width="352" height="26" rx="6" fill="#8a5028"/>'+i);
+const flame=(x,y,z)=>at0(x,y,z,st('M-44,-6L44,-6M-36,-16L36,4','#7a4524',14)+'<path d="M0,-90Q44,-46 34,-14Q20,4 0,2Q-24,4 -34,-14Q-38,-40 -14,-56Q-4,-68 0,-90Z" fill="#ff8a1f"/><path d="M2,-50Q22,-26 16,-10Q6,0 -4,-2Q-20,-6 -14,-24Q-4,-32 2,-50Z" fill="#ffd23e"/>');
+const xhat=(x,y,z)=>at0(x,y,z,'<path d="M-40,0Q-30,-62 14,-64Q56,-60 62,-22Q44,-38 32,-32Q40,-14 40,0Z" fill="#e8372b"/><rect x="-46" y="-10" width="92" height="20" rx="10" fill="#fff"/>'+el(62,-18,11,11,'#fff'));
+const santa=(x,y,z,o={})=>an('bear',x,y,z,{plain:1,f:'#f4efe8',d:'#d9cfc2',s:'#e8372b',...o})+at0(x,y,z,'<path d="M-36,-88Q-34,-48 0,-44Q34,-48 36,-88Q20,-72 0,-80Q-20,-72 -36,-88Z" fill="#fff" stroke="#d9cfc2" stroke-width="2"/>')+xhat(x,y-134*z,z*1.02);
+const whc=(x,y,z)=>at0(x,y,z,el(0,0,66,13,'#3b2a5c')+'<path d="M-38,-2Q-12,-50 -8,-92Q10,-86 34,-96Q18,-70 38,-2Z" fill="#4a3573"/><path d="M-35,-12Q0,0 35,-12L38,-2Q0,10 -38,-2Z" fill="#ffc93a"/>');
+const witch=(x,y,z,o={})=>an('monkey',x,y,z,{f:'#a9a3b8',d:'#857f96',s:'#4a3573',...o})+whc(x,y-138*z,z);
+const broom=(x,y,z,r)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})">${st('M0,-190V-40','#8a5028',10)}<path d="M-12,-44H12L30,10H-30Z" fill="#e0a93f"/>${st('M-14,-14L-18,8M0,-14V8M14,-14L18,8M-12,-40H12','#a8761f',4)}</g>`;
+const sack=(x,y,z,c='#b52a14')=>at0(x,y,z,`<path d="M-16,-92Q-66,-60 -60,-14Q-56,4 0,4Q56,4 60,-14Q66,-60 16,-92Q30,-104 20,-112H-20Q-30,-104 -16,-92Z" fill="${c}"/><path d="M16,-92Q66,-60 60,-14Q56,4 20,4Q50,-40 16,-92Z" fill="#000" opacity=".16"/>${st('M-18,-92H18','#ffd23e',7)}`);
+const present=(x,y,z,c='#4fb3e8',k=c=='#ffc93a'?'#e8472d':'#ffe05c')=>at0(x,y,z,`<rect x="-34" y="-56" width="68" height="56" fill="${c}"/><rect x="-7" y="-56" width="14" height="56" fill="${k}"/><path d="M0,-56Q-30,-84 -28,-62Q-20,-52 0,-56Q30,-84 28,-62Q20,-52 0,-56Z" fill="${k}"/>`);
+const chs=(x,y,z)=>at0(x,y,z,'<path d="M-34,0V-22L30,-38V0Z" fill="#ffc93a"/><path d="M-34,-22L30,-38L34,-30L30,-26L-34,-14Z" fill="#ffe08a"/>'+el(-14,-8,5,5,'#d99a10')+el(10,-14,7,7,'#d99a10'));
+/* one tree in four seasons */
+const SE={spring:['#a5e08a','#8bd070'],summer:['#3f9d4c','#2f8a3e'],fall:['#e8702a','#ffb02e'],winter:['#fff','#e4eef7']};
+const stree=(x,y,z,s)=>at0(x,y,z,'<path d="M-14,0Q-6,-50 -9,-92H9Q6,-50 16,0Z" fill="#7a5a48"/>'+st('M0,-80L-34,-128M0,-84L34,-130M0,-86V-146M-20,-108L-50,-108M20,-110L50,-112','#7a5a48',9)+(s=='winter'?st('M-38,-133L-6,-90M38,-135L8,-92M-52,-114H-28M52,-118H28M-4,-150H4','#fff',8):s=='spring'?[[-36,-132],[34,-134],[0,-152],[-52,-110],[52,-114],[-18,-116],[18,-118],[-24,-146],[22,-150]].map(([a,b],i)=>i%3==1?pfl(a,b,.42,'#ff9fc0'):el(a,b,9,6,'#7fcf5a',`transform="rotate(${i*40} ${a} ${b})"`)).join(''):el(-36,-116,36,32,SE[s][0])+el(36,-118,36,32,SE[s][1])+el(0,-150,42,36,SE[s][0])+el(0,-112,32,26,SE[s][1])+el(-14,-160,14,9,'#fff','opacity=".25"')));
+const SG={spring:'#a9dd84',summer:'#62bd4d',fall:'#d9a55a',winter:'#fff'},SS={spring:['#8fd6f2','#e8f7fb'],summer:['#4fb8ec','#d3f1fb'],fall:['#f2b880','#fdebcf'],winter:['#8fb4d8','#e4eef7']};
+const land=(s,o='')=>sky(...SS[s])+(s=='winter'?'':s=='fall'?cloud(170,90,.9):sun(680,90)+cloud(180,90,1))+`<path d="M0,340Q200,260 420,335T800,310V460H0Z" fill="${s=='winter'?'#dcebf7':s=='fall'?'#e3bd78':'#84cc84'}"/><path d="M0,400Q300,370 800,404V600H0Z" fill="${SG[s]}"/>`+(s=='fall'?Array.from({length:16},(_,i)=>leaf(40+i*157%740,440+i*61%140,.4,i*50,i%2?'#e8702a':'#ffb02e')).join(''):s=='spring'?Array.from({length:10},(_,i)=>pfl(50+i*163%720,450+i*53%130,.4,i%2?'#fff':'#ff9fc0')).join(''):'')+o;
+const canv=(x,y,z,s,w=0)=>at0(x,y,z,(w?'':st('M-50,60L-70,170M50,60L70,170M0,60V150','#a9683a',10))+`<rect x="-80" y="-90" width="160" height="150" fill="#fff" stroke="#c98645" stroke-width="6"/><rect x="-72" y="-82" width="144" height="134" fill="${SS[s][1]}"/><rect x="-72" y="22" width="144" height="30" fill="${SG[s]}"/>`+(s=='winter'?`<rect x="-72" y="-82" width="144" height="104" fill="#a9c6e2"/>`+[[-50,-60],[-20,-72],[30,-64],[56,-40],[-58,-20],[50,0]].map(([a,b])=>el(a,b,3.5,3.5,'#fff')).join(''):'')+stree(0,34,.72,s));
+const brush=(x,y,z,r,c='#4fb871')=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})">${st('M0,0V-60','#a9683a',8)}<rect x="-6" y="-76" width="12" height="18" fill="#c9d2dc"/><path d="M-7,-76Q-8,-94 0,-102Q8,-94 7,-76Z" fill="${c}"/></g>`;
+const bruno=(x,y,z,o={})=>an('bear',x,y,z,{plain:1,s:'#4f7fb8',...o});
+const den=(o='')=>`<rect width="800" height="600" fill="#6b4a34"/><path d="M90,600V300Q90,60 400,60Q710,60 710,300V600Z" fill="#8a6446"/>${o}<rect y="500" width="800" height="100" fill="#5a3c28"/>`;
+const bed=(x,y,z,i='',c='#4f8fc0')=>at0(x,y,z,'<rect x="-170" y="-130" width="24" height="130" rx="6" fill="#8a5028"/><rect x="150" y="-80" width="22" height="80" rx="6" fill="#8a5028"/><rect x="-160" y="-60" width="320" height="36" fill="#f3ead8"/><rect x="-146" y="-92" width="90" height="40" rx="16" fill="#fff"/>'+i+`<path d="M-60,-66Q40,-116 158,-72V-20H-60Z" fill="${c}"/>`+st('M-56,-50Q40,-96 156,-54','#fff',5,'opacity=".6"'));
+const sbox=(x,y,z,i='')=>at0(x,y,z,i+'<rect x="-50" y="-60" width="100" height="60" rx="4" fill="#8fd6f2"/><path d="M20,-60H50V0H34Z" fill="#000" opacity=".12"/>'+st('M-50,-40H50','#fff',6)+spark(0,-18,.8,'#fff'));
+/* paper */
+const rep1=(x,y,z,r=0,torn=0,t='MY REPORT')=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})"><path d="M-90,-120H90V${torn?-20:120}${torn?'L70,-8L82,10L56,24L64,46L34,52L40,78L12,84L18,104L-6,120':''}H-90Z" fill="#fffdf3" stroke="#d9cfb0" stroke-width="3"/>${tx(0,-84,t,26,'#1f6b4a')}${st(`M-70,-60H70M-70,-36H70M-70,-12H${torn?46:70}M-70,12H${torn?36:40}M-70,36H${torn?14:64}M-70,60H${torn?0:20}`,'#9fb0bf',5)}${torn?st('M80,-14l14,8M78,14l16,2M60,34l14,10M60,50l12,10M38,66l14,8M30,84l14,10M14,98l10,12','#c9b88a',3.5):''}</g>`;
+const fib=(l,c='#fff')=>l.map(([x,y,r=0])=>`<g transform="translate(${x} ${y}) rotate(${r})">${st('M-20,0Q-10,-12 0,0T20,0',INK,7,'opacity=".18"')+st('M-20,-2Q-10,-14 0,-2T20,-2',c,5)}</g>`).join('');
+const mhole=(x,y,z)=>at0(x,y,z,'<path d="M-64,0V-60A64,64 0 0 1 64,-60V0Z" fill="#c98645"/><path d="M-52,0V-60A52,52 0 0 1 52,-60V0Z" fill="#3a2418"/>');
+const babies=(x,y,z)=>at0(x,y,z,el(0,-6,130,26,'#e8dcb8')+st('M-120,-10q14,-20 28,0t28,0t28,0t28,0t28,0t28,0t28,0t28,0M-104,4q14,-16 28,0t28,0t28,0t28,0t28,0t28,0t28,0','#fffdf3',8)+[-82,-41,0,41,82].map((a,i)=>el(a-13,-44,9,9,'#d9b8c4')+el(a+13,-44,9,9,'#d9b8c4')+el(a,-28,21,19,i%2?'#e6cdd4':'#d6d3dd')+st(`M${a-11},-28q4,5 8,0M${a+3},-28q4,5 8,0`,INK,2.6)+el(a,-20,3,2.4,'#f07c94')).join(''));
+/* apples and trees with faces */
+const atree=(x,y,z,n=18)=>at0(x,y,z,'<path d="M-24,0Q-10,-70 -16,-130H16Q10,-70 26,0Z" fill="#8a5a35"/>'+el(-70,-180,78,64,'#3f9d4c')+el(72,-184,78,66,'#368b43')+el(0,-246,92,72,'#54b45a')+el(0,-170,70,50,'#43a34c')+Array.from({length:n},(_,i)=>{const q=i*2.4,k=Math.sqrt((i+.5)/n);return at0(k*122*Math.cos(q),-192+k*88*Math.sin(q),.42,apple(0,0,1))}).join(''));
+const bask=(x,y,z,n=5)=>at0(x,y,z,Array.from({length:n},(_,i)=>apple(-44+i%3*44,-46-(i/3|0)*26,.8)).join('')+'<path d="M-76,-58H76L60,0H-60Z" fill="#d9a05a"/>'+st('M-70,-38H70M-64,-18H64M-40,-56L-34,-2M0,-56V-2M40,-56L34,-2','#a8703a',4));
+const yard=(o='')=>sky()+sun(90,90)+cloud(300,80,.8)+hills()+grass(400)+`<g>${Array.from({length:14},(_,i)=>`<path d="M${i*60-8},410V322L${i*60+14},304L${i*60+36},322V410Z" fill="#fff"/>`).join('')}<rect y="340" width="800" height="12" fill="#e6eef4"/><rect y="378" width="800" height="12" fill="#e6eef4"/></g>`+o;
+const doc=(x,y,z,o={})=>an('duck',x,y,z,{...o})+at0(x,y,z,st('M-46,-126Q0,-150 46,-126','#5b6b7c',6)+el(0,-142,13,13,'#c9d2dc')+el(0,-142,6,6,'#5b6b7c')+st('M-16,-64Q-14,-34 4,-32Q20,-34 18,-64','#5b6b7c',5)+el(4,-28,7,7,'#c9d2dc'));
+const dbag=(x,y,z)=>at0(x,y,z,st('M-18,-48Q-18,-68 0,-68Q18,-68 18,-48','#7a2418',7)+'<rect x="-44" y="-52" width="88" height="52" rx="8" fill="#b52a14"/><rect x="-7" y="-44" width="14" height="36" fill="#fff"/><rect x="-18" y="-33" width="36" height="14" fill="#fff"/>');
+const gate=(x,y,z,i='')=>at0(x,y,z,'<rect x="-94" y="-150" width="22" height="150" fill="#fff"/><rect x="72" y="-150" width="22" height="150" fill="#fff"/>'+i+'<path d="M-70,-94H70V-6H-70Z" fill="none" stroke="#fff" stroke-width="12"/>'+st('M-36,-94V-6M0,-94V-6M36,-94V-6','#fff',10));
+const face=(m,z=1)=>`<g transform="scale(${z})">`+(m=='joy'?st('M-24,0Q-16,-12 -8,0M8,0Q16,-12 24,0',INK,4.5):m=='shut'?st('M-24,-4Q-16,4 -8,-4M8,-4Q16,4 24,-4',INK,4.5):el(-16,-2,5.5,7.5,INK)+el(16,-2,5.5,7.5,INK)+el(-14,-5,2,2,'#fff')+el(18,-5,2,2,'#fff'))+el(-30,10,7,4.5,'#ff7d6b','opacity=".55"')+el(30,10,7,4.5,'#ff7d6b','opacity=".55"')+(m=='open'||m=='joy'?'<path d="M-10,9H10Q8,25 0,25Q-8,25 -10,9Z" fill="#7c1f1a"/>':m=='sad'?st('M-8,18Q0,9 8,18',INK,3.5):st('M-9,11Q0,20 9,11',INK,3.5))+'</g>';
+const twig=(x,y,z,m='happy',k=2,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})"><path d="M-11,0Q-7,-50 -9,-96H9Q7,-50 12,0Z" fill="#a9754a"/>${(k>4?[[-46,-150,-150],[46,-150,-30],[-50,-118,-170],[50,-118,-10],[-24,-172,-115],[24,-172,-65]]:k>2?[[-44,-146,-150],[44,-146,-30],[-24,-172,-115],[24,-172,-65]]:[[-26,-164,-125],[26,-164,-55]]).map(([a,b,q])=>`<g transform="translate(${a} ${b}) rotate(${q})"><path d="M-14,0Q14,-26 46,0Q14,26 -14,0Z" fill="#62bd4d"/>${st('M-12,0H32','#3f8f3a',3)}</g>`).join('')}${el(0,-122,43,39,'#7fcf5a')}<path d="M18,-157Q46,-130 20,-88Q46,-100 43,-124Q38,-150 18,-157Z" fill="#000" opacity=".1"/><g transform="translate(0 -124)">${face(m)}</g></g>`;
+const oakf=(x,y,z,m='happy')=>at0(x,y,z,'<path d="M-62,0Q-34,-40 -40,-190H40Q34,-40 66,0Z" fill="#8a5a35"/><path d="M18,-190H40Q34,-40 66,0H36Q14,-60 18,-190Z" fill="#000" opacity=".13"/>'+el(-96,-240,96,76,'#3f9d4c')+el(98,-244,96,78,'#2f8a3e')+el(0,-320,120,88,'#54b45a')+el(0,-226,92,56,'#43a34c')+el(-50,-346,40,22,'#fff','opacity=".18"')+`<g transform="translate(0 -122)">${face(m,1.05)}</g>`);
+const roots=(x,y,z,c='#a9754a')=>at0(x,y,z,st('M0,-4Q-4,50 -14,110M0,0Q-40,30 -96,54M0,0Q40,30 98,50M-34,24Q-54,60 -52,96M36,24Q58,60 54,100M-6,60Q20,90 18,130','',11).replace('stroke=""',`stroke="${c}"`));
+const under=(y=360)=>`<rect y="${y}" width="800" height="${600-y}" fill="#7a5038"/><path d="M0,${y-8}H800V${y+16}Q600,${y+28} 400,${y+16}T0,${y+16}Z" fill="#62bd4d"/>`+Array.from({length:20},(_,i)=>el(30+i*151%760,y+50+i*67%(550-y),8,5,'#5f3c28')).join('');
+const drops=(l)=>l.map(([x,y,z=.35])=>at0(x,y,z,'<path d="M0,-58Q34,-10 26,12Q16,32 0,32Q-16,32 -26,12Q-34,-10 0,-58Z" fill="#5cc4f2"/>'+el(-10,2,6,12,'#fff','opacity=".6"'))).join('');
+const WW=['was','were'],fill=(g,w)=>`${g[0]} ${w} ${g[1]}`.trim();
+const gg7=(x,y,z,o={})=>an('giraffe',x,y,z,{neck:40,...o});
+const SC=[
+ ()=>yard(atree(560,470,1.6,22))+finn(170,575,1.6,{m:'joy',arms:'r'})+apple(262,390,1)+doc(370,580,1.5,{m:'joy',arms:'lr'})+dbag(460,585,.9)+worm(720,570,1.1),
+ ()=>yard(atree(560,480,1.75,24))+gg7(180,575,1.5,{m:'joy',arms:'r'})+finn(350,580,1.35,{m:'open',look:3})+worm(730,570,1.1),
+ ()=>yard(atree(640,470,1.5,24))+finn(330,580,2.3,{m:'open',arms:'lr'})+tx(560,170,'100!',110,'#a02a24','stroke="#fff" stroke-width="10" paint-order="stroke"')+worm(110,570,1.1),
+ ()=>yard(atree(130,470,1.4,20))+gg7(330,580,1.6,{m:'joy',arms:'r'})+apple(436,370,1.3)+finn(580,580,1.6,{m:'open',look:-4,arms:'l'})+worm(710,575,1.1),
+ ()=>yard()+finn(400,580,2.3,{m:'joy',arms:'r'})+at0(560,320,1.7,apple(0,0,1)+el(-32,-34,15,15,'#fff3d0')+el(-26,-18,11,11,'#fff3d0'))+say2(200,220,'Crunch!',64,'#a02a24',-8)+worm(690,575,1.1),
+ ()=>yard()+finn(280,580,1.9,{m:'joy',arms:'lr'})+apple(178,350,1)+apple(388,350,1)+[[480,580],[540,588],[600,578]].map(([x,y])=>at0(x,y,1,'<path d="M-14,-50Q-4,-34 -4,-25Q-4,-14 -14,0H14Q4,-14 4,-25Q4,-34 14,-50Z" fill="#fff3d0"/><path d="M-16,-50Q0,-60 16,-50L12,-42H-12ZM-16,0Q0,8 16,0L12,-8H-12Z" fill="#e02f2a"/>'+st('M0,-54V-66','#7a4524',4))).join('')+worm(700,570,1.1),
+ ()=>yard(gate(560,470,1.5,doc(0,-10,.95,{m:'joy',arms:'r'})))+finn(230,580,1.8,{m:'open',arms:'lr'})+dbag(680,520,.9)+worm(420,585,1.1),
+ ()=>yard(gate(600,470,1.5,doc(0,-10,.95,{m:'open'})))+finn(300,580,1.9,{m:'open',arms:'lr'})+bask(130,580,1.1)+bask(450,585,.9)+worm(740,575,1),
+ ()=>yard(gate(600,470,1.5))+doc(470,580,1.9,{m:'joy',arms:'lr'})+finn(200,580,1.6,{m:'think',look:4})+worm(690,575,1.1),
+ ()=>yard(atree(400,470,1.75,24))+gg7(180,580,1.5,{m:'joy',arms:'r'})+finn(400,585,1.35,{m:'joy',arms:'lr'})+doc(610,580,1.45,{m:'joy',arms:'l'})+bask(510,590,.75),
+ ()=>yard(atree(660,470,1.3,8))+bask(400,570,1.6,8)+doc(200,580,1.5,{m:'joy',arms:'lr'})+gg7(600,590,1.3,{m:'joy'}),
+ ()=>wall('#3d4a75','#5c4632',win(80,80,'#16244f',el(90,40,14,14,'#fff3c4')))+bed(440,540,1.6,'','#4f9d6a')+`<g transform="translate(262 470) rotate(-14)">${el(0,0,64,58,'#7cc84a')+el(-30,-50,24,24,'#7cc84a')+el(30,-50,24,24,'#7cc84a')+el(-30,-52,15,15,'#fff')+el(30,-52,15,15,'#fff')+el(-28,-50,7,9,INK)+el(32,-50,7,9,INK)+st('M-14,22Q0,10 14,22',INK,5)+el(-42,8,10,7,'#ff7d6b','opacity=".5"')+el(42,8,10,7,'#ff7d6b','opacity=".5"')}</g>`+doc(650,585,1.6,{m:'joy',arms:'l'})+dbag(530,590,.9)
+];
+const W={backyard:'뒤뜰',gasp:'헉 하고 숨을 쉬다','keep ~ away':'~을 멀리하다',doctor:'의사',laugh:'웃다','after all':'어쨌든, 결국',ready:'준비가 된',sure:'그럼, 물론',hundred:'100, 백',how:'어떻게, 얼마나',amazing:'놀라운',ripe:'익은','try':'(음식을) 먹어 보다',pick:'(과일을) 따다',sick:'아픈'};
+const base={gasps:'gasp',laughs:'laugh','keeps the doctor away':'keep ~ away'};
+const P=[
+ [['Gigi has an apple tree in her *backyard.*','“Look at all those apples!” says Finn.','“*How* can one tree have so many?”'],'Gigi네 뒤뜰에는 사과나무가 있어요. “저 많은 사과 좀 봐!” Finn이 말해요. “어떻게 나무 한 그루에 저렇게 많이 열리지?”'],
+ [['“It has a *hundred* apples,” says Gigi.','Finn *gasps.*','“A hundred? That’s *amazing!*”'],'“사과가 백 개 열렸어.” Gigi가 말해요. Finn이 헉 하고 숨을 쉬어요. “백 개? 정말 놀라워!”'],
+ [['“Are they *ready* to eat?” asks Finn.','“*Sure!* They are *ripe,*” says Gigi.','“*Pick* one and *try* it!”'],'“이제 먹어도 돼?” Finn이 물어요. “그럼! 잘 익었어.” Gigi가 말해요. “하나 따서 먹어 봐!”'],
+ [['Crunch! It is so sweet.','“You know,” says Gigi,','“an apple a day *keeps the doctor away.*”'],'아삭! 아주 달콤해요. “있잖아.” Gigi가 말해요. “하루에 사과 한 개면 의사를 멀리할 수 있대.”'],
+ [['“Really?” asks Finn.','“I don’t want to be *sick!*”','He eats one, two, three apples!'],'“정말?” Finn이 물어요. “나는 아프고 싶지 않아!” Finn은 사과를 한 개, 두 개, 세 개나 먹어요!'],
+ [['Then Dot comes to the gate.','Dot is a *doctor!*','“Hello! Can I come in?” she asks.'],'그때 Dot이 문 앞에 와요. Dot은 의사예요! “안녕! 들어가도 될까?” Dot이 물어요.'],
+ [['“Stop!” says Finn.','“We have a hundred apples!','They keep doctors away!”'],'“멈춰!” Finn이 말해요. “우리는 사과가 백 개나 있어! 사과는 의사를 멀리하게 해!”'],
+ [['Dot *laughs* and laughs.','“But I love apples!” she says.','“Oh! They don’t keep you away *after all,*” says Finn.'],'Dot이 웃고 또 웃어요. “하지만 나는 사과를 정말 좋아해!” Dot이 말해요. “아! 결국 사과가 너를 멀리하게 하지는 않네.” Finn이 말해요.'],
+ [['Now they all pick apples.','Gigi picks the high apples.','Finn picks the low apples.'],'이제 모두 함께 사과를 따요. Gigi는 높이 있는 사과를 따요. Finn은 낮게 있는 사과를 따요.'],
+ [['Dot makes apple juice.','Gigi makes apple pie.','And Finn eats, and eats, and eats!'],'Dot은 사과 주스를 만들어요. Gigi는 사과 파이를 만들어요. 그리고 Finn은 먹고, 또 먹고, 또 먹어요!'],
+ [['That night, Finn’s tummy hurts.','“How many apples do you have in there?” asks Dot.','“Twenty,” says Finn. “I need the doctor after all!”'],'그날 밤, Finn은 배가 아파요. “그 안에 사과가 몇 개나 들어 있니?” Dot이 물어요. “스무 개.” Finn이 말해요. “결국 의사가 필요하네!”']];
+const S=[['Look at all those apples !','저 모든 사과들을 봐요!'],['Pick one and try it .','하나 따서 먹어 봐.'],['One tree has a hundred apples .','나무 한 그루에 사과가 백 개 있어요.'],['I am never going to be sick again !','나는 절대로 다시 아프지 않을 거예요!']];
+const GC={t:'Grammar Time: Verb Review Two',i:'일반동사 문장은 <b>긍정, 부정, 질문</b> 세 가지로 말할 수 있어요. 주어가 하나인지 여럿인지 먼저 봐요.',
+cards:[{w:'grow',who:'I, you이거나 여럿일 때',subj:'I · you · we · they',pic:()=>apple(-46,40,1)+apple(46,40,1)+apple(0,64,1),rows:[['긍정','Apples *grow* here.'],['부정','Apples *don’t* grow here.'],['질문','*Do* apples grow here?']]},
+ {w:'grows',from:'grow',who:'하나일 때',subj:'he · she · it',pic:()=>apple(0,60,1.8),rows:[['긍정','It *grows* here.'],['부정','It *doesn’t* grow here.'],['질문','*Does* it grow here?']]}],
+ask:'문장 모양을 골라 보세요.',
+try:[['We 긍정','We *want* some juice.','여럿이라서 want 그대로예요.'],['We 부정','We *don’t* want juice.','여럿이라서 don’t를 써요.'],['We 질문','*Do* we want juice?','여럿이라서 Do로 물어요.'],['Gigi 긍정','Gigi *wants* some juice.','한 명이라서 -s가 붙어요.'],['Gigi 부정','Gigi *doesn’t* want juice.','한 명이라서 doesn’t를 써요. want에는 -s가 없어요.'],['Gigi 질문','*Does* Gigi want juice?','한 명이라서 Does로 물어요. want에는 -s가 없어요.']],
+tip:'<b>do나 does</b>가 나오면 뒤의 동사는 원래 모양이에요.',ex:['He doesn’t *run*.','Does he *run*?']};
+const G=[['I','want to be sick.',0,'주어가 I라서 don’t예요.',['don’t','doesn’t']],['','Dot like apples?',1,'Dot은 한 명(단수)이라서 Does로 물어요.',['Do','Does']],['This apple','so sweet.',1,'This apple은 하나(단수)라서 tastes예요.',['taste','tastes']],['Gigi and Finn','apples all day.',0,'Gigi와 Finn은 둘(복수)이라서 pick이에요.',['pick','picks']],['The doctor','work today.',1,'The doctor는 한 명(단수)이라서 doesn’t예요.',['don’t','doesn’t']],['','giraffes eat apples?',0,'giraffes는 여럿(복수)이라서 Do로 물어요.',['Do','Does']]];
+const Q=[
+ ['쉬움','세부 내용 찾기','Where is the apple tree?',['In Gigi’s backyard','At the school','Near Dot’s bed'],0,'1쪽에 “Gigi has an apple tree in her backyard.”라고 나와요.'],
+ ['쉬움','세부 내용 찾기','How many apples does the tree have?',['Three','Twenty','A hundred'],2,'2쪽에 “It has a hundred apples.”라고 나와요.'],
+ ['보통','인물의 직업 파악하기','Who is Dot?',['A teacher','A doctor','A baker'],1,'6쪽에 “Dot is a doctor!”라고 나와요.'],
+ ['보통','이유 이해하기','Why does Finn say “Stop!” to Dot?',['He thinks apples keep doctors away.','He does not know her.','He wants to sleep.'],0,'4쪽에서 Gigi가 한 말을 그대로 믿어서, 7쪽에서 “They keep doctors away!”라고 말해요.'],
+ ['어려움','속뜻 이해하기','What does “An apple a day keeps the doctor away” mean?',['Doctors don’t like apples.','Trees need doctors.','Apples are good for you.'],2,'사과를 먹으면 건강해서 의사를 만날 일이 적다는 뜻이에요. Finn은 말 그대로 받아들여서 재미있어요.'],
+ ['어려움','원인과 결과 이해하기','Why does Finn need the doctor at the end?',['He falls from the tree.','He eats too many apples.','The apples are not ripe.'],1,'10쪽에서 Finn은 계속 먹었고, 11쪽에서 스무 개를 먹어 배가 아파요.']];
+const CARDS=[['go swimming',()=>'<rect x="-75" y="-58" width="150" height="68" rx="10" fill="#4fb3e8"/>'+`<g transform="translate(0 32)">${finn(0,0,.62,{m:'joy',arms:'lr',air:1})}</g>`+'<path d="M-75,-26q12,-10 25,0t25,0t25,0t25,0t25,0t25,0V0Q75,10 65,10H-65Q-75,10 -75,0Z" fill="#7bcdf2"/>'],['play badminton',()=>`<g transform="translate(-22 -22) rotate(-24)">${el(0,-40,24,30,'#fff','stroke="#a02a24" stroke-width="6"')+st('M-10,-64V-16M0,-68V-12M10,-64V-16M-20,-50H20M-22,-36H22','#9fb0bf',2)+st('M0,-10V26','#a02a24',7)}</g>`+at0(42,-60,1,'<path d="M-6,0L-18,-28H18L6,0Z" fill="#fff" stroke="#9fb0bf" stroke-width="2"/>'+el(0,3,8,8,'#e8472d'))],['go stargazing',()=>'<rect x="-75" y="-110" width="150" height="120" rx="12" fill="#16244f"/>'+sparks([[-46,-84,.6],[10,-92,.8],[48,-62,.6],[-14,-58,.4]])+st('M-10,-22L34,-48','#c9d2dc',15)+st('M4,-22L-10,6M6,-22L22,6','#8b98aa',5)],['make a snowman',()=>el(0,-22,32,28,'#fff','stroke="#b9d3e8" stroke-width="3"')+el(0,-66,23,22,'#fff','stroke="#b9d3e8" stroke-width="3"')+el(-7,-70,3,3.6,INK)+el(7,-70,3,3.6,INK)+'<path d="M0,-66L18,-61L0,-58Z" fill="#ff8a1f"/>'+st('M-20,-48H20','#e8472d',8)+at0(0,-84,.42,hat(0,0,1))],['go sledding',()=>'<path d="M-75,-50L75,4V10H-75Z" fill="#dcebf7"/>'+`<g transform="translate(-4 -28) rotate(19)">${st('M-40,2H36Q50,2 48,-14','#e8472d',8)}${pogo(-4,0,.5,{m:'joy',arms:'lr',air:1})}</g>`],['go ice skating',()=>el(0,2,70,12,'#bfe6f7')+ruby(0,-6,.62,{m:'joy',arms:'lr',air:1,rot:8})+st('M-24,-1H-2M6,-3H26','#8b98aa',4)]].map((c,i)=>[...c,L.voice[i]]);
+const ANS=['정답이 정해져 있지 않은 활동이에요. 고른 그림에 맞게 말하면 돼요.','예시 <b>I like to go sledding on a cold day.</b>'];
+const ACT=`<div class="deck" id="deck"></div><div class="row"><button id="all" class="go">모두 듣기</button><button id="wipe">처음부터</button></div><p class="en" lang="en" id="mine" style="font-size:24px"></p>`;
+window.book={W,P,S,Q,G,L,ANS,gc:GC,full:G.map(g=>fill(g,(g[4]||WW)[g[2]]))};
+/* ---------- pages ---------- */
+const key=t=>{const k=t.toLowerCase().replace(/[^a-z ]/g,'');return base[k]||k};
+const mark=s=>s.replace(/([“]?)\*([^*]+?)([!?,.]*)\*([”]?)/g,(_,q,w,p,c)=>`<span class="nb">${q}<button data-w="${key(w)}">${w}</button>${p}${c}</span>`);
+const vb=t=>t.replace(/[*]([^*]+)[*]/g,'<b class="v">$1</b>');
+const gcPage=()=>`<div><h2 lang="en">${GC.t}</h2><p>${GC.i}</p><div class="gc ${GC.cards.length>2?'four':''}">${GC.cards.map(c=>`<div><h3 lang="en">${c.from?`<small>${c.from} →</small> `:''}${c.w}</h3><p><b>${c.who}</b></p>${c.subj?`<p lang="en">${c.subj}</p>`:''}<svg viewBox="-90 -70 180 150" aria-hidden="true">${c.pic()}</svg>${c.rows.map(([k,s,old])=>`<p class="en ${old?'old':''}" lang="en">${k?`<i lang="ko">${k}</i>`:''}<span class="s">${vb(s)}</span></p>`).join('')}</div>`).join('')}</div><div class="row" id="gct" lang="en"><b lang="ko">${GC.ask}</b>${GC.try.map((x,i)=>`<button data-i="${i}">${x[0]}</button>`).join('')}</div><div class="gct"><p class="en" id="gcs" lang="en"></p><p id="gcn" role="status"></p></div><div class="gct"><p>${GC.tip}</p>${GC.ex.map(x=>`<p class="en" lang="en"><span class="s">${vb(x)}</span></p>`).join('')}</div></div>`;
+const pg=(c,h)=>`<section class="page ${c}">${h}</section>`;
+$('#book').innerHTML=
+ pg('story',`<div class="pic"></div><div class="txt"><h1 lang="en">${L.title.replace(/\S+-\S+/,x=>`<span class="nb">${x}</span>`)}</h1><p class="en" style="font-size:clamp(19px,1.8vw,24px)">${L.sub}</p><p>밑줄 친 단어를 누르면 뜻이 나오고, 문장을 누르면 읽어 줘요. 1쪽부터 8쪽까지 숨어 있는 ${L.hide}도 찾아보세요.</p><div class="row"><button class="go" data-next style="font-size:20px;padding:12px 28px">책 펼치기</button></div></div>`)+
+ P.map(([s,k],i)=>pg('story',`<div class="pic"></div><div class="txt"><p class="en" lang="en">${s.map(t=>`<span class="s">${mark(t)}</span>`).join(' ')}</p><p class="ko">${k}</p><div class="row"><button class="go" data-say>들어 보기</button>${i==10?'<span id="found"></span>':''}</div></div>`)).join('')+
+ pg('act',`<div><h2>Word Match</h2><p>영어 단어를 누르고, 알맞은 뜻을 눌러요. <b id="mr"></b></p><div class="match" id="match"></div><div class="row"><button id="mn" class="go">다음 단어</button></div></div>`)+
+ pg('act',`<div><h2>Sentence Builder</h2><p>우리말을 보고 단어를 순서대로 눌러 문장을 만들어요. <b id="sr"></b></p><p id="sk" style="font-size:21px;font-weight:700"></p><div class="slot" id="slot" lang="en"></div><div class="tiles" id="tiles" lang="en"></div><p id="sm" role="status" style="min-height:1.6em"></p><div class="row"><button id="su">하나 지우기</button><button id="sn" class="go">다음 문장</button></div></div>`)+
+ pg('act',gcPage())+
+ pg('act',`<div><h2 lang="en">${L.gt}</h2><p>${L.gi} <b id="gs"></b></p><ul class="gr" id="gr"></ul><div class="row"><button id="gx">다시 풀기</button></div></div>`)+
+ pg('act',`<div><h2>Story Quiz</h2><p>알맞은 답을 골라요. <b id="qs"></b></p><div class="quiz" id="quiz"></div><div class="row"><button id="qr">다시 풀기</button></div></div>`)+
+ pg('act',`<div><h2 lang="en">${L.actTitle}</h2><p>${L.actIntro}</p>${ACT}</div>`)+
+ pg('act',`<div><h2 lang="en">For Teachers and Parents</h2><div class="two"><div><dl><dt>학습목표</dt><dd>뒤뜰에서 사과를 따는 이야기를 읽고, 핵심 단어 15개와 “Look at all those ~!”, “That’s amazing!” 표현, 일반동사 문장의 긍정, 부정, 질문을 이해하고 말할 수 있다.</dd><dt>대상 레벨</dt><dd>Seed 1 (Book 3 Lesson 7)</dd><dt>소요 시간</dt><dd>읽기 10분 + 활동 20분</dd></dl><h3>집에서 이렇게 도와주세요</h3><p>과일을 먹을 때 “Is it ripe?”, “Try one!”이라고 말해 보세요. 놀라운 것을 보면 “That’s amazing!”을 함께 외쳐 보는 것도 좋아요.</p><h3>이 책에 대해</h3><p>수업에서 배운 단어와 표현을 새 이야기로 한 번 더 만나는 복습용 책이에요. 이야기, 그림, 문제는 모두 새로 만들었어요.</p></div><div><h3>핵심 단어 15개</h3><ul class="words">${Object.entries(W).map(([a,b])=>`<li><b lang="en">${a}</b><br>${b}</li>`).join('')}</ul></div></div></div>`);
+$$('.pic').forEach((d,i)=>d.innerHTML=`<svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" ${i?'':'data-cover'}>${SC[i]()}</svg>`);
+/* ---------- speech and toast ---------- */
+let tt;const toast=t=>{$('#toast').textContent=t;$('#toast').classList.add('up');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('up'),2600)};
+/* Recorded voice: voice.js holds one base64 mp3 per sentence or word, keyed by slug(). The device's own voice is only the fallback. */
+const slug=t=>t.toLowerCase().replace(/[’']/g,'').replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'').slice(0,70);
+const clips={},clip=s=>{const b=(window.VOICE||{})[s];if(!b)return'';return clips[s]||(clips[s]=URL.createObjectURL(new Blob([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],{type:'audio/mpeg'})))};
+const syn=window.speechSynthesis,player=new Audio;let run=0;player.preload='auto';
+const voice=()=>{const v=syn?syn.getVoices().filter(v=>/^en/i.test(v.lang)):[];return v.find(v=>/en.US/i.test(v.lang))||v[0]};
+const hush=()=>{run++;player.onended=player.onerror=null;player.pause();try{syn&&syn.cancel()}catch(e){}$$('.s.on').forEach(e=>e.classList.remove('on'))};
+function device(t,me,next){if(me!=run)return;const no=()=>{if(me==run){hush();toast('소리를 재생할 수 없어요. 인터넷 연결을 확인해 주세요.')}};if(!syn)return no();
+ const u=new SpeechSynthesisUtterance(t.replace(/[“”]/g,''));u.lang='en-US';u.rate=.82;const v=voice();if(v)u.voice=v;u.onend=next;u.onerror=no;syn.speak(u);setTimeout(()=>{if(me==run&&!syn.speaking&&!syn.pending)no()},2500)}
+function say(list){hush();const me=run;
+ const step=i=>{if(me!=run)return;$$('.s.on').forEach(e=>e.classList.remove('on'));const it=list[i];if(!it)return;if(it.e)it.e.classList.add('on');
+  let once=0;const fail=()=>{if(!once++)device(it.t,me,()=>step(i+1))};
+  player.onended=()=>setTimeout(()=>step(i+1),260);player.onerror=fail;const u=clip(slug(it.t));if(!u)return fail();player.src=u;player.play().catch(e=>{if(me==run&&e.name!='AbortError')fail()})};step(0)}
+const line=e=>({t:e.textContent,e});
+/* ---------- navigation ---------- */
+const bk=$('#book'),pages=$$('.page'),N=pages.length;let cur=-1,ready=0;const found=new Set;
+const names=['단어','문장','개념','문법','퀴즈','활동','안내'];
+function set(i){if(i==cur)return;cur=i;hush();if(ready)stopAct();pages.forEach((p,j)=>p.inert=j!=i);$('.track i').style.width=i/(N-1)*100+'%';$('#num').textContent=i==0?'표지':i<=P.length?`${i} / ${P.length}쪽`:names[i-P.length-1];$('#prev').disabled=i==0;$('#next').disabled=i==N-1;$('#prev').style.opacity=i?1:.4;$('#next').style.opacity=i==N-1?.4:1;if(ready){live.clear();drawInk()}}
+const go=(i,smooth=1)=>{i=Math.max(0,Math.min(N-1,i));bk.scrollTo({left:i*bk.clientWidth,behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'});set(i);busy=Date.now()+(smooth?700:100)};
+let busy=0,sc;bk.addEventListener('scroll',()=>{clearTimeout(sc);sc=setTimeout(()=>set(Math.round(bk.scrollLeft/bk.clientWidth)),Date.now()<busy?750:90)});
+const rs=new ResizeObserver(()=>{if(cur>=0){go(cur,0);drawInk()}});rs.observe(bk);
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(e.key=='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key=='ArrowLeft'){e.preventDefault();go(cur-1)}if((e.key=='Enter'||e.key==' ')&&e.target.matches('[data-dot]')){e.preventDefault();hit(e.target)}});
+const showFound=()=>$('#found').textContent=found.size?`숨은 그림을 ${found.size} / 8번 찾았어요!`:'';
+const hit=d=>{if(d.closest('[data-cover]')){toast(L.hello);return}found.add(cur);toast(`찾았어요! ${found.size} / 8`);showFound()};
+const setKo=k=>{document.body.classList.toggle('showko',k);$('#ko').setAttribute('aria-pressed',k);$('#ko').textContent=k?'Hide Korean':'Show Korean'};
+$('#ko').onclick=()=>setKo(!document.body.classList.contains('showko'));
+bk.addEventListener('click',e=>{const t=e.target,d=t.closest('[data-dot]'),w=t.closest('[data-w]'),s=t.closest('.s');
+ if(d)return hit(d);if(t.closest('[data-next]'))return go(1);
+ if(w){toast(`${w.dataset.w} : ${W[w.dataset.w]}`);return say([{t:w.textContent}])}
+ if(t.closest('[data-say]'))return say($$('.s',t.closest('.page')).map(line));
+ if(s)say([line(s)])});
+/* ---------- activities ---------- */
+const mix=a=>{a=[...a];for(let i=a.length;i-->1;){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let mi=0,pk=null;const keys=Object.keys(W);
+function match(){const k=keys.slice(mi*5,mi*5+5);pk=null;let left=5;$('#mr').textContent=`${mi+1} / 3`;$('#mn').disabled=true;$('#mn').style.opacity=.4;$('#mn').textContent=mi==2?'처음부터 다시':'다음 단어';
+ $('#match').innerHTML=`<div>${mix(k).map(x=>`<button class="e" lang="en" data-k="${x}">${x}</button>`).join('')}</div><div>${mix(k).map(x=>`<button class="m" data-k="${x}">${W[x]}</button>`).join('')}</div>`;
+ $$('#match button').forEach(b=>b.onclick=()=>{if(b.classList.contains('e')){$$('#match .pick').forEach(x=>x.classList.remove('pick'));b.classList.add('pick');pk=b;say([{t:b.textContent}]);return}
+  if(!pk){toast('영어 단어를 먼저 눌러요.');return}
+  if(b.dataset.k==pk.dataset.k){[b,pk].forEach(x=>{x.classList.remove('pick');x.classList.add('done');x.disabled=true});pk=null;if(!--left){toast('Great job! 다 맞혔어요.');$('#mn').disabled=false;$('#mn').style.opacity=1}}
+  else{b.classList.add('no');setTimeout(()=>b.classList.remove('no'),500)}})}
+$('#mn').onclick=()=>{mi=(mi+1)%3;match()};
+let si=0,ans=[],pool=[];
+function sent(n){if(n){ans=[];const w=S[si][0].split(' ').slice(0,-1).map((t,i)=>({t,i}));do pool=mix(w);while(pool.every((x,i)=>x.i==i))}
+ const full=S[si][0].split(' '),end=full.at(-1),ok=ans.length==full.length-1,mine=ans.map(x=>x.t).join(' '),right=ok&&[full.slice(0,-1).join(' '),...(S[si][2]||[])].includes(mine);
+ $('#sr').textContent=`${si+1} / ${S.length}`;$('#sk').textContent=S[si][1];$('#sn').textContent=si==S.length-1?'처음부터 다시':'다음 문장';
+ $('#slot').innerHTML=ans.map(x=>`<button class="${right?'done':''}">${x.t}</button>`).join('')+(right?`<b>${end}</b>`:'');
+ $('#tiles').innerHTML=pool.map(x=>`<button ${ans.includes(x)?'disabled style="opacity:.25"':''}>${x.t}</button>`).join('');
+ $$('#tiles button').forEach((b,i)=>b.onclick=()=>{ans.push(pool[i]);sent()});
+ $$('#slot button').forEach((b,i)=>b.onclick=()=>{if(!right){ans.splice(i,1);sent()}});
+ $('#su').disabled=right||!ans.length;
+ $('#sm').textContent=right?'Perfect! 소리 내어 한 번 더 읽어 보세요.':ok?'순서를 다시 살펴봐요. 단어를 누르면 빠져요.':'';
+ if(right&&!n)say([{t:mine+end}])}
+$('#su').onclick=()=>{ans.pop();sent()};$('#sn').onclick=()=>{si=(si+1)%S.length;sent(1)};
+let got={};
+function quiz(){$('#quiz').innerHTML=Q.map((q,i)=>{const g=got[i],d=g!=null;return `<div class="q"><small>${q[0]}</small><h3 lang="en">${i+1}. ${q[2]}</h3><div class="opts" lang="en">${q[3].map((o,j)=>`<button data-q="${i}" data-o="${j}" ${d?'disabled':''} class="${d&&j==q[4]?'done':d&&j==g?'no':''}">${o}</button>`).join('')}</div>${d?`<p class="why"><b>${g==q[4]?'정답이에요!':'아쉬워요. 초록색이 정답이에요.'}</b> ${q[5]}</p>`:''}</div>`}).join('');
+ const n=Object.keys(got).length;$('#qs').textContent=n==Q.length?`6문제 중 ${Q.filter((q,i)=>got[i]==q[4]).length}문제를 맞혔어요!`:`${n} / ${Q.length}`;
+ $$('#quiz button').forEach(b=>b.onclick=()=>{got[b.dataset.q]=+b.dataset.o;quiz()})}
+$('#qr').onclick=()=>{got={};quiz();pages[cur].scrollTo(0,0)};
+/* was or were */
+let gg={};
+function gram(){$('#gr').innerHTML=G.map((g,i)=>{const d=gg[i]!=null,w=g[4]||WW;return `<li><p class="en" lang="en"><span class="s">${g[0]} <span class="gap">${d?w[g[2]]:'&nbsp;'}</span> ${g[1]}</span></p><div class="row" lang="en">${w.map((x,j)=>`<button data-g="${i}" data-v="${j}" ${d?'disabled':''} class="${d&&j==g[2]?'done':d&&j==gg[i]?'no':''}">${x}</button>`).join('')}</div>${d?`<p><b>${gg[i]==g[2]?'정답이에요!':'아쉬워요.'}</b> ${g[3]}</p>`:''}</li>`}).join('');
+ const n=Object.keys(gg).length;$('#gs').textContent=n==G.length?`${G.length}문제 중 ${G.filter((g,i)=>gg[i]==g[2]).length}문제를 맞혔어요!`:`${n} / ${G.length}`}
+$('#gr').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const i=b.dataset.g,g=G[i];gg[i]=+b.dataset.v;gram();say([{t:fill(g,(g[4]||WW)[g[2]])}])}else if(e.target.closest('.s')&&gg[$$('#gr li').indexOf(e.target.closest('li'))]==null){e.stopPropagation();toast('먼저 알맞은 말을 골라요.')}});
+$('#gx').onclick=()=>{gg={};gram()};
+/* try it on the grammar idea page */
+function gcTry(i){const x=GC.try[i];$('#gcs').innerHTML=`<span class="s">${vb(x[1])}</span>`;$('#gcn').textContent=x[2];$$('#gct button').forEach((b,j)=>b.setAttribute('aria-pressed',j==i))}
+$('#gct').onclick=e=>{const b=e.target.closest('button');if(b){gcTry(+b.dataset.i);say([line($('#gcs .s'))])}};gcTry(0);
+/* the lesson activity */
+let own=[];
+function deck(){$('#deck').innerHTML=CARDS.map((c,i)=>`<button data-i="${i}" aria-pressed="${own.includes(i)}" lang="en"><svg viewBox="-75 -110 150 120" aria-hidden="true">${c[1]()}</svg>${c[0]}</button>`).join('');
+ $('#mine').innerHTML=own.length?own.map(i=>`<span class="s">${CARDS[i][2]}</span>`).join(' '):L.empty;$('#all').disabled=!own.length;$('#all').style.opacity=own.length?1:.4}
+$('#deck').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(own.includes(i))own=own.filter(x=>x!=i);else{own.push(i);say([{t:CARDS[i][2]}])}deck()};
+$('#all').onclick=()=>say($$('#mine .s').map(line));$('#wipe').onclick=()=>{own=[];hush();deck()};
+const actStart=d=>{own=d||[];deck()},actState=()=>own,stopAct=()=>{};
+/* ---------- pen: strokes are kept per page until the book is closed ---------- */
+const ink=$('#ink'),cx=ink.getContext('2d'),live=new Map;let marks={},tool='#e02b20';
+const TOOLS=[['#e02b20','빨간 펜'],['#1467e0','파란 펜'],['#1b1b1b','검은 펜'],['hl','형광펜'],['er','지우개'],['undo','되돌리기'],['clear','모두 지우기']];
+$('#tools').innerHTML=TOOLS.map(([t,n])=>t[0]=='#'?`<button data-t="${t}" data-c style="--c:${t}" aria-label="${n}"></button>`:`<button data-t="${t}">${n}</button>`).join('');
+const toolUI=()=>$$('#tools button').forEach(b=>{const t=b.dataset.t;if(t!='undo'&&t!='clear')b.setAttribute('aria-pressed',t==tool)});
+function drawInk(){const b=bk.getBoundingClientRect(),d=devicePixelRatio||1,W=Math.round(b.width*d),H=Math.round(b.height*d);
+ if(ink.width!=W||ink.height!=H){ink.width=W;ink.height=H}ink.style.cssText=`left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`;
+ cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,b.width,b.height);cx.lineCap=cx.lineJoin='round';const top=pages[cur]?pages[cur].scrollTop:0;
+ for(const m of marks[cur]||[]){const X=b.width/m.w,Y=b.height/m.h,hl=m.t=='hl';cx.globalAlpha=hl?.4:1;cx.strokeStyle=hl?'#ffd400':m.t;cx.lineWidth=hl?26:5;cx.beginPath();m.p.forEach(([x,y],i)=>cx[i?'lineTo':'moveTo'](x*X,y*Y-top));if(m.p.length==1)cx.lineTo(m.p[0][0]*X+.1,m.p[0][1]*Y-top);cx.stroke()}cx.globalAlpha=1}
+const at=e=>{const b=bk.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top+pages[cur].scrollTop]};
+const near=(m,x,y,X,Y)=>m.p.some(([a,c],i)=>{const q=m.p[i+1]||m.p[i],ax=a*X,ay=c*Y,dx=q[0]*X-ax,dy=q[1]*Y-ay,k=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-ax-k*dx,y-ay-k*dy)<20});
+const rub=([x,y])=>{const b=bk.getBoundingClientRect();marks[cur]=(marks[cur]||[]).filter(m=>!near(m,x,y,b.width/m.w,b.height/m.h));drawInk()};
+ink.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();ink.setPointerCapture(e.pointerId);if(tool=='er'){live.set(e.pointerId,0);return rub(at(e))}
+ const m={t:tool,w:bk.clientWidth,h:bk.clientHeight,p:[at(e)]};(marks[cur]=marks[cur]||[]).push(m);live.set(e.pointerId,m);drawInk()});
+ink.addEventListener('pointermove',e=>{if(!live.has(e.pointerId))return;const m=live.get(e.pointerId);if(!m)return rub(at(e));const c=e.getCoalescedEvents?e.getCoalescedEvents():[];(c.length?c:[e]).forEach(v=>m.p.push(at(v)));drawInk()});
+['pointerup','pointercancel'].forEach(n=>ink.addEventListener(n,e=>live.delete(e.pointerId)));
+ink.addEventListener('wheel',e=>{pages[cur].scrollTop+=e.deltaY},{passive:true});
+$('#tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(t=='undo')(marks[cur]||[]).pop();else if(t=='clear')marks[cur]=[];else tool=t;toolUI();drawInk()};
+const setPen=on=>{document.body.classList.toggle('pen',on);$('#pen').setAttribute('aria-pressed',on);$('#pen').textContent=on?'Pen off':'Pen';drawInk()};
+$('#pen').onclick=()=>setPen(!document.body.classList.contains('pen'));
+pages.forEach(p=>p.addEventListener('scroll',drawInk,{passive:true}));toolUI();
+/* ---------- start ---------- */
+const start=d=>{d=d||{};mi=d.mi|0;si=d.si|0;got=d.got||{};(d.found||[]).forEach(x=>found.add(x));setKo(!!d.ko);match();sent(1);quiz();gg=d.gg||{};gram();actStart(d.act);showFound();marks=d.marks||{};ready=1;go(d.cur|0,0);setPen(!!d.pen)};
+const hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(()=>({cur,marks,pen:document.body.classList.contains('pen'),mi,si,got,gg,act:actState(),found:[...found],ko:document.body.classList.contains('showko')}));
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+}
+</script>
+<script src="voice.js" async></script><script>/* 앱 안에서 열었을 때: 이야기를 끝까지 넘기면 '읽음'을, Esc를 누르면 '닫기'를 앱에 알려요 */
+if(parent!==window){const tell=m=>parent.postMessage({dsbook:m},'*');const num=document.getElementById('num'),last=window.book.P.length;new MutationObserver(()=>{const t=num.textContent,m=t.match(/^(\d+) \/ /);if(m?+m[1]>=last:t!=='표지')tell('read')}).observe(num,{childList:true,characterData:true,subtree:true});addEventListener('keydown',e=>{if(e.key==='Escape')tell('close')})}</script>
+</body></html>
