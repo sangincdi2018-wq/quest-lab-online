@@ -41,6 +41,40 @@
         ["What is in the cat's bag?", ['a fish', 'a map', 'a donut'], 1],
         ['Where is the red star on the map?', ['the hair salon', 'the stationery store', 'the bakery'], 2],
         ['Why does the baker give Button a fish?', ['Button shows new people around.', 'Button is lost.', 'Button draws a map.'], 0]] },
+    { id: 'busy-day', dir: 'busy-day', ext: 'jpg', lv: 'SP1-2', lesson: 1, title: "A Very Busy Day", ko: '엄마와 시내로 쇼핑을 가요', task: 'retell', credit: { by: '글: Chisanga Mukuka · 그림: El Marto · 디자인: Christian Mokuba · 편집: Joey Kok', pub: '© Book Dash, 2019 · bookdash.org', src: FKB + '2020/05/a-very-busy-day_en_BookDash-FKB.pdf', lic: 'CC BY 4.0', chg: '바꾼 점: 그림을 자르고 크기를 줄였어요. 글을 그림 밖으로 옮겼어요.' },
+      pages: [
+        ["A Very Busy Day"],
+        ["Today is a very busy day!", "Mama and I have lots of things to do and see."],
+        ["We walk to the station and find people in a queue.", "Old people and young people, loud people and quiet people, all going to town."],
+        ["Through the minibus window, I see cars driving by.", "Fast cars and slow cars, big cars and small cars."],
+        ["There are so many buildings in town!", "Tall ones and short ones, glass ones and brick ones, everywhere I look."],
+        ["Mama and I walk in and out of shops.", "Shops for clothes and shops for books, shops for bags and all sorts of things."],
+        ["Mama tries on some shoes.", "Red shoes and green shoes, high shoes and low shoes."],
+        ["Hello! Bonjour! Ola! Jambo!"],
+        [],
+        ["In a big store, we fill a trolley with food.", "Boxes of cereal, and sacks of fruit.", "Bags of flour and bottles of juice."],
+        ["Mama shows me the toys and asks me to choose!", "There are soft toys and round toys, loud toys and fast toys."],
+        ["Today we've bought lots of things!", "Bags of food and bags of clothes.", "A pair of shoes and even some treats."],
+        ["Back at home, in our quiet house, I take out the special gift that Mama bought just for me!"]],
+      quiz: [
+        ["Where do the girl and Mama go?", ["to town", "to school", "to the beach"], 0],
+        ["What does Mama try on?", ["hats", "shoes", "shirts"], 1],
+        ["What does the girl do at the end?", ["She goes back to the store.", "She makes dinner.", "She takes out her special gift."], 2]] },
+    { id: 'missing-money', dir: 'missing-money', ext: 'svg', lv: 'SP1-2', lesson: 2, title: "The Case of the Missing Money", ko: '사라진 용돈의 범인을 찾아요', task: 'retell', credit: OWN,
+      pages: [
+        ["Jisu opened her wallet. It was empty again!", "“My allowance is gone!” she shouted. “Someone took it!”"],
+        ["Her brother Jun put on his detective hat.", "“I don't see a thief,” he said. “But I can help you find one.”"],
+        ["He gave her a small notebook.", "“Write down every expense,” he said. “Don't forget anything!”"],
+        ["On Monday, Jisu got ten dollars.", "She wrote the total in her notebook.", "After school, she bought a snack for two dollars. She wrote that down too."],
+        ["On Tuesday, she bought a pen for one dollar and a soda for one dollar.", "On Wednesday, she bought two more snacks.", "“Snacks don't cost much,” she said."],
+        ["On Thursday, Jisu opened her wallet.", "She had only two dollars!", "“The thief came back!” she shouted."],
+        ["“Let's look at your notebook,” Jun said.", "They subtracted each expense from the total.", "“You have two dollars left,” Jun said. “That's right. Nobody took your money.”"],
+        ["Jisu looked at the list again.", "Snack, snack, snack!", "“Oh no,” she said. “I am the thief!”"],
+        ["The next week, Jisu made a plan.", "She bought only one snack, and she saved five dollars.", "“Case closed!” Jun said."]],
+      quiz: [
+        ["What did Jun give Jisu?", ["ten dollars", "a small notebook", "a snack"], 1],
+        ["How much money did Jisu have on Thursday?", ["two dollars", "five dollars", "ten dollars"], 0],
+        ["Where did Jisu's money go?", ["Jun took it.", "She lost it at school.", "She spent it on snacks and other things."], 2]] },
     { id: 'empty-jar', dir: 'empty-jar', ext: 'svg', lv: 'SP1-2', lesson: 3, title: 'The Empty Jar', ko: '망원경을 사려고 돈을 모아요', task: 'retell', credit: OWN,
       pages: [
         ['Every Friday, Grandma gave Sora five dollars.', 'By Saturday, the money was always gone.'],
@@ -56,6 +90,57 @@
         ['How much did the telescope cost?', ['five dollars', 'ten dollars', 'sixty dollars'], 2],
         ['Why did Min need money?', ["He broke his friend's kite.", 'He wanted ice cream.', 'He lost the jar.'], 0],
         ['What did Sora do at the end?', ['She bought a new jar.', 'She gave the jar to Min.', 'She borrowed more money.'], 1]] },
+    { id: 'tiny-chair', dir: 'tiny-chair', ext: 'svg', lv: 'SP1-2', lesson: 4, title: "The Tiny Chair", ko: '온라인으로 의자를 주문했는데…', task: 'retell', credit: OWN,
+      pages: [
+        ["Mina's desk chair was broken.", "“I need a new chair,” she said."],
+        ["“Do we have to go to the store?” Mina asked.", "“No,” Dad said. “Let's try shopping online.”", "He turned on the computer."],
+        ["The online shop had a big selection.", "There were red chairs, green chairs, and purple chairs.", "“Look at this blue one!” Mina said. “It costs only five dollars!”"],
+        ["“That's very cheap,” Dad said. “Did you check the size?”", "“It looks perfect!” Mina said. “Can we order it?”", "So they ordered the blue chair."],
+        ["Two days later, a box came.", "It was a very small box.", "“Where is the rest of it?” Mina asked."],
+        ["She opened the box.", "Inside, there was a beautiful blue chair.", "It was as small as her hand!"],
+        ["Mina looked at the website again.", "Under the price, it said, “Chair for dolls.”", "“Oh,” she said. “I didn't read that part.”"],
+        ["This time, Mina read everything.", "She checked the size, the color, and the price.", "Then they ordered a real chair."],
+        ["Now Mina sits on her big blue chair.", "And who sits on the tiny chair?", "Her hamster does!"]],
+      quiz: [
+        ["Why did Mina need a new chair?", ["Her chair was broken.", "Her chair was too big.", "Her hamster wanted one."], 0],
+        ["Why was the blue chair so cheap?", ["It was old.", "It was broken.", "It was for dolls."], 2],
+        ["What did Mina do the second time?", ["She went to a store.", "She checked the size, the color, and the price.", "She ordered two chairs."], 1]] },
+    { id: 'sun-off', dir: 'sun-off', ext: 'svg', lv: 'SP1-2', lesson: 5, title: "Who Turned Off the Sun?", ko: '낮인데 갑자기 어두워졌어요', task: 'retell', credit: OWN,
+      pages: [
+        ["It was a sunny afternoon.", "Bora and her little brother Jay played soccer in the park."],
+        ["Jay kicked the ball high.", "Then he looked around. “Why is it getting dark?” he asked. “It's only two o'clock!”"],
+        ["The birds stopped singing. The air felt cold.", "A street light turned on.", "“Who turned off the sun?” Jay cried."],
+        ["“Don't look at the sun!” Bora said. “It can hurt your eyes.”", "“Let's go home. I can show you what is happening.”"],
+        ["At home, Bora turned on a lamp.", "“Imagine this lamp is the sun,” she said.", "“The soccer ball is Earth, and the ping-pong ball is the moon.”"],
+        ["Bora moved the small ball slowly around the big ball.", "“The moon goes around Earth,” she said."],
+        ["Then the small ball moved between the lamp and the soccer ball.", "“Look! The moon casts a shadow on Earth!” Jay said.", "“Yes, and we are in that shadow,” Bora said. “It's called a solar eclipse.”"],
+        ["Soon, light came in through the window.", "The birds started to sing again."],
+        ["“So the moon did it!” Jay said. “Does it happen every day?”", "“No,” Bora laughed. “But we can play soccer every day. Let's go!”"]],
+      quiz: [
+        ["What happened while they played soccer?", ["It started to rain.", "It got dark.", "They lost the ball."], 1],
+        ["What was the lamp in Bora's model?", ["the sun", "the moon", "Earth"], 0],
+        ["When does a solar eclipse happen?", ["when Earth stops spinning", "when the sun goes around the moon", "when the moon is between Earth and the sun"], 2]] },
+    { id: 'unni', dir: 'unni', ext: 'jpg', lv: 'SP1-2', lesson: 6, title: "Unni's Wish", ko: '전기가 없는 집에 사는 Unni의 소원', task: 'retell', credit: { by: '글: Meryl Garcia · 그림: Fahad Faizal', pub: '© Pratham Books, 2018 · StoryWeaver', src: FKB + '2024/06/2406-unni-s-wish-FKB.pdf', lic: 'CC BY 4.0', chg: '바꾼 점: 그림 크기를 줄이고, 글을 그림 밖으로 옮겼어요. 책 뒤의 정보 글을 줄이고 퀴즈를 새로 만들었어요.' },
+      pages: [
+        ["Unni's Wish"],
+        ["THUMP, THUMP, THUMP!", "The noise wakes up Unni and he looks out of the window.", "Some men are digging and hammering near his home. There are thick wires and wooden poles all around them.", "Unni wonders if they are building a new house in the forest."],
+        ["Unni finds Amma pressing his school uniform with a clothes iron full of hot coal.", "“Amma, who are these men working outside our home?” asks Unni.", "“You'll find out soon. Now go and eat your idlis before they become cold,” replies Amma, with a mysterious smile."],
+        ["After breakfast, Unni pulls on his warm uniform. “Bye, Amma!”", "Unni hurries through the forest towards the coffee estate. His best friend Ammu lives here. There she is, waving at him!", "“Let's race!” says Ammu. And off they go!"],
+        ["The two friends zip through the coffee plants. They circle around the big mango tree. They hop across the stream.", "And finally, they reach the road that leads to school."],
+        ["Unni listens to Ammu humming a tune as they walk to class.", "It's from her favourite cartoon show on TV. “The boy in the cartoon fights villains using his magic glasses!” she explains.", "Unni wonders when he will have a TV at home."],
+        ["TRINGGGGG! The school bell rings.", "Unni and Ammu hurry to catch the bench under the fan. What a wonderful breeze!", "Unni imagines sleeping under a fan at home. It would be great in the summer!"],
+        ["At break time, Unni and his friends run out to play. It's a very hot day and they soon get thirsty. They go to Kuttan Chettan's shop to buy lime juice.", "BRRR! The glass feels cold in Unni's sticky hands!", "“If we had a fridge at home, Amma's lime juice would taste this good,” Unni mumbles to himself."],
+        ["Unni's head is bursting with questions. He decides to find Janaki Miss.", "“Kuttan Chettan's shop has a fridge but we don't have one at home. There's a fan at school but we don't have one in our room. Ammu has a TV at home but I don't. Why is that, Miss?” asks Unni."],
+        ["“Where do you live?” Janaki Miss asks.", "“In the forest, Miss. Beyond the coffee estate.”", "“Oho! Lights, fans, fridges and TVs need electricity to work. It sounds like your home doesn't have an electricity connection.”", "“But why?” asks Unni.", "Janaki Miss replies, “Electricity comes through wires from the village power station. Since you live deep in the forest, it is difficult for the wires to reach your home.”", "Unni is disappointed."],
+        ["After school, the two friends race back to Ammu's home in the coffee estate. The sun is setting.", "Ammu turns on the tubelight. “I'm going to go study now,” she says.", "“It's getting dark. Let me get home quickly. I need to light the kerosene lamp,” says Unni, sighing."],
+        ["Outside their house, Unni sees his father talking to some men. It's the men who made all that noise in the morning.", "“What is happening, Acha?” Unni asks."],
+        ["Everyone turns and smiles at him.", "Amma points to a switch on the wall. Unni presses the switch and...", "TA DA! THE ROOM LIGHTS UP!", "Everyone claps. This can only mean one thing...", "“I can't believe it!” says Unni. “Our house finally has electricity!”"],
+        ["Unni can now study under the tubelight,", "sleep under the fan,", "drink chilled lime juice,", "and finally watch the adventures of the superhero with magic glasses!"],
+        ["Did You Know?", "Electricity can be created in many ways. In India, it is mainly produced by burning coal.", "We also generate electricity from water, wind and sunlight."]],
+      quiz: [
+        ["Why doesn't Unni have a TV or a fan at home?", ["His home has no electricity.", "His mother does not like them.", "The shop does not sell them."], 0],
+        ["What are the men near Unni's home doing?", ["building a new school", "bringing electricity to his home", "picking coffee"], 1],
+        ["What happens when Unni presses the switch?", ["The bell rings.", "The TV breaks.", "The room lights up."], 2]] },
     { id: 'stage-fright', dir: 'stage-fright', ext: 'jpg', lv: 'SP1-2', lesson: 7, title: 'Stage Fright', ko: '무대가 무서운 Champa의 노래', task: 'retell',
       credit: { by: '글: Yamini Vijayan · 그림: Somesh Kumar', pub: '© Pratham Books, 2018 · StoryWeaver', src: FKB + '2020/05/stage-fright-pratham-FKB.pdf', lic: 'CC BY 4.0' },
       pages: [
@@ -85,7 +170,22 @@
       quiz: [
         ['Why does Champa say no to singing on Annual Day at first?', ['She does not like songs.', 'She is afraid of singing on stage.', 'She is too busy with the goats.'], 1],
         ['What happens when she first begins to sing on the big day?', ['Only a whisper comes out.', 'Everyone sings with her.', 'The lights go off.'], 0],
-        ['What helps Champa try again?', ['She eats 12 grapes.', 'Her teacher sings for her.', 'She sees Basant waving at her.'], 2]] }];
+        ['What helps Champa try again?', ['She eats 12 grapes.', 'Her teacher sings for her.', 'She sees Basant waving at her.'], 2]] },
+    { id: 'lamplighter', dir: 'lamplighter', ext: 'svg', lv: 'SP1-2', lesson: 8, title: "The Last Lamplighter", ko: '거리의 불을 켜던 할아버지', task: 'retell', credit: OWN,
+      pages: [
+        ["Long ago, the city streets were dark at night.", "Every evening, Grandpa Tom walked along the streets with his long pole."],
+        ["He stopped at every street light and turned on the gas.", "One by one, the lights glowed.", "“Good evening, Tom!” people called."],
+        ["His granddaughter Lucy liked to help him. She carried the oil lamp.", "“You keep the city safe, Grandpa,” she said."],
+        ["One day, workers put up new electric lights.", "They were bright, and they turned on all by themselves."],
+        ["The city didn't need lamplighters anymore.", "Grandpa placed his long pole by the door.", "“My job is finished,” he said."],
+        ["Then, one winter night, a big storm hit the city.", "Crack! All the electric lights turned off."],
+        ["The streets were dark and dangerous again.", "“People can't find their way home,” Lucy said. “Do we still have our oil lamps?”", "Grandpa smiled. “We do!” he said."],
+        ["Grandpa and Lucy placed oil lamps along the street.", "One by one, the lights glowed.", "People followed them and walked home safely."],
+        ["The next morning, the electric lights worked again.", "But people still remembered that night.", "“Thank you, Tom!” they called. “You are still our lamplighter!”"]],
+      quiz: [
+        ["What was Grandpa Tom's job?", ["He sold oil lamps.", "He fixed houses.", "He turned on the street lights."], 2],
+        ["Why did Grandpa's job finish?", ["The city put up electric lights.", "He moved to a new city.", "He lost his long pole."], 0],
+        ["What did Grandpa and Lucy do on the night of the storm?", ["They stayed at home.", "They placed oil lamps along the street.", "They fixed the electric lights."], 1]] }];
 
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const byId = id => BOOKS.find(b => b.id === id);
@@ -165,13 +265,13 @@
     const step = () => { if (!V || V.run !== run) return; V.el.querySelectorAll('.sn').forEach((x, i) => x.classList.toggle('hl', i === k)); if (k >= S.length) return; TT().say(S[k], .85, () => { k++; step() }) };
     step();
   }
-  const credit = b => `<div class="cr"><b>${esc(b.title)}</b><br>${esc(b.credit.by)}${b.credit.pub ? `<br>${esc(b.credit.pub)}` : ''}${b.credit.lic ? `<br><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">${b.credit.lic}</a> · <a href="${b.credit.src}" target="_blank" rel="noopener">원본 보기</a><br>${CHANGED}` : ''}</div>`;
+  const credit = b => `<div class="cr"><b>${esc(b.title)}</b><br>${esc(b.credit.by)}${b.credit.pub ? `<br>${esc(b.credit.pub)}` : ''}${b.credit.lic ? `<br><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">${b.credit.lic}</a> · <a href="${b.credit.src}" target="_blank" rel="noopener">원본 보기</a><br>${b.credit.chg || CHANGED}` : ''}</div>`;
   function draw() {
     const { b, el } = V; let h = '', pg = '';
     if (V.step === 'read') {
       const n = b.pages.length; pg = `${V.p + 1} / ${n}`;
       h = `<img class="im" src="${img(b, V.p)}" alt=""><div class="tx" lang="en">${b.pages[V.p].map((s, i) => `<button class="sn" data-s="${i}">${esc(s)}</button>`).join('')}</div>
-      <div class="nav"><button class="ghost" data-a="prev"${V.p ? '' : ' disabled style="opacity:.4"'}>이전</button><button class="speak" data-a="play">▶ 읽어 주기</button><button class="main" data-a="next">${V.p + 1 < n ? '다음' : '퀴즈 풀기'}</button></div>
+      <div class="nav"><button class="ghost" data-a="prev"${V.p ? '' : ' disabled style="opacity:.4"'}>이전</button>${b.pages[V.p].length ? '<button class="speak" data-a="play">▶ 읽어 주기</button>' : ''}<button class="main" data-a="next">${V.p + 1 < n ? '다음' : '퀴즈 풀기'}</button></div>
       ${V.p === 0 ? '<p class="hint">문장을 누르면 그 문장만 들을 수 있어요.</p>' : ''}${V.p === 0 || V.p === n - 1 ? credit(b) : ''}`;
       if (V.p + 1 < n) new Image().src = img(b, V.p + 1);
     } else if (V.step === 'quiz') {
