@@ -43,7 +43,7 @@ const NR='VSRDMNT';
 function scr(n,a){const X=(A.S.mySubs||[]).filter(s=>(s.book||'SD1-2')===A.BOOK&&s.lesson===n&&s.act===a).sort((x,y)=>A.tsOf(y.at)-A.tsOf(x.at)),nr=NR.includes(a);
  if(X.length){const s=nr?X[0]:X[X.length-1];if(nr&&s.status!=='auto'){if(s.status!=='done')return{k:'wait'};return s.review&&s.review.ok?{k:'ok',v:A.QL.part(s)}:{k:'redo',v:0}}return{k:'ok',v:s.n?Math.min(1,(s.ok||0)/s.n):1}}
  const d=D(A.BOOK,n,a);return d?(nr&&A.live()?{k:'wait'}:{k:'ok',v:rt(d)}):null}
-const ROWS=()=>A.BOOK.startsWith('SP')?[['Preview','AVWKBC'],['V-Class','XG'],['Shadowing','S'],['Speaking','TR'],['Writing','NDM']]:[['Preview','AVWKBC'],['V-Class','PX'],['Shadowing','S'],['Speaking','R'],['Writing','DM']];
+const ROWS=()=>A.BOOK.startsWith('SP')?[['Preview','AVWKBC'],['V-Class','XG'],['Shadowing','S'],['Speaking','TR'],['Writing','NDM']]:[['Preview','AVWKBC'],['V-Class','PXG'],['Shadowing','S'],['Speaking','R'],['Writing','DM']];
 const SKILL=[['Vocabulary','AVWBPX'],['Listening','K'],['Reading','C'],['Writing','DMNG'],['Speaking','SRT']];
 const rowScore=(n,g)=>{const X=[...g].filter(a=>!(a==='X'&&n===1)).map(a=>scr(n,a));if(!X.some(Boolean))return null;if(X.some(x=>x&&x.k==='wait'))return'wait';return Math.round(X.reduce((s,x)=>s+(x?x.v:0),0)/X.length*50)};
 /* 이번 주 레슨: 수업일이 지난 가장 최근 레슨. 그 복습까지 끝냈으면 다음 레슨. 학기 밖이면 아직 안 끝낸 첫 레슨 */

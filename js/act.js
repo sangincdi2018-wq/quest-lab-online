@@ -10,7 +10,7 @@
     '먼저 듣고, 따라 읽어요': 'Listen first, then read along', '단어를 하나씩 듣고 따라 말해요. 연습한 뒤 처음부터 끝까지 녹음해요': 'Listen and repeat each word, then record them all',
     '한 줄씩 듣고 바로 따라 말해요. 연습한 뒤 전체를 녹음해요': 'Listen and repeat each line, then record it all', '시범을 듣고, 시작을 누른 뒤 소리 내어 읽어요. 녹음해서 선생님께도 보내요': 'Listen, read aloud, and send your recording',
     '패턴을 보고 문장을 만들어요': 'Build a sentence with the pattern', '패턴으로 빈칸을 완성해요': 'Fill in the blanks with the pattern', '이 패턴으로 내 문장을 써요': 'Write your own sentence with the pattern', '문법 · 알맞은 것을 골라요': 'Choose the correct one',
-    '문법 · 빈칸을 완성해요': 'Fill in the blank', '문법 · 틀린 곳을 고쳐 써요': 'Find the mistake and fix it', '틀린 곳을 고쳐 바르게 써요': 'Find the mistake and fix it', '블록을 눌러 문장을 만들어요': 'Tap the blocks to build a sentence',
+    '문법 · 빈칸을 완성해요': 'Fill in the blank', '문법 · 틀린 곳을 고쳐 써요': 'Find the mistake and fix it', '문법 · 물어보는 문장으로 바꿔 써요': 'Change it into a question', '틀린 곳을 고쳐 바르게 써요': 'Find the mistake and fix it', '블록을 눌러 문장을 만들어요': 'Tap the blocks to build a sentence',
     '단어 블록을 눌러 문장을 만들어요': 'Tap the blocks to build a sentence', '영어 표현과 우리말 뜻을 짝지어요': 'Match the English with its meaning', '이 청크를 넣어 내 문장을 써요': 'Write your own sentence with this chunk', '선생님이 확인하는 문장 쓰기': 'Write two sentences for your teacher',
     '두 문장을 이어 줄 연결어를 골라요': 'Choose the linking word', '빈칸에 알맞은 말을 골라요': 'Choose the right word for the blank', '우리말에 맞게 빈칸을 영어로 써요': 'Write the missing words in English', '연결어를 보고 문단을 순서대로 이어요': 'Put the paragraph in order'
   };

@@ -11,7 +11,7 @@ const NEEDS_REVIEW = new Set(['V', 'S', 'R', 'D', 'M', 'N', 'T']);
    매일 밤 자동 입력(프로젝트 폴더 온라인학습/포인트입력/points.py)도 같은 표와 계산을 써요. 여기를 바꾸면 그쪽도 같이 바꿔요 */
 const GROUPS = [
   ['[Online] i-L Preview', ['A', 'V', 'W', 'K', 'B', 'C']],
-  ['[Online] i-L Vclass', ['P', 'X']],
+  ['[Online] i-L Vclass', ['P', 'X', 'G']],
   ['[Online] i-L Shadow', ['S']],
   ['[Online] i-L SP', ['R']],
   ['[Online] i-L WR', ['D', 'M']],
@@ -352,7 +352,7 @@ $('#aiMake').addEventListener('click', async e => {
 $('#aiCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#aiVal').value); toast('복사했어요') } catch (e) { $('#aiVal').select(); toast('직접 복사해 주세요') } });
 
 /* ---------- 레슨 내용 올리기 (관리자) · 미리보기 ---------- */
-const COURSES = [['SP1-2', 'Sprout 1 · B트랙 2권']];
+const COURSES = [['SD1-2', 'Seed 1 · B트랙 2권 (레슨 3~8)'], ['SP1-2', 'Sprout 1 · B트랙 2권']];
 async function renderContent() {
   const el = $('#cList'); if (!el || !S.staff) return;
   const R = await Promise.all(COURSES.map(async ([id, t]) => { try { const d = await QL.fs.doc('content/' + id).get(); return [id, t, d.exists ? d.data() : null] } catch (e) { return [id, t, null, e.code] } }));
@@ -367,7 +367,7 @@ $('#cFile').addEventListener('change', async e => {
       m.textContent = '음성을 올리는 중… 이 화면을 닫지 마세요'; await QL.putVoice(c, (i, n) => { m.textContent = `음성을 올리는 중… ${i}/${n} 레슨` });
       m.textContent = `${c.title} 음성을 올렸어요 (레슨 ${Object.keys(c.lessons).length}개)`; renderContent(); return;
     }
-    if (!COURSES.some(x => x[0] === c.id) || !Array.isArray(c.lessons) || !c.lessons.length || !c.lessons.every(l => l.n && l.words && l.passage && l.studio && l.talk)) throw new Error('레슨 내용 파일이 아니에요');
+    if (!COURSES.some(x => x[0] === c.id) || !Array.isArray(c.lessons) || !c.lessons.length || !c.lessons.every(l => l.n && l.words && l.passage && (c.level === 'SD' ? l.writing && l.dialog && l.wcpm && l.gram : l.studio && l.talk))) throw new Error('레슨 내용 파일이 아니에요');
     m.textContent = '올리는 중…'; await QL.putContent(c); m.textContent = `${c.title} ${c.lessons.length}개 레슨을 올렸어요`; renderContent();
   } catch (er) { m.textContent = '올리지 못했어요: ' + (!/permission/.test(er.code || '') ? er.code || er.message : S.staff.admin !== true ? `내 계정의 관리자 값이 올바르지 않아요. Firestore 데이터의 staff → ${S.staff.email} 문서에서 admin 필드를 유형 boolean, 값 true로 바꾼 뒤 새로고침해 주세요 (지금 유형: ${typeof S.staff.admin})` : 'Firestore 규칙이 아직 적용되지 않았어요. 게시했다면 1~2분 뒤 새로고침하고 다시 올려 주세요') }
 });
