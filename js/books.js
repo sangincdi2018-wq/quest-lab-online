@@ -26,6 +26,85 @@
         ['What are the kids getting ready for?', ['a class play', 'a test', 'a birthday party'], 0],
         ['The teacher says, “Everybody jump up.” What does Gappu do?', ['She jumps up.', 'She sits down.', 'She goes home.'], 1],
         ['What does the teacher tell the class at the end?', ['“Stop dancing!”', '“Go home!”', '“Follow Gappu!”'], 2]] },
+    { id: 'grandma-dance', dir: 'grandma-dance', ext: 'svg', lv: 'SD1-2', lesson: 2, title: "Grandma Can Dance!", ko: "할머니가 무대에 올라요", task: 'page', credit: OWN,
+      pages: [
+        ["Mia and her friends are in a dance group.", "The show is today!"],
+        ["Mia's phone rings.", "It is Sam.", "“I'm sick,” he says. “I can't dance today.”"],
+        ["“Oh no!” says Mia. “The dance needs four people.”", "Now there are only three."],
+        ["“Who can dance with us?” Joy asks.", "Mia's brother can't. He is too small.", "The dog can't. He only runs in circles!"],
+        ["“I can dance,” says Grandma.", "The kids look at Grandma.", "“You can?” Mia asks."],
+        ["Grandma turns on the music.", "She steps left. She steps right.", "She spins and claps!", "“Wow!” the kids shout."],
+        ["“You step too fast, Ben,” Grandma says.", "“Listen to the beat. One, two, three, four!”", "Now everyone dances together."],
+        ["At the show, Grandma dances in the front.", "She jumps up high.", "People clap and clap!"],
+        ["“Where did you learn to dance?” Mia asks.", "Grandma shows her an old picture.", "Young Grandma is onstage, and she is dancing!"]],
+      quiz: [
+        ["Why can't Sam dance today?", ["He is too small.", "He is sick.", "He has no shoes."], 1],
+        ["How many people does the dance need?", ["four", "three", "five"], 0],
+        ["What is in the old picture?", ["Mia's brother", "a dog in a show", "Young Grandma dancing onstage"], 2]] },
+    { id: 'music-stopped', dir: 'music-stopped', ext: 'svg', lv: 'SD1-2', lesson: 3, title: "The Music Stopped!", ko: "공연 중에 음악이 뚝 끊겼어요", task: 'page', credit: OWN,
+      pages: [
+        ["Tonight is the school concert.", "Kai and Nora are onstage.", "“Are you ready?” Kai asks."],
+        ["The music starts.", "Kai and Nora spin in circles.", "They wave their arms to the music."],
+        ["Then it is quiet.", "The music stopped!"],
+        ["Kai looks at Nora. Nora looks at Kai.", "The audience looks at them too.", "What can they do now?"],
+        ["Mr. Park pushes a button.", "He pushes it again.", "“It doesn't work!” he says."],
+        ["Clap. Clap. Clap, clap, clap!", "Someone is clapping.", "It is a little girl!"],
+        ["Her mom claps too. Then her dad claps.", "Soon everyone in the audience claps to the beat."],
+        ["Nora smiles. “That's our music!”", "Kai steps to the beat.", "They jump up high and spin again."],
+        ["The dance ends, and everyone shouts, “Hooray!”", "“Who made the music?” Mr. Park asks.", "Kai points at the audience. “They did!”"]],
+      quiz: [
+        ["What happens in the middle of the dance?", ["Nora falls down.", "The music stops.", "The lights go out."], 1],
+        ["Who claps first?", ["a little girl", "Mr. Park", "Kai"], 0],
+        ["Kai says, “They did!” Who are “they”?", ["the teachers", "Kai and Nora", "the people in the audience"], 2]] },
+    { id: 'rain-song', dir: 'rain-song', ext: 'jpg', lv: 'SD1-2', lesson: 4, title: "Singing in the Rain", ko: "노래를 부르면 비가 와요", task: 'page',
+      credit: { by: '글: Mala Kumar, Manisha Chaudhry · 그림: Rajiv Eipe', pub: '© Pratham Books, 2015 · StoryWeaver', src: FKB + '2019/09/Singing-in-the-Rain-FKB-Stories.pdf', lic: 'CC BY 4.0', chg: '바꾼 점: 그림 크기를 줄이고, 글을 그림 밖으로 옮겼어요. 잘못된 철자 하나를 고쳤어요.' },
+      pages: [
+        ["Singing in the Rain"],
+        ["Sukhiya Kaka lived in a village called Bitauna.", "Bitauna was famous all over Rajasthan for its singers.", "No celebration was complete without Sukhiya Kaka's sweet songs.", "Today he had been invited to village Jhalaura."],
+        ["Sukhiya Kaka twirled his big moustache and set off.", "He was singing raag Malhar. ...Come to me o rolling clouds..."],
+        ["Suddenly, he heard, dhupp dhupp dhupp dhupp!", "Was someone giving a beat to his song?", "Dinoo, the dinosaur came running towards him.", "Sukhiya Kaka was so happy to see him!"],
+        ["You don't get such a BIG listener every day! ...", "Come to me o rolling clouds, shower me with lovely rain!", "Sukhiya Kaka and Dinoo sang a duet and did a little jig to keep time."],
+        ["The clouds just had to listen to them!", "Lightning flashed and the wind danced.", "Dark clouds came rolling in.", "Sukhiya Kaka and Dinoo laughed with joy."],
+        ["As the rain came pouring down, Sukhiya Kaka and Dinoo shared a small umbrella.", "Then off they went to Jhalaura following the smell of yummy pakoras, singing ...O thank you for the lovely rain...O..la la la."]],
+      quiz: [
+        ["Who runs to Sukhiya Kaka?", ["a lion", "a dinosaur", "a cow"], 1],
+        ["What do Sukhiya Kaka and Dinoo do together?", ["They sing and dance.", "They read a book.", "They go to sleep."], 0],
+        ["What happens after they sing?", ["It snows.", "The sun gets hot.", "It rains."], 2]] },
+    { id: 'pizza-7', dir: 'pizza-7', ext: 'svg', lv: 'SD1-2', lesson: 5, title: "Pizza for Number 7", ko: "길 잃은 피자 배달원을 도와줘요", task: 'page', credit: OWN,
+      pages: [
+        ["Dani is from Brazil.", "His family moved here last week.", "He doesn't know anyone yet."],
+        ["Dani is by his front door.", "A woman stops her bike.", "She has a pizza box."],
+        ["“Excuse me,” she says. “Where is number 7?”", "“I just started this job. I'm lost!”", "“I'm new here too,” Dani says."],
+        ["“But I can help you,” says Dani.", "“Let's look at the numbers.”", "Here is number 3. Here is number 5."],
+        ["They walk by the bakery.", "They walk by the hair salon.", "There are no numbers here!"],
+        ["They go back to number 5.", "But the next house is number 9!", "“Where is number 7?” the woman asks."],
+        ["Dani looks behind a big tree.", "There is a house with a blue door.", "“Here it is! Number 7!” he exclaims."],
+        ["Knock, knock! A boy opens the door.", "“My pizza!” he says. “No one can find my house!”", "“I can!” says Dani."],
+        ["“Do you want some pizza?” the boy asks.", "Now Dani knows where number 7 is.", "And he has a new friend!"]],
+      quiz: [
+        ["Why is the woman lost?", ["Her bike is broken.", "She is new at her job.", "It is dark outside."], 1],
+        ["Where is number 7?", ["behind a big tree", "next to the bakery", "in the hair salon"], 0],
+        ["What does Dani get at the end?", ["a new bike", "a new job", "a new friend"], 2]] },
+    { id: 'laundry-day', dir: 'laundry-day', ext: 'jpg', lv: 'SD1-2', lesson: 6, title: "Laundry Day", ko: "온 동네가 빨래하는 날", task: 'page',
+      credit: { by: '글: Mathangi Subramanian · 그림: Shambhavi Singh', pub: '© Pratham Books, 2018 · StoryWeaver', src: FKB + '2019/03/laundry-day_FKB.pdf', lic: 'CC BY 4.0', chg: '바꾼 점: 그림 크기를 줄이고, 글만 있던 쪽을 그림 쪽과 합쳤어요.' },
+      pages: [
+        ["Laundry Day"],
+        ["My name is Mary.", "This is where I live."],
+        ["Today is a new day.", "That means it's time to do the washing."],
+        ["Everyone's arms are covered in bubbles."],
+        ["Soapy puddles make rainbows in the streets."],
+        ["Grace Aunty washes her uniform.", "Tomorrow she will wear it to her clinic."],
+        ["Jauna Aunty hangs up the blanket her grandmother wove in her village.", "The yarn is dyed the colours of Jauna Aunty's home."],
+        ["Fatima Aunty's line is draped with scarves.", "They will smell sweet when she wraps them around her head."],
+        ["Zakir Chacha's autowalla uniform hangs outside his house.", "He sews a missing button onto the clean shirt."],
+        ["At Geetha Aunty's house, cotton saris sway in the breeze.", "They sound like birds flapping their wings."],
+        ["Joseph Uncle's line is covered with socks.", "They keep his feet warm during his shift as a security guard."],
+        ["My brother, David, and I start washing our school uniforms.", "We scrub away the ink stains on the pockets and the chalk dust on the sleeves."],
+        ["Tomorrow, our clothes will get dirty again.", "But right now, everything is clean."]],
+      quiz: [
+        ["What is everyone doing today?", ["cooking dinner", "washing clothes", "painting a house"], 1],
+        ["What does Zakir Chacha sew onto his shirt?", ["a button", "a pocket", "a flower"], 0],
+        ["What will happen to the clothes tomorrow?", ["They will be gone.", "They will be too small.", "They will get dirty again."], 2]] },
     { id: 'cat-map', dir: 'cat-map', ext: 'svg', lv: 'SD1-2', lesson: 7, title: 'The Cat with a Map', ko: '지도를 가진 고양이를 따라가요', task: 'page', credit: OWN,
       pages: [
         ['Hana moved here last week.', "She doesn't know the neighborhood yet."],
@@ -41,6 +120,25 @@
         ["What is in the cat's bag?", ['a fish', 'a map', 'a donut'], 1],
         ['Where is the red star on the map?', ['the hair salon', 'the stationery store', 'the bakery'], 2],
         ['Why does the baker give Button a fish?', ['Button shows new people around.', 'Button is lost.', 'Button draws a map.'], 0]] },
+    { id: 'make-things', dir: 'make-things', ext: 'jpg', lv: 'SD1-2', lesson: 8, title: "I Can Make Things!", ko: "나는 그리고 만들 수 있어요", task: 'page',
+      credit: { by: '글: Mini Shrinivasan · 그림: Tanvee Nabar', pub: '© Pratham Books, 2013 · StoryWeaver', src: FKB + '2019/11/FKB-Stories-I-Can-Make-Things.pdf', lic: 'CC BY 4.0', chg: '바꾼 점: 그림 크기를 줄이고 빈 곳을 잘라 냈어요. 글을 그림 밖으로 옮겼어요.' },
+      pages: [
+        ["I Can Make Things!"],
+        ["I am a big boy now.", "I can draw and I can make things."],
+        ["I draw my mother, she sits still."],
+        ["I draw my sister, she does not sit still."],
+        ["I draw many things."],
+        ["But I am told not to draw on the wall."],
+        ["I can make things."],
+        ["I make a drawing of a cat, she is fat."],
+        ["I make a fish.", "It is small."],
+        ["I make paper boats, birds and planes."],
+        ["I make houses and trains."],
+        ["My sister makes a mess!", "I can make many things.", "But my sister cannot!"]],
+      quiz: [
+        ["Who sits still for the boy?", ["his sister", "his mother", "his cat"], 1],
+        ["Where can't the boy draw?", ["on the wall", "on paper", "at the table"], 0],
+        ["What does his sister make?", ["a train", "a fish", "a mess"], 2]] },
     { id: 'busy-day', dir: 'busy-day', ext: 'jpg', lv: 'SP1-2', lesson: 1, title: "A Very Busy Day", ko: '엄마와 시내로 쇼핑을 가요', task: 'retell', credit: { by: '글: Chisanga Mukuka · 그림: El Marto · 디자인: Christian Mokuba · 편집: Joey Kok', pub: '© Book Dash, 2019 · bookdash.org', src: FKB + '2020/05/a-very-busy-day_en_BookDash-FKB.pdf', lic: 'CC BY 4.0', chg: '바꾼 점: 그림을 자르고 크기를 줄였어요. 글을 그림 밖으로 옮겼어요.' },
       pages: [
         ["A Very Busy Day"],
@@ -209,7 +307,7 @@
 .dsb .x{width:48px;height:48px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-size:22px;flex:none}
 .dsb .pg{font-size:15px;color:var(--sub);white-space:nowrap}
 .dsb .im{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:20px}
-.dsb .tx{margin:12px 0 0}.dsb .sn{display:block;width:100%;text-align:left;border-radius:12px;padding:6px 10px;font-size:clamp(20px,2.8vw,25px);line-height:1.45}
+.dsb .tx{margin:12px 0 0}.dsb .sn{display:block;width:100%;text-align:left;border-radius:12px;padding:6px 10px;font-size:clamp(20px,2.8vw,25px);line-height:1.45;white-space:pre-line}
 .dsb .sn:hover,.dsb .sn.hl{background:#ffc83d55}
 .dsb .nav{display:flex;gap:10px;align-items:center;margin-top:14px}.dsb .nav .main,.dsb .nav .ghost{margin:0;flex:1}.dsb .nav .speak{margin:0;flex:none}
 .dsb .main:disabled{opacity:.4}
@@ -344,7 +442,7 @@
     if (!v.ctx.me) return ok();
     v.sending = true; v.err = ''; draw();
     const Q = v.ctx.QL, what = b.task === 'page' ? `${v.page + 1}쪽 읽기` : '줄거리 말하기', ai = !!(window.QL_AI && QL_AI.rec && v.ctx.me.ai === true);
-    const texts = ai ? [b.task === 'page' ? { tag: '읽을 글', q: '', a: b.pages[v.page].join(' ').slice(0, 2500) } : { tag: '책 내용', q: b.title, a: b.pages.map(p => p.join(' ')).join('\n').slice(0, 2500) }] : undefined;
+    const texts = ai ? [b.task === 'page' ? { tag: '읽을 글', q: '', a: b.pages[v.page].join(' ').slice(0, 2500) } : { tag: '책 내용', q: b.title, a: b.pages.map(p => p.join(' ')).join('\n').slice(0, 8000) }] : undefined;
     Q.uploadAudio(v.rec.blob, 'E', b.lesson, ai).then(audio => Q.submit(v.ctx.me, { lesson: b.lesson, act: 'E', actName: `이번 주 책 · ${b.title} · ${what}`, kind: 'audio', audio, sec: Math.round((v.rec.sec || 0) * 10) / 10, texts, status: 'new', ai: { status: ai ? 'wait' : 'off' } })).then(ok, e => {
       console.warn(e); if (V !== v) return; v.sending = false; const c = String(e && e.code || '');
       v.err = !navigator.onLine || /network|retry-limit/.test(c) ? '보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.' : `보내지 못했어요. 선생님께 이 문구를 알려 주세요: ${c || 'unknown'}`; draw() });
