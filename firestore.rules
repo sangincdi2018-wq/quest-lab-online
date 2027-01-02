@@ -36,10 +36,10 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // 학생 로그인 안내: 학생 ID → 로그인 버전(v). 이름 등 개인정보는 넣지 않아요.
+    // 학생 로그인 안내: 학생 ID → 로그인 버전(v), 계정 만든 때(at), 막음(off). 이름 등 개인정보는 넣지 않아요.
     match /logins/{sid} {
       allow get: if true;
-      allow list: if isStaff();
+      allow list: if isStaff() || isGrader();
       allow write: if isStaff();
     }
 
@@ -98,6 +98,27 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // 포인트용 점수표: 제출물마다 한 장(문서 id = 제출물 id). 글, 녹음, 이름은 넣지 않아요.
+    // 클로드 계정은 여기와 grades, logins만 읽어서 포인트북 점수를 계산해요. 값은 늘 제출물과 같아야 해요.
+    function sub(id) { return getAfter(/databases/$(db)/documents/subs/$(id)).data; }
+    function sameAsSub(m, s) {
+      return m.uid == s.uid && m.sid == s.sid && m.book == s.book && m.lesson == s.lesson && m.act == s.act
+        && m.kind == s.kind && m.status == s.status && m.at == s.at
+        && m.get('ok', null) == s.get('ok', null) && m.get('n', null) == s.get('n', null);
+    }
+    match /marks/{id} {
+      allow read: if isStaff() || isGrader();
+      allow create: if isStudent() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','sid','book','lesson','act','kind','status','ok','n','at'])
+        && sameAsSub(request.resource.data, sub(id));
+      allow write: if isStaff();
+      allow update: if isGrader() && id != '_sync'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','pass','score'])
+        && request.resource.data.status == 'done'
+        && sub(id).status == 'done' && sub(id).review.by == 'Claude'
+        && request.resource.data.pass == sub(id).review.ok && request.resource.data.score == sub(id).review.score;
+    }
+
     // 레슨 내용(교재 지문 포함): 로그인한 학생과 선생님만 읽고, 관리자만 올려요.
     match /content/{id} {
       allow get: if isStudent() || isStaff();
@@ -107,7 +128,8 @@ service cloud.firestore {
 
     // 레슨별 포인트북 등급 (선생님이 정하고 운영시스템으로 보내요)
     match /grades/{id} {
-      allow read, write: if isStaff();
+      allow read: if isStaff() || isGrader();
+      allow write: if isStaff();
     }
   }
 }

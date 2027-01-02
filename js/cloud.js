@@ -95,7 +95,17 @@
     const u = auth.currentUser; if (!u || !m) throw new Error('로그인이 필요해요');
     const doc = { uid: u.uid, sid: m.sid, name: m.name || '', eng: m.eng || '', cls: m.cls || '', book: window.QL_BOOK || '', ...data, at: firebase.firestore.FieldValue.serverTimestamp() };
     for (const k of Object.keys(doc)) if (doc[k] === undefined) delete doc[k];
-    return fs.collection('subs').add(doc);
+    const ref = fs.collection('subs').doc(), b = fs.batch();
+    b.set(ref, doc); b.set(fs.doc('marks/' + ref.id), QL.mark(doc));
+    try { await b.commit() } catch (e) { if (e.code !== 'permission-denied') throw e; await ref.set(doc) } // 새 규칙을 게시하기 전에는 제출물만 저장
+    return ref;
+  };
+  /* 포인트용 점수표(marks) 한 장: 제출물에서 점수 계산에 쓰는 값만. 글·녹음·이름은 넣지 않아요 */
+  QL.mark = (s, r = s.review) => {
+    const m = { uid: s.uid, sid: s.sid, book: s.book || '', lesson: s.lesson, act: s.act, kind: s.kind, status: s.status, at: s.at };
+    for (const k of ['ok', 'n']) if (s[k] !== undefined) m[k] = s[k];
+    if (r) { m.pass = !!r.ok; if (typeof r.score === 'number') m.score = r.score }
+    return m;
   };
 
   /* 선생님: 구글 로그인 */

@@ -7,7 +7,8 @@ const QL = window.QL || { on: false };
 const LESSONS = [1, 2, 3, 4, 5, 6, 7, 8];
 const ACT = { A: '단어 퀴즈', V: '단어 따라 읽기', W: '단어 쓰기', K: '듣고 받아쓰기', B: '청크 고르기', C: '지문 듣고 읽기', P: '짝 맞추기 게임', X: '지난 레슨 섞어 풀기', D: '문장 구조 쓰기', M: '청크로 내 문장 쓰기', S: '섀도잉', R: '소리 내어 읽기', N: '청크 패턴으로 문장 만들기', G: '문법', T: '이야기 · 발표 말하기' };
 const NEEDS_REVIEW = new Set(['V', 'S', 'R', 'D', 'M', 'N', 'T']);
-/* 포인트북 줄 ↔ 활동 (운영시스템 포인트북 탭의 줄 이름과 같아요) */
+/* 포인트북 줄 ↔ 활동 (운영시스템 포인트북 탭의 줄 이름과 같아요)
+   매일 밤 자동 입력(프로젝트 폴더 온라인학습/포인트입력/points.py)도 같은 표와 계산을 써요. 여기를 바꾸면 그쪽도 같이 바꿔요 */
 const GROUPS = [
   ['[Online] i-L Preview', ['A', 'V', 'W', 'K', 'B', 'C']],
   ['[Online] i-L Vclass', ['P', 'X']],
@@ -54,10 +55,26 @@ document.addEventListener('click', e => { if (e.target.id === 'in') QL.staffLogi
 
 function start() {
   const fs = QL.fs;
-  S.unsub.push(fs.collection('subs').onSnapshot(q => { S.subs = q.docs.map(d => ({ id: d.id, ...d.data() })); render() }, e => toast('제출물을 읽지 못했어요: ' + e.code)));
-  S.unsub.push(fs.collection('students').onSnapshot(q => { S.students = q.docs.map(d => ({ id: d.id, ...d.data() })); render() }));
+  S.unsub.push(fs.collection('subs').onSnapshot(q => { S.subs = q.docs.map(d => ({ id: d.id, ...d.data() })); (S.ready ||= {}).subs = 1; healMarks(); render() }, e => toast('제출물을 읽지 못했어요: ' + e.code)));
+  S.unsub.push(fs.collection('students').onSnapshot(q => { S.students = q.docs.map(d => ({ id: d.id, ...d.data() })); (S.ready ||= {}).students = 1; healMarks(); render() }));
   S.unsub.push(fs.collection('grades').onSnapshot(q => { S.grades = Object.fromEntries(q.docs.map(d => [d.id, d.data()])); render() }));
   if (S.staff.admin) S.unsub.push(fs.collection('staff').onSnapshot(q => { S.staffList = q.docs.map(d => ({ id: d.id, ...d.data() })); renderStaff() }));
+}
+
+/* 포인트용 점수표(marks)와 계정 만든 때가 빠졌거나 다르면 하루 한 번 채워요. 매일 밤 포인트북 자동 입력이 이 값을 읽어요.
+   다 맞춘 때를 marks/_sync 에 남겨요. 이 기록이 마감 뒤여야 '안 함' 점수를 넣어요 (빠진 제출물을 안 함으로 보지 않게) */
+let healing = false;
+async function healMarks() {
+  const today = new Date().toDateString(), t0 = Date.now();
+  if (healing || !S.ready?.subs || !S.ready?.students || localStorage.getItem('dsMarks') === today) return; healing = true;
+  try {
+    const [M, G] = await Promise.all(['marks', 'logins'].map(c => QL.fs.collection(c).get())), m = new Map(M.docs.map(d => [d.id, d.data()])), W = [];
+    for (const s of S.subs) { const x = m.get(s.id), y = QL.mark(s); if (s.uid && tsMs(s.at) && (!x || ['status', 'pass', 'score'].some(k => x[k] !== y[k]))) W.push(['marks/' + s.id, y]) }
+    const g = new Map(G.docs.map(d => [d.id, d.data()]));
+    for (const s of S.students) { const x = g.get(s.id); if (s.uid && x && (!x.at || !!x.off !== !!s.blocked)) W.push(['logins/' + s.id, { ...x, at: x.at || s.accFrom || s.accAt || Date.now(), off: !!s.blocked }]) }
+    for (let i = 0; i < W.length; i += 400) { const b = QL.fs.batch(); for (const [p, d] of W.slice(i, i + 400)) b.set(QL.fs.doc(p), d); await b.commit() }
+    await QL.fs.doc('marks/_sync').set({ at: t0 }); localStorage.setItem('dsMarks', today); healing = false;
+  } catch (e) { console.warn('marks', e) } // 새 규칙을 게시하기 전이면 다음에 열 때 다시 해요
 }
 
 /* ---------- 화면 전환 ---------- */
@@ -121,8 +138,14 @@ document.addEventListener('click', async e => {
   if (s.act === 'R') { const w = d.wcpm ?? r.wcpm ?? s.wcpm; if (w !== '' && w != null) review.wcpm = +w; const er = d.err ?? r.err; if (er !== '' && er != null) review.err = +er }
   if (s.kind === 'writing') { const v = String(d.score ?? r.score ?? '').trim(); if (v !== '') { if (!/^\d+$/.test(v) || +v > 100) { toast('점수는 0부터 100까지 숫자로 넣어 주세요'); return } review.score = +v } }
   e.target.disabled = true; document.activeElement?.blur?.();
-  try { await QL.fs.doc('subs/' + id).update({ review, status: 'done' }); delete drafts[id]; toast('저장했어요') } catch (er) { toast('저장하지 못했어요: ' + er.code); e.target.disabled = false }
+  try { await saveReview(s, review); delete drafts[id]; toast('저장했어요') } catch (er) { toast('저장하지 못했어요: ' + er.code); e.target.disabled = false }
 });
+
+async function saveReview(s, review) {
+  const u = { review, status: 'done' }, b = QL.fs.batch();
+  b.update(QL.fs.doc('subs/' + s.id), u); b.set(QL.fs.doc('marks/' + s.id), QL.mark({ ...s, ...u }));
+  try { await b.commit() } catch (e) { if (e.code !== 'permission-denied') throw e; await QL.fs.doc('subs/' + s.id).update(u) } // 새 규칙을 게시하기 전
+}
 
 /* ---------- 레슨 성적 ---------- */
 const gKey = (c, l) => (c + (bookOf(c) === 'SD1-2' ? '' : '_' + bookOf(c)) + '_L' + l).replace(/[\/\s]+/g, '_');
@@ -231,14 +254,15 @@ async function setBlocked(s, on) {
   const b = QL.fs.batch(), m = QL.fs.doc('members/' + s.uid);
   if (on) b.delete(m); else b.set(m, { sid: s.id, name: s.name, eng: s.eng || '', cls: s.cls || '', msgs: s.msgs || [], ai: !!s.ai });
   b.set(QL.fs.doc('students/' + s.id), { blocked: on, blockedAt: on ? Date.now() : null }, { merge: true });
+  b.set(QL.fs.doc('logins/' + s.id), { off: on }, { merge: true });
   await b.commit();
 }
 async function makeAccount(s, v) {
   const pin = QL.newPin(); const uid = await QL.createStudentAccount(s.id, pin, v);
-  const b = QL.fs.batch();
+  const b = QL.fs.batch(), first = s.accFrom || s.accAt || Date.now(); // 비밀번호를 새로 만들어도 처음 계정을 만든 때는 그대로
   b.set(QL.fs.doc('members/' + uid), { sid: s.id, name: s.name, eng: s.eng || '', cls: s.cls || '', msgs: s.msgs || [], ai: !!s.ai });
-  b.set(QL.fs.doc('logins/' + s.id), { v });
-  b.set(QL.fs.doc('students/' + s.id), { uid, pin, v, accAt: Date.now() }, { merge: true });
+  b.set(QL.fs.doc('logins/' + s.id), { v, at: first, off: false }, { merge: true });
+  b.set(QL.fs.doc('students/' + s.id), { uid, pin, v, accAt: Date.now(), accFrom: first }, { merge: true });
   if (s.uid && s.uid !== uid) b.delete(QL.fs.doc('members/' + s.uid));
   await b.commit();
 }
